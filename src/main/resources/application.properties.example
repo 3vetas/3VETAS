@@ -4,6 +4,10 @@
 # ============================================================
 
 spring.application.name=3vetas-api
+app.version=0.0.1-SNAPSHOT
+app.description=API REST para la plataforma 3VETAS
+app.author=Equipo 3VETAS
+
 server.port=${SERVER_PORT:8080}
 server.servlet.context-path=/api
 
@@ -100,6 +104,6 @@ springdoc.swagger-ui.enabled=${SWAGGER_ENABLED:true}
 # ACTUATOR
 # ============================================================
 
-management.endpoints.web.base-path=/system
-management.endpoints.web.exposure.include=health,info
-management.endpoint.health.show-details=never
+spring.jmx.enabled=true
+management.endpoints.jmx.exposure.include=health
+management.endpoints.web.exposure.exclude=*
