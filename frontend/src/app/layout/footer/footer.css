@@ -3,7 +3,7 @@
   font-family: var(--fuente-principal);
   text-align: left;
   font-size: 0.9rem;
-  background-color: var(--color-gris);
+  background-color: var(--color-fondo-secundario);
   color: var(--color-texto-contraste);
   padding: 3rem 2rem 1.5rem;
 }

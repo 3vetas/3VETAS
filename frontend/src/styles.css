@@ -19,89 +19,358 @@
  * - oculto: texto que solo leen los lectores de pantalla.
  */
 /* ==========================================================
-   FUENTES Y COLORES
-   ========================================================== */
+    02. VARIABLES
+  ========================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700;800&display=swap');
 
-
-
 :root {
+  /*  ==========================================================
+      FUENTES
+      ========================================================== */
 
   --fuente-principal: 'Work Sans', sans-serif;
   --fuente-tecnica: 'JetBrains Mono', monospace;
 
-/* colores corporativos */
+  /*  ==========================================================
+      COLORES CORPORATIVOS
+      ========================================================== */
 
-  --color-gris: #6E6E67;
   --color-oliva: #8A964B;
-  --color-blanco: #FFFFFF;
   --color-mostaza: #b57919;
   --color-teja: #7A2E18;
 
-/* colores generales */
+  /*  ==========================================================
+        COLORES NEUTROS
+      ========================================================== */
 
   --color-texto: #29251F;
-  --color-texto-contraste:#FFFFFF;
+  --color-texto-secundario: #6E6E67;
+  --color-texto-contraste:var(--color-blanco);
+
+
   --color-fondo: #FFFFFF;
+  --color-fondo-secundario: #6E6E67;
+  --color-superficie: #F5F5F2;
+  --color-superficie-clara: #FAFAF8;
 
-  /* transparencias reutilizables */
+  --color-blanco: #FFFFFF;
 
---oliva-10: rgb(138 150 75 / 10%);
---oliva-20: rgb(138 150 75 / 20%);
---oliva-50: rgb(138 150 75 / 50%);
 
---mostaza-10: rgb(181 121 25/ 10%);
---mostaza-20:  rgb(181 121 25/ 20%);
---mostaza-50: rgb(181 121 25 / 50%);
 
---gris-10: rgb(110 110 103 / 10%);
---blanco-50: rgb(255 255 255 / 50%);
---gris-50: rgb(110 110 103 / 50%);
+  /*  ==========================================================
+      TRANSPARENCIAS REUTILIZABLES
+      ========================================================== */
 
-/* espaciados */
+  --oliva-10: rgb(138 150 75 / 10%);
+  --oliva-20: rgb(138 150 75 / 20%);
+  --oliva-50: rgb(138 150 75 / 50%);
 
---espacio-xs: 0.5rem;
---espacio-sm: 1rem;
---espacio-md: 1.5rem;
---espacio-lg: 2rem;
---espacio-xl: 4rem;
+  --mostaza-10: rgb(181 121 25/ 10%);
+  --mostaza-20:  rgb(181 121 25/ 20%);
+  --mostaza-50: rgb(181 121 25 / 50%);
 
-/* radios */
+  --teja-10: rgb(122 46 24 / 10%);
+  --teja-20: rgb(122 46 24 / 20%);
+
+  --gris-10: rgb(110 110 103 / 10%);
+  --gris-20: rgb(110 110 103 / 20%);
+  --gris-50: rgb(110 110 103 / 50%);
+
+  --blanco-50: rgb(255 255 255 / 50%);
+
+  /*  ========================================================
+      ESTADOS
+      ======================================================== */
+
+  --color-exito: #2D692D;
+  --color-exito-fondo: #DFF5DF;
+
+  --color-info: #2053A3;
+  --color-info-fondo: #DCE9FF;
+
+  --color-alerta: #8A6500;
+  --color-alerta-fondo: #FFF4D8;
+
+  --color-error: #7A2E18;
+  --color-error-fondo: #FFD9D3;
+
+  /*  ========================================================
+      TIPOGRAFÍA
+      ======================================================== */
+
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-md: 1rem;
+  --texto-lg: 1.125rem;
+  --texto-xl: 1.25rem;
+
+  /* Títulos */
+
+  --titulo-principal: clamp(2.75rem, 5vw, 4rem);
+  --titulo-seccion: 2.75rem;
+  --titulo-subseccion: 1.5rem;
+  --titulo-tarjeta: 1.125rem;
+
+  /* Interlineados */
+
+  --linea-titulo: 1.1;
+  --linea-texto: 1.6;
+  --linea-texto-amplia: 1.8;
+
+  /*  ========================================================
+      ESPACIADOS
+      ======================================================== */
+
+  --espacio-2xs: 0.25rem;
+  --espacio-xs: 0.5rem;
+  --espacio-sm: 1rem;
+  --espacio-md: 1.5rem;
+  --espacio-lg: 2rem;
+  --espacio-xl: 4rem;
+  --espacio-2xl: 6rem;
+
+  /*  ========================================================
+      RADIOS
+      ======================================================== */
+
 --radio-sm: 0.35rem;
 --radio-md: 0.5rem;
 --radio-lg: 1rem;
+--radio-pill: 999px;
+
+  /*  ========================================================
+      SOMBRAS
+      ======================================================== */
+
+  --sombra-suave:
+    0 2px 8px rgb(0 0 0 / 5%);
+
+  --sombra-media:
+    0 4px 12px rgb(0 0 0 / 8%);
+
+  --sombra-elevada:
+    0 8px 24px rgb(0 0 0 / 12%);
+
+  /*  ========================================================
+      LAYOUT
+      ======================================================== */
+
+  --ancho-maximo: 1500px;
+
+  --ancho-sidebar: 280px;
+
+  --ancho-lectura: 70ch;
+
+  /*  ========================================================
+      TRANSICIONES
+      ======================================================== */
+
+  --transicion-rapida: 0.2s ease;
+  --transicion-normal: 0.3s ease;
+
+  /*  ========================================================
+      CAPAS (Z-INDEX)
+      ======================================================== */
+
+  --z-base: 1;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-modal: 100;
+
 }
 
+/* ==========================================================
+  03. RESET Y BASE
+  ========================================================== */
+
+/* Modelo de caja consistente */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Documento */
+
 html {
   font-size: 16px;
+  line-height: var(--linea-texto);
+  scroll-behavior: smooth;
 }
+
+/* Página */
 
 body {
   margin: 0;
   min-width: 320px;
+
   font-family: var(--fuente-principal);
+  font-size: var(--texto-md);
+
   color: var(--color-texto);
   background-color: var(--color-fondo);
+
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Multimedia */
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Formularios */
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Botones */
+
+button {
+  cursor: pointer;
+}
+
+/* Enlaces */
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Listas */
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+/* Títulos */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+}
+
+/* Texto */
+
+p {
+  margin: 0;
+}
+
+/* Tablas */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Diálogos */
+
+dialog {
+  border: none;
+  padding: 0;
+}
+
+/* Utilidad accesibilidad */
 
 .oculto {
   position: absolute;
+
   width: 1px;
   height: 1px;
+
   overflow: hidden;
+
   clip-path: inset(50%);
+
   white-space: nowrap;
 }
 
 /* ==========================================================
-    CONTENEDOR
+    04. TIPOGRAFÍA
+   ========================================================== */
+
+.titulo-principal {
+  font-size: var(--titulo-principal);
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+}
+
+.seccion__titulo {
+  font-size: var(--titulo-seccion);
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+
+  margin-bottom: var(--espacio-lg);
+}
+
+.seccion__subtitulo {
+  font-size: var(--titulo-subseccion);
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+
+  margin-bottom: var(--espacio-md);
+}
+
+.tarjeta__titulo {
+  font-family: var(--fuente-principal);
+
+  font-size: var(--titulo-tarjeta);
+
+  font-weight: 700;
+
+  line-height: var(--linea-titulo);
+}
+
+.texto-secundario {
+  color: var(--color-texto-secundario);
+}
+
+.texto-tecnico {
+  font-family: var(--fuente-tecnica);
+
+  font-size: var(--texto-sm);
+
+  line-height: var(--linea-texto);
+
+  color: var(--color-texto-secundario);
+}
+
+.dato__valor {
+  font-size: 2rem;
+
+  font-weight: 700;
+
+  line-height: 1;
+}
+
+.dato__texto {
+  color: var(--color-texto-secundario);
+
+  font-size: var(--texto-sm);
+}
+
+/* ==========================================================
+    05. LAYOUT
    ========================================================== */
 
 .contenedor {
@@ -111,8 +380,24 @@ body {
   margin-inline: auto;
 }
 
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+  padding: var(--espacio-lg) var(--espacio-xl);
+  width: min(90%, 1500px);
+  margin-inline: auto;
+}
+
+
+.seccion__vacio {
+  padding: var(--espacio-lg);
+  text-align: center;
+  color: var(--gris-50);
+}
+
 /* ==========================================================
-    REJILLAS
+    06. REJILLAS
    ========================================================== */
 
 .rejilla {
@@ -142,7 +427,7 @@ body {
 }
 
 /* ==========================================================
-    BOTONES
+    07. BOTONES
    ========================================================== */
 
 .boton {
@@ -245,33 +530,7 @@ body {
     SECCIONES
    ========================================================== */
 
-.seccion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-xs);
-  padding: var(--espacio-lg) var(--espacio-xl);
-  width: min(90%, 1500px);
-  margin-inline:auto;
-}
 
-.seccion__titulo {
-  font-size: 2.75rem;
-  line-height: 1.1;
-  margin-bottom: 2rem;
-}
-
-.seccion__subtitulo {
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-}
-
-.seccion__vacio {
-  padding: var(--espacio-lg);
-  text-align: center;
-  color: var(--gris-50);
-}
 /* ==========================================================
     TARJETAS
    ========================================================== */

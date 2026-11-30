@@ -4,7 +4,7 @@
   align-items: center;
   gap: 1rem;
   padding: 1.5rem 1.5rem;
-  background-color: var(--color-gris);
+  background-color: var(--color-fondo-secundario);
   border-bottom: 1px solid #ddd;
   color: var(--color-texto-contraste);
 }
