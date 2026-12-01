@@ -24,6 +24,9 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
  *
@@ -41,7 +44,8 @@ public class SecurityConfig {
             JwtCookieService jwtCookieService,
             JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint,
             ObjectMapper objectMapper,
-            DaoAuthenticationProvider daoAuthenticationProvider
+            DaoAuthenticationProvider daoAuthenticationProvider,
+            UserDetailsServiceImpl userDetailsService
     ) throws Exception {
 
         return http
@@ -94,9 +98,25 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(daoAuthenticationProvider)
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .bearerTokenResolver(jwtCookieService::extractToken)
-                        .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-                        .jwt(jwt -> {})
+                    .bearerTokenResolver(jwtCookieService::extractToken)
+                    .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+                    .jwt(jwt -> jwt
+                            .jwtAuthenticationConverter(token -> {
+                                UserDetails userDetails = userDetailsService
+                                        .loadUserByUsername(token.getSubject());
+
+                                if (!userDetails.isEnabled()) {
+                                    throw new DisabledException(
+                                            "El usuario no está activo."
+                                    );
+                                }
+
+                                return new JwtAuthenticationToken(
+                                        token,
+                                        userDetails.getAuthorities()
+                                );
+                            })
+                    )
                 )
                 .build();
     }
