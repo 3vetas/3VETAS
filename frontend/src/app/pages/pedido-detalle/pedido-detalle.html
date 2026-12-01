@@ -150,8 +150,5 @@
     </div>
   </section>
 } @else {
-  <h1>Pedido no encontrado</h1>
-  <p class="seccion__vacio">
-    No existe el pedido {{ id() }}. <a routerLink="/pedidos">Volver a mis pedidos</a>
-  </p>
+  <app-no-encontrada />
 }

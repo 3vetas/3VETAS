@@ -4,9 +4,10 @@ import { RouterLink } from '@angular/router';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { PEDIDOS } from '../../mocks/pedidos';
 import { NOMBRES_ESTADO, numeroPedido } from '../../models/pedido';
+import { NoEncontrada } from '../no-encontrada/no-encontrada';
 
 @Component({
-  imports: [PlanoCorte, RouterLink],
+  imports: [NoEncontrada, PlanoCorte, RouterLink],
   selector: 'app-pedido-detalle',
   styleUrl: './pedido-detalle.css',
   templateUrl: './pedido-detalle.html',

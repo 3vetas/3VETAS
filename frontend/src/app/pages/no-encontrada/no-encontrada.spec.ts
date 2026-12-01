@@ -24,4 +24,10 @@ describe('NoEncontrada', () => {
     expect(titulo()).toContain('Página no encontrada');
     expect(TestBed.inject(Router).url).toBe('/hola');
   });
+
+  it('se muestra si el pedido no existe', async () => {
+    await harness.navigateByUrl('/pedido/999');
+
+    expect(titulo()).toContain('Página no encontrada');
+  });
 });
