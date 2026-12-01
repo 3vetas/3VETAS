@@ -4,6 +4,7 @@ import { Admin } from './pages/admin/admin';
 import { Carrito } from './pages/carrito/carrito';
 import { Inicio } from './pages/inicio/inicio';
 import { Login } from './pages/login/login';
+import { NoEncontrada } from './pages/no-encontrada/no-encontrada';
 import { PedidoDetalle } from './pages/pedido-detalle/pedido-detalle';
 import { Pedidos } from './pages/pedidos/pedidos';
 import { Planificador } from './pages/planificador/planificador';
@@ -21,5 +22,5 @@ export const routes: Routes = [
   { path: 'pedidos', component: Pedidos, title: 'Mis pedidos · 3Vetas' },
   { path: 'pedido/:id', component: PedidoDetalle, title: 'Pedido · 3Vetas' },
   { path: 'admin', component: Admin, title: 'Administración · 3Vetas' },
-  { path: '**', redirectTo: '' },
+  { path: '**', component: NoEncontrada, title: 'Página no encontrada · 3Vetas' },
 ];
