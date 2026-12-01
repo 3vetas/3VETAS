@@ -86,16 +86,17 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .pasos__numero {
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-bottom: var(--espacio-md);
 
-  width: 3.5rem;
-  height: 3.5rem;
+  width: var(--espacio-xl);
+  height: var(--espacio-xl);
 
   background-color:var(--color-blanco);
   border: 2px solid var(--mostaza-50);
@@ -116,7 +117,6 @@
     MATERIALES
    ========================================================== */
 
-.materiales{}
 
 .materiales__introduccion {
   max-width: 60rem;

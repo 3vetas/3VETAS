@@ -195,7 +195,7 @@
 
 html {
   font-size: 16px;
-  line-height: var(--linea-texto);
+  line-height: var(--linea-texto-amplia);
   scroll-behavior: smooth;
 }
 
@@ -206,7 +206,7 @@ body {
   min-width: 320px;
 
   font-family: var(--fuente-principal);
-  font-size: var(--texto-md);
+  font-size: var(--texto-lg);
 
   color: var(--color-texto);
   background-color: var(--color-fondo);
@@ -290,21 +290,6 @@ dialog {
   padding: 0;
 }
 
-/* Utilidad accesibilidad */
-
-.oculto {
-  position: absolute;
-
-  width: 1px;
-  height: 1px;
-
-  overflow: hidden;
-
-  clip-path: inset(50%);
-
-  white-space: nowrap;
-}
-
 /* ==========================================================
     04. TIPOGRAFÍA
    ========================================================== */
@@ -373,22 +358,14 @@ dialog {
     05. LAYOUT
    ========================================================== */
 
-.contenedor {
-
-  width: min(1280px, calc(100% - 2rem));
-
-  margin-inline: auto;
-}
-
 .seccion {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-xs);
   padding: var(--espacio-lg) var(--espacio-xl);
-  width: min(90%, 1500px);
+  width: min(95%, 1500px);
   margin-inline: auto;
 }
-
 
 .seccion__vacio {
   padding: var(--espacio-lg);
@@ -402,7 +379,7 @@ dialog {
 
 .rejilla {
   display: grid;
-  gap: var(--espacio-md);
+  gap: var(--espacio-lg);
 }
 
 .rejilla--2 {
@@ -435,7 +412,8 @@ dialog {
   align-items: center;
   justify-content: center;
 
-  padding: 0.75rem 1.5rem;
+  padding:
+      var(--espacio-sm) var(--espacio-md);
 
   font-family: var(--fuente-principal);
   font-size: 0.95rem;
@@ -444,14 +422,14 @@ dialog {
   text-decoration: none;
   text-transform: uppercase;
 
-  border-radius: 0.35rem;
+  border-radius: var(--radio-sm);
 
   cursor: pointer;
 
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+      background-color var(--transicion-rapida),
+      border-color var(--transicion-rapida),
+      color var(--transicion-rapida);
 
   appearance: none;
   -webkit-appearance: none;
@@ -459,11 +437,6 @@ dialog {
   border: 2px solid  rgb(138 150 75 / 20%);
 
   box-shadow: none;
-}
-
-.boton--bloque {
-  display: flex;
-  width: 100%;
 }
 
 .boton--primario {
@@ -474,7 +447,7 @@ dialog {
 
 .boton--primario:hover {
   background-color: var(--color-oliva);
-  border-color: var(--color-mostaza);
+  border-color: var(--oliva-10);
   color: var(--color-blanco);
 }
 
@@ -496,7 +469,7 @@ dialog {
 }
 
 .boton--contorno:hover {
-  background: var(--oliva-50);
+  background: var(--oliva-10);
 }
 
 .boton--invertido {
@@ -509,13 +482,33 @@ dialog {
   border-color: var(--color-blanco);
 }
 
+.boton--bloque {
+  display: flex;
+  width: 100%;
+}
+
+.boton--icono {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boton:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+
 /* ==========================================================
-    ACCIONES
+    08. ACCIONES
    ========================================================== */
 
 .acciones {
   display: flex;
-  gap: 1.5rem;
+  gap: var(--espacio-md);
 }
 
 .acciones--derecha {
@@ -527,29 +520,36 @@ dialog {
 }
 
 /* ==========================================================
-    SECCIONES
+    09. TARJETAS
    ========================================================== */
 
-
-/* ==========================================================
-    TARJETAS
-   ========================================================== */
 .tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--espacio-md);
   background: var(--color-blanco);
-  border: 2px solid  rgb(138 150 75 / 20%);
-  padding: 1.5rem;
-  border-radius: 0.5rem;
+  border: 2px solid var(--oliva-20);
+  border-radius: var(--radio-md);
 }
 
 .tarjeta__titulo {
-  font-family: var(--fuente-tecnica);
-  font-size: 1rem;
-  padding-left: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: var(--espacio-sm);
+  font-size: var(--titulo-tarjeta);
+  font-weight: 700;
+  line-height: var(--linea-titulo);
 }
 
 .tarjeta__texto {
-  line-height: 1.6;
+  line-height: var(--linea-texto);
+}
+
+.tarjeta__imagen {
+  overflow: hidden;
+}
+
+.tarjeta__acciones {
+  margin-top: auto;
 }
 
 .tarjeta--contraste {
@@ -564,75 +564,204 @@ dialog {
   border-color: var(--color-mostaza);
 }
 
-.tarjeta__acciones {
-  margin-top: auto;
-}
-
-.tarjeta__imagen {
-  overflow: hidden;
-}
-
 /* ==========================================================
-    PANELES
+    10. PANELES
    ========================================================== */
 
 .panel {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--espacio-xl);
+  align-items: start;
+}
 
-  background: var(--color-blanco);
-  border: 2px solid var(--oliva-20);
-  border-radius: var(--radio-md);
-  padding: var(--espacio-lg);
+.panel__menu {
+  position: sticky;
+  top: var(--espacio-lg);
+}
+
+.panel__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xl);
 }
 
 .panel__titulo {
-
-  font-family: var(--fuente-tecnica);
   margin-top: 0;
   margin-bottom: var(--espacio-md);
+  font-size: var(--titulo-subseccion);
+  font-weight: 700;
+  line-height: var(--linea-titulo);
 }
-/*
-.panel__cabecera {}
-.panel__contenido {}
-.panel__pie {}*/
-
 
 /* ==========================================================
-    FORMULARIOS
+    11. TABLAS
+   ========================================================== */
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-blanco);
+}
+
+.tabla__contenedor {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabla caption {
+  margin-bottom: var(--espacio-sm);
+  text-align: left;
+  font-weight: 700;
+}
+
+.tabla th {
+  padding: var(--espacio-sm);
+  text-align: left;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border-bottom: 2px solid var(--oliva-20);
+}
+
+.tabla td {
+  padding: var(--espacio-sm);
+  border-bottom: 1px solid var(--oliva-20);
+  vertical-align: top;
+}
+
+.tabla tbody tr {
+  transition:
+    background-color var(--transicion-rapida);
+}
+
+.tabla tbody tr:not(.tabla__fila--seleccionada):not(.tabla__fila--aviso):hover {
+  background: var(--oliva-10);
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla__accion {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.tabla__fila--seleccionada {
+  background: var(--oliva-10);
+}
+
+.tabla__fila--aviso {
+  background: var(--mostaza-10);
+}
+
+/* ==========================================================
+    12. DATOS
+   ========================================================== */
+
+.datos {
+  margin: 0;
+}
+
+.datos__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-md);
+  padding: var(--espacio-sm) 0;
+  border-bottom: 1px solid var(--oliva-20);
+}
+
+.datos__fila:last-child {
+  border-bottom: none;
+}
+
+.datos__nombre {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}
+
+.datos__valor {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+
+.datos__fila--total {
+  padding-top: var(--espacio-md);
+  font-size: var(--texto-lg);
+  border-top: 2px solid var(--oliva-20);
+  border-bottom: none;
+}
+
+/* ==========================================================
+    13. FORMULARIOS
    ========================================================== */
 
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-md);
+  gap: var(--espacio-lg);
 }
 
 .formulario__grupo {
   display: flex;
   flex-direction: column;
-  gap: .5rem;
+  gap: var(--espacio-xs);
+}
+
+.formulario__leyenda {
+  margin-bottom: var(--espacio-md);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+}
+
+.formulario__fila {
+  display: flex;
+  gap: var(--espacio-md);
 }
 
 .campo {
   display: flex;
   flex-direction: column;
-  gap: .5rem;
+  gap: var(--espacio-xs);
 }
 
 .campo__etiqueta {
+  font-size: var(--texto-sm);
   font-weight: 600;
 }
 
 .campo__control {
-
-  width: 100%;
-  padding: .9rem;
-  border: 1px solid var(--gris-20);
+  padding:
+    var(--espacio-sm) var(--espacio-md);
+  border: 1px solid var(--oliva-20);
   border-radius: var(--radio-sm);
+  background: var(--color-blanco);
+  color: var(--color-texto);
+}
+
+.campo__control:focus {
+  outline: none;
+  border-color: var(--color-oliva);
+  box-shadow:
+    0 0 0 3px var(--oliva-10);
 }
 
 .campo--casilla {
   flex-direction: row;
   align-items: center;
+  gap: var(--espacio-sm);
+}
+
+.campo--casilla .campo__control {
+  width: auto;
+
+  margin: 0;
 }
 
 .campo__error {
@@ -640,66 +769,145 @@ dialog {
 }
 
 /* ==========================================================
-    ESTADOS
+    14. MODALES
    ========================================================== */
 
-  .estado {
+  .modal {
+    width: min(720px, 90vw);
+    margin: auto;
+    padding: var(--espacio-xl);
+    background: var(--color-blanco);
+    border: none;
+    border-radius: var(--radio-md);
+    box-shadow: var(--sombra-elevada);
+  }
 
+  .modal::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+
+  .modal__titulo {
+    margin-top: 0;
+    margin-bottom: var(--espacio-lg);
+    font-size: var(--titulo-subseccion);
+    font-weight: 700;
+    line-height: var(--linea-titulo);
+  }
+
+/* ==========================================================
+    15. AVISOS
+   ========================================================== */
+
+  .aviso {
+    padding: var(--espacio-sm) var(--espacio-md);
+    border-radius: var(--radio-sm);
+    background: var(--gris-10);
+    color: var(--color-texto);
+    line-height: var(--linea-texto);
+  }
+
+  .aviso--error {
+    background: var(--color-error-fondo);
+    color: var(--color-error);
+    border-left: 4px solid var(--color-error);
+  }
+
+  .aviso--exito {
+    background: var(--color-exito-fondo);
+    color: var(--color-exito);
+    border-left: 4px solid var(--color-exito);
+  }
+
+/* ==========================================================
+    16. ESTADOS
+   ========================================================== */
+
+.estado {
   display: inline-flex;
-  padding: .3rem .8rem;
-  border-radius: 999px;
-  font-size: .85rem;
+  align-items: center;
+  justify-content: center;
+  padding:
+    var(--espacio-2xs) var(--espacio-sm);
+  border-radius: var(--radio-pill);
+  font-size: var(--texto-sm);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .estado--pendiente {
-  background: #fff4d8;
-  color: #8a6500;
+  background: var(--mostaza-20);
+  color: var(--color-mostaza);
 }
 
 .estado--aceptado {
-  background: #dff5df;
-  color: #2d692d;
+  background: var(--color-exito-fondo);
+  color: var(--color-exito);
 }
 
 .estado--en_produccion {
-  background: #dce9ff;
-  color: #2053a3;
-}
-
-.estado--finalizado {
-
-  background: var(--oliva-20);
+  background: var(--oliva-10);
   color: var(--color-oliva);
 }
 
-.estado--entregado {
+.estado--finalizado {
+    background: var(--gris-10);
+    color: var(--color-texto);
+}
 
-  background: #e4f8e0;
-  color: #206020;
+.estado--entregado {
+  background: var(--color-info-fondo);
+  color: var(--color-info);
 }
 
 .estado--cancelado {
-
-  background: #f3d7d1;
+  background: var(--teja-10);
   color: var(--color-teja);
 }
 
 .estado--rechazado {
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+}
 
-  background: #ffd9d3;
-  color: #7a2e18;
+/* ==========================================================
+    17. UTILIDADES
+   ========================================================== */
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.texto-centro {
+  text-align: center;
+}
+
+.mt-auto {
+  margin-top: auto;
 }
 
 /* ==========================================================
     RESPONSIVE GLOBAL
    ========================================================== */
-@media (max-width: 768px) {
 
+@media (max-width: 992px) {
+
+  .panel {
+    grid-template-columns: 1fr;
+  }
+
+  .panel__menu {
+    position: static;
+  }
+
+@media (max-width: 768px) {
   .rejilla--2,
   .rejilla--3,
   .rejilla--4 {
-
     grid-template-columns: 1fr;
   }
 
@@ -710,4 +918,29 @@ dialog {
   .boton {
     width: 100%;
   }
+
+  .formulario__fila {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 576px) {
+
+  .seccion__titulo {
+      font-size: 2rem;
+  }
+
+  .seccion__subtitulo {
+      font-size: 1.25rem;
+  }
+
+  .datos__fila {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .datos__valor {
+    text-align: left;
+  }
+}
 }
