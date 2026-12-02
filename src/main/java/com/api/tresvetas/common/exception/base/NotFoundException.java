@@ -5,9 +5,9 @@ package com.api.tresvetas.common.exception.base;
  *
  * @author Jabier Zurro Aduriz
  */
-public abstract class NotFoundException extends RuntimeException {
+public class NotFoundException extends RuntimeException {
 
-    protected NotFoundException(String message) {
+    public NotFoundException(String message) {
         super(message);
     }
 }
