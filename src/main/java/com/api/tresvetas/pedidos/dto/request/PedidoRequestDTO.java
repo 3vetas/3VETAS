@@ -18,9 +18,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PedidoRequestDTO {
 
-    @NotNull(message = "El identificador de la persona es obligatorio")
-    private Integer personaId;
-
     @NotNull(message = "El identificador del proyecto es obligatorio")
     private Integer proyectoId;
 
