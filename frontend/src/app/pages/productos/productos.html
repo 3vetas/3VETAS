@@ -62,7 +62,7 @@
               [style.background-color]="tablero.acabado.colorBase"
             ></div>
             <h3 class="tarjeta-tablero__nombre">{{ tablero.descripcion }}</h3>
-            <p class="tarjeta-tablero__medidas">
+            <p class="tarjeta-tablero__medidas texto-tecnico">
               {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm ·
               {{ tablero.grosor.espesorMm }} mm · {{ tablero.acabado.nombre }}
             </p>
@@ -73,14 +73,14 @@
               <p class="tarjeta-tablero__estado tarjeta-tablero__estado--sin-stock">Sin stock</p>
             }
 
-            <div class="tarjeta-tablero__acciones">
+            <div class="acciones tarjeta-tablero__acciones">
               <a
                 class="boton boton--primario boton--bloque"
                 routerLink="/planificador">
                 Usar en planificador
               </a>
               <a
-                class="boton-icono"
+                class="boton boton--icono"
                 [routerLink]="['/productos', tablero.id]">
                 👁
               </a>
