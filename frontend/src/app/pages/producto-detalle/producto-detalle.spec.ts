@@ -48,10 +48,9 @@ describe('ProductoDetalle', () => {
     expect(actuales).toEqual(['page', null]);
   });
 
-  it('avisa si no existe el tablero', async () => {
+  it('muestra la página 404 si no existe el tablero', async () => {
     await harness.navigateByUrl('/productos/99');
 
-    expect(titulo()).toContain('Tablero no encontrado');
-    expect(harness.routeNativeElement?.textContent).toContain('No existe el tablero 99');
+    expect(titulo()).toContain('Página no encontrada');
   });
 });

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { TableroCompleto } from '../../models/catalogo';
 import { Catalogo } from '../../services/catalogo';
+import { NoEncontrada } from '../no-encontrada/no-encontrada';
 import {
   acabadosDisponibles,
   buscarTablero,
@@ -12,7 +13,7 @@ import {
 } from './variantes';
 
 @Component({
-  imports: [RouterLink],
+  imports: [NoEncontrada, RouterLink],
   selector: 'app-producto-detalle',
   styleUrl: './producto-detalle.css',
   templateUrl: './producto-detalle.html',

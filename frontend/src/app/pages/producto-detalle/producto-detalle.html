@@ -102,10 +102,5 @@
     </div>
   </div>
 } @else {
-  <section class="seccion">
-    <h1 class="seccion__titulo">Tablero no encontrado</h1>
-    <p class="seccion__vacio">
-      No existe el tablero {{ id() }}. <a routerLink="/productos">Volver al catálogo</a>
-    </p>
-  </section>
+  <app-no-encontrada />
 }
