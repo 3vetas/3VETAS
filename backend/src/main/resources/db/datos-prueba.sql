@@ -3,7 +3,7 @@ SET NAMES utf8mb4;
 INSERT INTO ROLES (ID, nombre) VALUES
   (1, 'USUARIO'),
   (2, 'PRODUCCION'),
-  (3, 'ADMINISTRACION');
+  (3, 'ADMIN');
 
 INSERT INTO USUARIOS (ID, email, password_hash, ID_rol, activo) VALUES
   (1, 'ana.martinez@example.com', '$2a$10$A6vP47oqJaPOFPX7Qonr8ufZsAv7a7NWaSgSgyAGXWq5.m/b0RjCi', 1, TRUE),
