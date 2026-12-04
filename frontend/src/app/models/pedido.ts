@@ -20,7 +20,7 @@ export type EstadoPedido =
 export const NOMBRES_ESTADO: Record<EstadoPedido, string> = {
   pendiente: 'Pendiente',
   aceptado: 'Aceptado',
-  en_produccion: 'En producción',
+  en_produccion: 'En curso',
   finalizado: 'Finalizado',
   entregado: 'Entregado',
   cancelado: 'Cancelado',
