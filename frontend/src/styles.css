@@ -108,13 +108,14 @@
   /* Títulos */
 
   --titulo-principal: clamp(2.75rem, 5vw, 4rem);
-  --titulo-seccion: 2.75rem;
-  --titulo-subseccion: 1.5rem;
+  --titulo-seccion: 2.25rem;
+  --titulo-subseccion: 1.375rem;
   --titulo-tarjeta: 1.125rem;
 
   /* Interlineados */
 
   --linea-titulo: 1.1;
+  --linea-subtitulo: 1.3;
   --linea-texto: 1.6;
   --linea-texto-amplia: 1.8;
 
@@ -134,10 +135,10 @@
       RADIOS
       ======================================================== */
 
---radio-sm: 0.35rem;
---radio-md: 0.5rem;
---radio-lg: 1rem;
---radio-pill: 999px;
+  --radio-sm: 0.35rem;
+  --radio-md: 0.5rem;
+  --radio-lg: 1rem;
+  --radio-pill: 999px;
 
   /*  ========================================================
       SOMBRAS
@@ -193,7 +194,6 @@
 
 html {
   font-size: 16px;
-  line-height: var(--linea-texto-amplia);
   scroll-behavior: smooth;
 }
 
@@ -203,7 +203,8 @@ body {
   margin: 0;
   min-width: 320px;
   font-family: var(--fuente-principal);
-  font-size: var(--texto-lg);
+  font-size: var(--texto-md);
+  line-height: var(--linea-texto);
   color: var(--color-texto);
   background-color: var(--color-fondo);
   text-rendering: optimizeLegibility;
@@ -306,7 +307,7 @@ dialog {
 .seccion__subtitulo {
   font-size: var(--titulo-subseccion);
   line-height: var(--linea-titulo);
-  font-weight: 700;
+  font-weight: 600;
 
   margin-bottom: var(--espacio-md);
 }
@@ -314,7 +315,7 @@ dialog {
 .tarjeta__titulo {
   font-family: var(--fuente-principal);
   font-size: var(--titulo-tarjeta);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--linea-titulo);
 }
 
@@ -331,15 +332,12 @@ dialog {
 
 .dato__valor {
   font-size: 2rem;
-
   font-weight: 700;
-
   line-height: 1;
 }
 
 .dato__texto {
   color: var(--color-texto-secundario);
-
   font-size: var(--texto-sm);
 }
 
@@ -402,7 +400,7 @@ dialog {
   justify-content: center;
 
   padding:
-      var(--espacio-sm) var(--espacio-md);
+      var(--espacio-xs) var(--espacio-sm);
 
   font-family: var(--fuente-principal);
   font-size: 0.95rem;
@@ -534,7 +532,7 @@ dialog {
   margin-bottom: var(--espacio-sm);
   font-size: var(--titulo-tarjeta);
   font-weight: 700;
-  line-height: var(--linea-titulo);
+  line-height: var(--linea-subtitulo);
 }
 
 .tarjeta__texto {

@@ -2,6 +2,14 @@
     PORTADA
    ========================================================== */
 
+.portada__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-lg);
+  max-width: 40rem;
+  position: relative;
+  z-index: 1;
+}
 .portada {
   position: relative;
   overflow: hidden;
@@ -25,7 +33,7 @@
 
 .portada__titulo{
   font-size: 3rem;
-  line-height: 1.1;
+  line-height: var(--linea-titulo);
   font-weight: 700;
 }
 
@@ -50,9 +58,7 @@
 .portada__acciones {
   position: relative;
   z-index: 1;
-  max-width: 40rem;
-
-}
+  }
 
 /* ==========================================================
     PASOS
@@ -60,6 +66,12 @@
 
 .pasos {
   padding: var(--espacio-lg) var(--espacio-xl);
+}
+
+.pasos__paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-md);
 }
 
 .pasos__lista {
@@ -119,6 +131,7 @@
   font-size: 1.5rem;
   text-align: center;
   font-family: var(--fuente-principal);
+  line-height: var(--linea-subtitulo);
 }
 
 .materiales__catalogo,
