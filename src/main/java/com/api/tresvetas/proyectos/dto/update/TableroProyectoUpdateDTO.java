@@ -1,13 +1,10 @@
 package com.api.tresvetas.proyectos.dto.update;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 
 /**
  *
@@ -20,9 +17,6 @@ import lombok.Setter;
 public class TableroProyectoUpdateDTO {
 
     @NotNull
-    private Integer id;
-
-    @NotNull
     private Integer tipoTableroId;
 
     @NotNull
@@ -30,7 +24,4 @@ public class TableroProyectoUpdateDTO {
 
     @NotNull
     private Integer grosorId;
-
-    @Valid
-    private List<PiezaUpdateDTO> piezas;
 }
