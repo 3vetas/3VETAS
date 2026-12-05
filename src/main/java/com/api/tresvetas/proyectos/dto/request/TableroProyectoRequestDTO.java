@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 /**
  *
  * @author Jabier Zurro Aduriz
@@ -29,5 +28,5 @@ public class TableroProyectoRequestDTO {
     private Integer grosorId;
 
     @Valid
-    private List<PiezaRequestDTO> piezas;
+    private List<@NotNull PiezaRequestDTO> piezas;
 }

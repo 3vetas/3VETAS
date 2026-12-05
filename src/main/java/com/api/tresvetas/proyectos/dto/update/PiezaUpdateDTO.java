@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 /**
  *
  * @author Jabier Zurro Aduriz
@@ -21,9 +20,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PiezaUpdateDTO {
-
-    @NotNull
-    private Integer id;
 
     @Size(max = 255)
     private String descripcion;

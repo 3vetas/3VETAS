@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 /**
  *
  * @author Jabier Zurro Aduriz
@@ -18,15 +17,9 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ProyectoPatchDTO {
 
-    private Integer usuarioId;
-
     @Pattern(regexp = ".*\\S.*", message = "El nombre no puede estar vacío ni contener únicamente espacios")
     @Size(max = 150)
     private String nombre;
 
     private String descripcion;
-
-    @Pattern(regexp = ".*\\S.*", message = "El estado no puede estar vacío ni contener únicamente espacios")
-    @Size(max = 40)
-    private String estado;
 }
