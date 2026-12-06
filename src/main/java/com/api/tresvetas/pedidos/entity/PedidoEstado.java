@@ -43,8 +43,8 @@ public class PedidoEstado {
     @Column(name = "comentario", columnDefinition = "TEXT")
     private String comentario;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ID_usuario", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ID_usuario")
     private Usuario usuario;
 
     @Column(name = "fecha_estado", nullable = false, insertable = false, updatable = false)
