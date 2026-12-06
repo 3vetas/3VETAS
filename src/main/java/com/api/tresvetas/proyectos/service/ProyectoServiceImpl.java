@@ -44,11 +44,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Override
     @Transactional(readOnly = true)
     public List<ProyectoResponseDTO> getProyectosByUsuario(String email) {
-        return proyectoRepository.findAll()
+        return proyectoRepository.findByUsuarioEmail(email)
                 .stream()
-                .filter(proyecto -> proyecto.getUsuario()
-                        .getEmail()
-                        .equals(email))
                 .map(proyectoMapper::toResponseDTO)
                 .toList();
     }

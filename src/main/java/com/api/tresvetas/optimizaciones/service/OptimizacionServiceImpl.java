@@ -274,38 +274,20 @@ public class OptimizacionServiceImpl implements OptimizacionService {
         }
     }
 
-    private List<Tablero> findTablerosCompatibles(
-            TableroProyecto tableroProyecto
-    ) {
-        return tableroRepository.findAll()
-                .stream()
-                .filter(tablero -> Boolean.TRUE.equals(tablero.getActivo()))
-                .filter(tablero -> tablero.getStockActual() > 0)
-                .filter(tablero -> Objects.equals(
-                        tablero.getTipoTablero().getId(),
-                        tableroProyecto.getTipoTablero().getId()
-                ))
-                .filter(tablero -> Objects.equals(
-                        tablero.getAcabado().getId(),
-                        tableroProyecto.getAcabado().getId()
-                ))
-                .filter(tablero -> Objects.equals(
-                        tablero.getGrosor().getId(),
-                        tableroProyecto.getGrosor().getId()
-                ))
-                .toList();
+    private List<Tablero> findTablerosCompatibles(TableroProyecto tableroProyecto) {
+        return tableroRepository
+                .findByTipoTableroIdAndAcabadoIdAndGrosorIdAndActivoTrueAndStockActualGreaterThan(
+                        tableroProyecto.getTipoTablero().getId(),
+                        tableroProyecto.getAcabado().getId(),
+                        tableroProyecto.getGrosor().getId(),
+                        0
+                );
     }
 
-    private List<Optimizacion> findOptimizacionesByTableroProyecto(
-            Integer tableroProyectoId
-    ) {
-        return optimizacionRepository.findAll()
-                .stream()
-                .filter(optimizacion -> Objects.equals(
-                        optimizacion.getTableroProyecto().getId(),
-                        tableroProyectoId
-                ))
-                .toList();
+    private List<Optimizacion> findOptimizacionesByTableroProyecto(Integer tableroProyectoId) {
+        return optimizacionRepository.findByTableroProyectoId(
+                tableroProyectoId
+        );
     }
 
     private TableroProyecto findTableroProyectoById(Integer id) {

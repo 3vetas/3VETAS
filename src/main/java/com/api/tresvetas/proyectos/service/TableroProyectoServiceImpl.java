@@ -235,24 +235,21 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
     }
 
     private void validatePiezas(
-            TableroProyecto tableroProyecto,
-            TipoTablero tipoTablero,
-            Acabado acabado,
-            Grosor grosor
+        TableroProyecto tableroProyecto,
+        TipoTablero tipoTablero,
+        Acabado acabado,
+        Grosor grosor
     ) {
         if (tableroProyecto.getPiezas().isEmpty()) {
             return;
         }
 
-        var tablerosCompatibles = tableroRepository.findAll()
-                .stream()
-                .filter(tablero -> tablero.getTipoTablero().getId()
-                        .equals(tipoTablero.getId()))
-                .filter(tablero -> tablero.getAcabado().getId()
-                        .equals(acabado.getId()))
-                .filter(tablero -> tablero.getGrosor().getId()
-                        .equals(grosor.getId()))
-                .toList();
+        var tablerosCompatibles = tableroRepository
+                .findByTipoTableroIdAndAcabadoIdAndGrosorId(
+                        tipoTablero.getId(),
+                        acabado.getId(),
+                        grosor.getId()
+                );
 
         for (Pieza pieza : tableroProyecto.getPiezas()) {
             boolean compatible = tablerosCompatibles.stream()
