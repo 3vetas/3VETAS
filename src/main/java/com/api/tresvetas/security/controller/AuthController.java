@@ -5,9 +5,12 @@ import com.api.tresvetas.common.factory.ApiResponseFactory;
 import com.api.tresvetas.security.service.AuthService;
 import com.api.tresvetas.security.service.JwtCookieService;
 import com.api.tresvetas.security.service.JwtService;
+import com.api.tresvetas.security.service.RecoveryService;
 import com.api.tresvetas.usuarios.dto.request.LoginRequestDTO;
 import com.api.tresvetas.usuarios.dto.request.LoginVerificacionRequestDTO;
+import com.api.tresvetas.usuarios.dto.request.RecuperacionPasswordRequestDTO;
 import com.api.tresvetas.usuarios.dto.request.RegistroRequestDTO;
+import com.api.tresvetas.usuarios.dto.request.RestablecimientoPasswordRequestDTO;
 import com.api.tresvetas.usuarios.dto.response.LoginResponseDTO;
 import com.api.tresvetas.usuarios.dto.response.UsuarioResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,15 +35,18 @@ public class AuthController {
     private final AuthService authService;
     private final JwtService jwtService;
     private final JwtCookieService jwtCookieService;
+    private final RecoveryService recoveryService;
 
     public AuthController(
             AuthService authService,
             JwtService jwtService,
-            JwtCookieService jwtCookieService
+            JwtCookieService jwtCookieService,
+            RecoveryService recoveryService
     ) {
         this.authService = authService;
         this.jwtService = jwtService;
         this.jwtCookieService = jwtCookieService;
+        this.recoveryService = recoveryService;
     }
 
     @PostMapping("/register")
@@ -78,9 +84,13 @@ public class AuthController {
             @Valid @RequestBody LoginVerificacionRequestDTO request,
             HttpServletRequest httpRequest
     ) {
-        UsuarioResponseDTO resultado = authService.verificarLogin(request);
+        AuthService.ResultadoVerificacion resultado =
+                authService.verificarLogin(request);
 
-        String token = jwtService.generateToken(resultado.email());
+        String token = jwtService.generateToken(
+                resultado.usuario().email(),
+                resultado.versionCredenciales()
+        );
 
         ResponseCookie cookie =
                 jwtCookieService.createAuthenticationCookie(token);
@@ -89,7 +99,46 @@ public class AuthController {
                 ApiResponseFactory.build(
                         HttpStatus.OK,
                         "Inicio de sesión completado correctamente.",
-                        resultado,
+                        resultado.usuario(),
+                        httpRequest
+                );
+
+        return ResponseEntity.status(respuesta.getStatusCode())
+                .headers(respuesta.getHeaders())
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(respuesta.getBody());
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Void>> solicitarRecuperacion(
+            @Valid @RequestBody RecuperacionPasswordRequestDTO request,
+            HttpServletRequest httpRequest
+    ) {
+        recoveryService.solicitarRecuperacion(request);
+
+        return ApiResponseFactory.build(
+                HttpStatus.OK,
+                "Si el correo electrónico está registrado, recibirás un código de recuperación.",
+                null,
+                httpRequest
+        );
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> restablecerPassword(
+            @Valid @RequestBody RestablecimientoPasswordRequestDTO request,
+            HttpServletRequest httpRequest
+    ) {
+        recoveryService.restablecerPassword(request);
+
+        ResponseCookie cookie =
+                jwtCookieService.createExpiredAuthenticationCookie();
+
+        ResponseEntity<ApiResponse<Void>> respuesta =
+                ApiResponseFactory.build(
+                        HttpStatus.OK,
+                        "Contraseña restablecida correctamente.",
+                        null,
                         httpRequest
                 );
 

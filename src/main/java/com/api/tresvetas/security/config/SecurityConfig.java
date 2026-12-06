@@ -2,6 +2,7 @@ package com.api.tresvetas.security.config;
 
 import com.api.tresvetas.common.factory.ApiResponseFactory;
 import com.api.tresvetas.security.handler.JwtAuthenticationEntryPoint;
+import com.api.tresvetas.security.model.UserDetailsImpl;
 import com.api.tresvetas.security.service.JwtCookieService;
 import com.api.tresvetas.security.service.UserDetailsServiceImpl;
 import tools.jackson.databind.ObjectMapper;
@@ -12,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -19,14 +21,13 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.security.authentication.DisabledException;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
  *
@@ -36,6 +37,20 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    private static final String[] PUBLIC_AUTH_ENDPOINTS = {
+        "/auth/login",
+        "/auth/login/verify",
+        "/auth/register",
+        "/auth/logout",
+        "/auth/forgot-password",
+        "/auth/reset-password"
+    };
+
+    private static final String[] PUBLIC_SYSTEM_ENDPOINTS = {
+        "/system/health",
+        "/system/info"
+    };
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -65,14 +80,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
-                                "/auth/login",
-                                "/auth/login/verify",
-                                "/auth/register",
-                                "/auth/logout"
+                                HttpMethod.POST,
+                                PUBLIC_AUTH_ENDPOINTS
                         ).permitAll()
                         .requestMatchers(
-                                "/system/health",
-                                "/system/info"
+                                HttpMethod.GET,
+                                PUBLIC_SYSTEM_ENDPOINTS
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
@@ -98,25 +111,52 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(daoAuthenticationProvider)
                 .oauth2ResourceServer(oauth2 -> oauth2
-                    .bearerTokenResolver(jwtCookieService::extractToken)
-                    .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-                    .jwt(jwt -> jwt
-                            .jwtAuthenticationConverter(token -> {
-                                UserDetails userDetails = userDetailsService
-                                        .loadUserByUsername(token.getSubject());
+                        .bearerTokenResolver(request -> {
+                            String metodo = request.getMethod();
+                            String ruta = request.getServletPath();
 
-                                if (!userDetails.isEnabled()) {
-                                    throw new DisabledException(
-                                            "El usuario no está activo."
+                            if (HttpMethod.OPTIONS.matches(metodo)
+                                    || (HttpMethod.POST.matches(metodo)
+                                    && List.of(PUBLIC_AUTH_ENDPOINTS).contains(ruta))
+                                    || (HttpMethod.GET.matches(metodo)
+                                    && List.of(PUBLIC_SYSTEM_ENDPOINTS).contains(ruta))) {
+                                return null;
+                            }
+
+                            return jwtCookieService.extractToken(request);
+                        })
+                        .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(token -> {
+                                    UserDetailsImpl userDetails = (UserDetailsImpl)
+                                            userDetailsService.loadUserByUsername(
+                                                    token.getSubject()
+                                            );
+
+                                    if (!userDetails.isEnabled()) {
+                                        throw new DisabledException(
+                                                "El usuario no está activo."
+                                        );
+                                    }
+
+                                    Object versionCredenciales = token.getClaims()
+                                            .get("version_credenciales");
+
+                                    if (!(versionCredenciales instanceof Number version)
+                                            || !Integer.toString(
+                                                    userDetails.getVersionCredenciales()
+                                            ).equals(version.toString())) {
+                                        throw new InvalidBearerTokenException(
+                                                "Las credenciales del usuario han cambiado."
+                                        );
+                                    }
+
+                                    return new JwtAuthenticationToken(
+                                            token,
+                                            userDetails.getAuthorities()
                                     );
-                                }
-
-                                return new JwtAuthenticationToken(
-                                        token,
-                                        userDetails.getAuthorities()
-                                );
-                            })
-                    )
+                                })
+                        )
                 )
                 .build();
     }
