@@ -60,7 +60,7 @@ public class JwtService {
         this.expiration = expiration;
     }
 
-    public String generateToken(String email) {
+    public String generateToken(String email, int versionCredenciales) {
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -69,6 +69,7 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expiration))
                 .id(UUID.randomUUID().toString())
+                .claim("version_credenciales", versionCredenciales)
                 .build();
 
         return jwtEncoder.encode(

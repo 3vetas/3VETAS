@@ -15,6 +15,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
 
 /**
  * Entidad que representa una cuenta de usuario de la aplicación.
@@ -26,6 +27,7 @@ import lombok.Setter;
  */
 @Entity
 @Table(name = "USUARIOS")
+@DynamicUpdate
 @Getter
 @Setter
 @NoArgsConstructor
@@ -43,6 +45,10 @@ public class Usuario {
     @JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
+
+    @JsonIgnore
+    @Column(name = "version_credenciales", nullable = false)
+    private int versionCredenciales = 0;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ID_rol", nullable = false)

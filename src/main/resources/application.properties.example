@@ -68,8 +68,11 @@ app.security.two-factor.max-resends=3
 # SECURITY - RECUPERACION DE CONTRASENA
 # ============================================================
 
-app.security.password-reset.token-expiration=900
-app.security.password-reset.frontend-url=${FRONTEND_URL:http://localhost:4200}
+# Duraciones expresadas en segundos
+app.security.password-reset.code-expiration=300
+app.security.password-reset.max-attempts=5
+app.security.password-reset.resend-cooldown=60
+app.security.password-reset.max-resends=3
 
 # ============================================================
 # SECURITY - CORS

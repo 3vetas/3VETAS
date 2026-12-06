@@ -8,7 +8,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 /**
- * 
  *
  * @author Jabier Zurro Aduriz
  */
@@ -17,6 +16,7 @@ public final class UserDetailsImpl implements UserDetails {
     private final Integer id;
     private final String email;
     private final String password;
+    private final int versionCredenciales;
     private final boolean activo;
     private final Collection<? extends GrantedAuthority> authorities;
 
@@ -24,12 +24,14 @@ public final class UserDetailsImpl implements UserDetails {
             Integer id,
             String email,
             String password,
+            int versionCredenciales,
             boolean activo,
             Collection<? extends GrantedAuthority> authorities
     ) {
         this.id = id;
         this.email = email;
         this.password = password;
+        this.versionCredenciales = versionCredenciales;
         this.activo = activo;
         this.authorities = authorities;
     }
@@ -41,6 +43,7 @@ public final class UserDetailsImpl implements UserDetails {
                 usuario.getId(),
                 usuario.getEmail(),
                 usuario.getPasswordHash(),
+                usuario.getVersionCredenciales(),
                 Boolean.TRUE.equals(usuario.getActivo()),
                 List.of(new SimpleGrantedAuthority("ROLE_" + nombreRol))
         );
@@ -48,6 +51,10 @@ public final class UserDetailsImpl implements UserDetails {
 
     public Integer getId() {
         return id;
+    }
+
+    public int getVersionCredenciales() {
+        return versionCredenciales;
     }
 
     @Override
