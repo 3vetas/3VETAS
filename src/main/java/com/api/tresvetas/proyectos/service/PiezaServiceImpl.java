@@ -4,6 +4,7 @@ import com.api.tresvetas.catalogo.entity.Formato;
 import com.api.tresvetas.catalogo.repository.TableroRepository;
 import com.api.tresvetas.common.exception.base.ConflictException;
 import com.api.tresvetas.common.exception.base.NotFoundException;
+import com.api.tresvetas.optimizaciones.service.OptimizacionService;
 import com.api.tresvetas.proyectos.dto.patch.PiezaPatchDTO;
 import com.api.tresvetas.proyectos.dto.request.PiezaRequestDTO;
 import com.api.tresvetas.proyectos.dto.response.PiezaResponseDTO;
@@ -13,7 +14,11 @@ import com.api.tresvetas.proyectos.entity.TableroProyecto;
 import com.api.tresvetas.proyectos.mapper.PiezaMapper;
 import com.api.tresvetas.proyectos.repository.PiezaRepository;
 import com.api.tresvetas.proyectos.repository.TableroProyectoRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -31,6 +36,8 @@ public class PiezaServiceImpl implements PiezaService {
     private final TableroProyectoRepository tableroProyectoRepository;
     private final TableroRepository tableroRepository;
     private final PiezaMapper piezaMapper;
+    private final OptimizacionService optimizacionService;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional(readOnly = true)
@@ -63,9 +70,12 @@ public class PiezaServiceImpl implements PiezaService {
         pieza.setTableroProyecto(tableroProyecto);
 
         validateDimensiones(pieza);
+        optimizacionService.invalidarOptimizaciones(tableroProyectoId);
 
         Pieza piezaGuardada = piezaRepository.save(pieza);
-        tableroProyecto.getPiezas().add(piezaGuardada);
+        if (!tableroProyecto.getPiezas().contains(piezaGuardada)) {
+            tableroProyecto.getPiezas().add(piezaGuardada);
+        }
 
         return piezaMapper.toResponseDTO(piezaGuardada);
     }
@@ -76,6 +86,12 @@ public class PiezaServiceImpl implements PiezaService {
         Pieza pieza = findPiezaById(id);
 
         validateProyectoModificable(pieza.getTableroProyecto());
+
+        if (cambiaDistribucion(pieza, dto.getAnchoMm(), dto.getAltoMm(),
+                dto.getCantidad(), dto.getRotacionPermitida())) {
+            optimizacionService.invalidarOptimizaciones(
+                    pieza.getTableroProyecto().getId());
+        }
 
         piezaMapper.updateEntity(dto, pieza);
 
@@ -93,6 +109,12 @@ public class PiezaServiceImpl implements PiezaService {
 
         validateProyectoModificable(pieza.getTableroProyecto());
 
+        if (cambiaDistribucion(pieza, dto.getAnchoMm(), dto.getAltoMm(),
+                dto.getCantidad(), dto.getRotacionPermitida())) {
+            optimizacionService.invalidarOptimizaciones(
+                    pieza.getTableroProyecto().getId());
+        }
+
         piezaMapper.patchEntity(dto, pieza);
 
         validateDimensiones(pieza);
@@ -108,6 +130,9 @@ public class PiezaServiceImpl implements PiezaService {
         Pieza pieza = findPiezaById(id);
 
         validateProyectoModificable(pieza.getTableroProyecto());
+
+        optimizacionService.invalidarOptimizaciones(
+                pieza.getTableroProyecto().getId());
 
         try {
             pieza.getTableroProyecto().getPiezas().remove(pieza);
@@ -135,11 +160,24 @@ public class PiezaServiceImpl implements PiezaService {
     private void validateProyectoModificable(
             TableroProyecto tableroProyecto
     ) {
-        if ("pedido".equals(tableroProyecto.getProyecto().getEstado())) {
+        var proyecto = tableroProyecto.getProyecto();
+        if (entityManager.getLockMode(proyecto) != LockModeType.PESSIMISTIC_WRITE) {
+            entityManager.refresh(proyecto, LockModeType.PESSIMISTIC_WRITE);
+        }
+
+        if ("pedido".equals(proyecto.getEstado())) {
             throw new ConflictException(
                     "No se pueden modificar las piezas de un proyecto asociado a un pedido."
             );
         }
+    }
+
+    private boolean cambiaDistribucion(Pieza pieza, BigDecimal ancho,
+            BigDecimal alto, Integer cantidad, Boolean rotacion) {
+        return (ancho != null && ancho.compareTo(pieza.getAnchoMm()) != 0)
+                || (alto != null && alto.compareTo(pieza.getAltoMm()) != 0)
+                || (cantidad != null && !Objects.equals(cantidad, pieza.getCantidad()))
+                || (rotacion != null && !Objects.equals(rotacion, pieza.getRotacionPermitida()));
     }
 
     private void validateDimensiones(Pieza pieza) {

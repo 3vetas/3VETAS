@@ -9,6 +9,7 @@ import com.api.tresvetas.catalogo.repository.TableroRepository;
 import com.api.tresvetas.catalogo.repository.TipoTableroRepository;
 import com.api.tresvetas.common.exception.base.ConflictException;
 import com.api.tresvetas.common.exception.base.NotFoundException;
+import com.api.tresvetas.optimizaciones.service.OptimizacionService;
 import com.api.tresvetas.proyectos.dto.patch.TableroProyectoPatchDTO;
 import com.api.tresvetas.proyectos.dto.request.TableroProyectoRequestDTO;
 import com.api.tresvetas.proyectos.dto.response.TableroProyectoResponseDTO;
@@ -19,6 +20,8 @@ import com.api.tresvetas.proyectos.entity.TableroProyecto;
 import com.api.tresvetas.proyectos.mapper.TableroProyectoMapper;
 import com.api.tresvetas.proyectos.repository.ProyectoRepository;
 import com.api.tresvetas.proyectos.repository.TableroProyectoRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -41,6 +44,8 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
     private final TableroRepository tableroRepository;
     private final TableroProyectoMapper tableroProyectoMapper;
     private final PiezaService piezaService;
+    private final OptimizacionService optimizacionService;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional(readOnly = true)
@@ -93,6 +98,8 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
             proyecto.getTableros().add(tableroGuardado);
         }
 
+        proyecto.setEstado("borrador");
+
         if (dto.getPiezas() != null) {
             dto.getPiezas().forEach(pieza ->
                     piezaService.create(tableroGuardado.getId(), pieza)
@@ -120,6 +127,12 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
                 findGrosorById(dto.getGrosorId());
 
         validatePiezas(tableroProyecto, tipoTablero, acabado, grosor);
+
+        if (!tableroProyecto.getTipoTablero().getId().equals(tipoTablero.getId())
+                || !tableroProyecto.getAcabado().getId().equals(acabado.getId())
+                || !tableroProyecto.getGrosor().getId().equals(grosor.getId())) {
+            optimizacionService.invalidarOptimizaciones(tableroProyecto.getId());
+        }
 
         tableroProyecto.setTipoTablero(tipoTablero);
         tableroProyecto.setAcabado(acabado);
@@ -154,6 +167,12 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
         validatePiezas(tableroProyecto, tipoTablero, acabado, grosor);
 
+        if (!tableroProyecto.getTipoTablero().getId().equals(tipoTablero.getId())
+                || !tableroProyecto.getAcabado().getId().equals(acabado.getId())
+                || !tableroProyecto.getGrosor().getId().equals(grosor.getId())) {
+            optimizacionService.invalidarOptimizaciones(tableroProyecto.getId());
+        }
+
         tableroProyecto.setTipoTablero(tipoTablero);
         tableroProyecto.setAcabado(acabado);
         tableroProyecto.setGrosor(grosor);
@@ -170,6 +189,9 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
         validateProyectoModificable(tableroProyecto.getProyecto());
 
+        Proyecto proyecto = tableroProyecto.getProyecto();
+        optimizacionService.invalidarOptimizaciones(id);
+
         try {
             tableroProyecto.getProyecto()
                     .getTableros()
@@ -177,6 +199,11 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
             tableroProyectoRepository.delete(tableroProyecto);
             tableroProyectoRepository.flush();
+
+            boolean optimizado = !proyecto.getTableros().isEmpty()
+                    && proyecto.getTableros().stream().allMatch(tablero ->
+                            !optimizacionService.getAllOptimizaciones(tablero.getId()).isEmpty());
+            proyecto.setEstado(optimizado ? "optimizado" : "borrador");
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException(
                     "No se puede eliminar el tablero del proyecto porque tiene registros asociados."
@@ -196,6 +223,10 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
     }
 
     private void validateProyectoModificable(Proyecto proyecto) {
+        if (entityManager.getLockMode(proyecto) != LockModeType.PESSIMISTIC_WRITE) {
+            entityManager.refresh(proyecto, LockModeType.PESSIMISTIC_WRITE);
+        }
+
         if ("pedido".equals(proyecto.getEstado())) {
             throw new ConflictException(
                     "No se pueden modificar los tableros de un proyecto asociado a un pedido."
