@@ -16,5 +16,11 @@ public interface AuthService {
 
     LoginResponseDTO login(LoginRequestDTO request);
 
-    UsuarioResponseDTO verificarLogin(LoginVerificacionRequestDTO request);
+    ResultadoVerificacion verificarLogin(LoginVerificacionRequestDTO request);
+
+    record ResultadoVerificacion(
+            UsuarioResponseDTO usuario,
+            int versionCredenciales
+    ) {
+    }
 }
