@@ -58,6 +58,9 @@ public class Pedido {
     @Column(name = "estado", nullable = false, length = 40)
     private String estado;
 
+    @Column(name = "coste_corte", nullable = false, precision = 10, scale = 2)
+    private BigDecimal costeCorte = BigDecimal.ZERO;
+
     @Column(name = "base_imponible", nullable = false, precision = 10, scale = 2)
     private BigDecimal baseImponible;
 
