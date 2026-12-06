@@ -183,14 +183,13 @@ public class PiezaServiceImpl implements PiezaService {
     private void validateDimensiones(Pieza pieza) {
         TableroProyecto tableroProyecto = pieza.getTableroProyecto();
 
-        boolean compatible = tableroRepository.findAll()
+        boolean compatible = tableroRepository
+                .findByTipoTableroIdAndAcabadoIdAndGrosorId(
+                        tableroProyecto.getTipoTablero().getId(),
+                        tableroProyecto.getAcabado().getId(),
+                        tableroProyecto.getGrosor().getId()
+                )
                 .stream()
-                .filter(tablero -> tablero.getTipoTablero().getId()
-                        .equals(tableroProyecto.getTipoTablero().getId()))
-                .filter(tablero -> tablero.getAcabado().getId()
-                        .equals(tableroProyecto.getAcabado().getId()))
-                .filter(tablero -> tablero.getGrosor().getId()
-                        .equals(tableroProyecto.getGrosor().getId()))
                 .anyMatch(tablero -> fitsFormato(
                         pieza, tablero.getFormato()
                 ));

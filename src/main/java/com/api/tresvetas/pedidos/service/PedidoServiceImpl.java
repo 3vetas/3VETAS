@@ -65,9 +65,8 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     @Transactional(readOnly = true)
     public List<PedidoResponseDTO> getPedidosByUsuario(String email) {
-        return pedidoRepository.findAll().stream()
-                .filter(pedido -> pedido.getPersona()
-                        .getUsuario().getEmail().equals(email))
+        return pedidoRepository.findByPersonaUsuarioEmail(email)
+                .stream()
                 .map(pedidoMapper::toResponseDTO)
                 .toList();
     }

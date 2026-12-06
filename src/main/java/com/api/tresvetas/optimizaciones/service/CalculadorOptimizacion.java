@@ -34,8 +34,8 @@ public class CalculadorOptimizacion {
     private final DistribuidorPiezas distribuidorPiezas;
 
     public List<Optimizacion> calcularAlternativas(
-            TableroProyecto tableroProyecto,
-            List<Tablero> tableros
+        TableroProyecto tableroProyecto,
+        List<Tablero> tableros
     ) {
         if (tableroProyecto.getPiezas().isEmpty()) {
             return List.of();
@@ -54,6 +54,16 @@ public class CalculadorOptimizacion {
             }
         }
 
+        BigDecimal menorCosteIndividual = alternativas.stream()
+                .map(Optimizacion::getCosteEstimado)
+                .min(BigDecimal::compareTo)
+                .orElse(null);
+
+        BigDecimal mayorAprovechamientoIndividual = alternativas.stream()
+                .map(Optimizacion::getPorcentajeAprovechamiento)
+                .max(BigDecimal::compareTo)
+                .orElse(null);
+
         if (tableros.size() > 1) {
             Comparator<Tablero> porSuperficie = Comparator.comparing(
                     this::calcularSuperficieTablero);
@@ -67,7 +77,13 @@ public class CalculadorOptimizacion {
                 Optimizacion mixta = calcularMixta(tableroProyecto,
                         tableros.stream().sorted(criterio
                                 .thenComparing(Tablero::getId)).toList());
-                if (mixta != null) {
+
+                if (mixta != null && (
+                        menorCosteIndividual == null
+                        || mixta.getCosteEstimado()
+                                .compareTo(menorCosteIndividual) < 0
+                        || mixta.getPorcentajeAprovechamiento()
+                                .compareTo(mayorAprovechamientoIndividual) > 0)) {
                     alternativas.add(mixta);
                 }
             }
@@ -302,7 +318,7 @@ public class CalculadorOptimizacion {
     }
 
     private List<Optimizacion> seleccionarAlternativas(
-            List<Optimizacion> alternativas
+        List<Optimizacion> alternativas
     ) {
         alternativas.sort(
                 Comparator.comparing(
@@ -346,12 +362,30 @@ public class CalculadorOptimizacion {
         resultado.sort(Comparator.comparing(
                 Optimizacion::getPorcentajeAprovechamiento).reversed()
                 .thenComparing(Optimizacion::getCosteEstimado));
+
         for (int i = 0; i < resultado.size(); i++) {
             Optimizacion alternativa = resultado.get(i);
-            if (alternativa.getDetalles().size() > 1) {
-                alternativa.setNombreOpcion("Combinación de referencias " + (i + 1));
+
+            String nombre = alternativa.getDetalles().size() > 1
+                    ? "Combinación de referencias " + (i + 1)
+                    : alternativa.getNombreOpcion();
+
+            if (alternativa == mayorAprovechamiento) {
+                nombre += " - Recomendada - Mayor aprovechamiento";
             }
+
+            if (alternativa == masEconomica) {
+                nombre += " - Más económica";
+            }
+
+            if (alternativa != mayorAprovechamiento
+                    && alternativa != masEconomica) {
+                nombre += " - Alternativa adicional";
+            }
+
+            alternativa.setNombreOpcion(nombre);
         }
+
         return resultado;
     }
 }

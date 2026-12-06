@@ -142,9 +142,14 @@ public class GestorEstadoPedido {
     }
 
     public void iniciarProduccionAutomatica() {
-        List<Integer> ids = pedidoRepository.findAll().stream()
-                .filter(pedido -> "aceptado".equals(pedido.getEstado()))
-                .filter(this::plazoExpirado)
+        LocalDateTime fechaLimite = LocalDateTime.now(ZoneOffset.UTC)
+                .minusHours(PLAZO_MODIFICACION_HORAS);
+
+        List<Integer> ids = pedidoRepository
+                .findByEstadoAndFechaPedidoLessThanEqual(
+                        "aceptado", fechaLimite
+                )
+                .stream()
                 .map(Pedido::getId)
                 .sorted()
                 .toList();
