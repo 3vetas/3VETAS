@@ -67,11 +67,14 @@ public class SecurityConfig {
                 .cors(cors ->
                         cors.configurationSource(corsConfigurationSource)
                 )
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(
-                                CookieCsrfTokenRepository.withHttpOnlyFalse()
-                        )
-                )
+                .csrf(csrf -> {
+                    CookieCsrfTokenRepository repository =
+                            CookieCsrfTokenRepository.withHttpOnlyFalse();
+
+                    repository.setCookiePath("/");
+
+                    csrf.spa().csrfTokenRepository(repository);
+                })
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
