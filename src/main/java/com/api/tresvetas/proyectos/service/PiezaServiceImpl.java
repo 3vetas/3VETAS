@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación PiezaServiceImpl del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -41,6 +42,10 @@ public class PiezaServiceImpl implements PiezaService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllPiezas definida por este componente.
+     * @param tableroProyectoId parámetro de la operación
+     */
     public List<PiezaResponseDTO> getAllPiezas(Integer tableroProyectoId) {
         return findTableroProyectoById(tableroProyectoId)
                 .getPiezas()
@@ -51,12 +56,21 @@ public class PiezaServiceImpl implements PiezaService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getPiezaById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public PiezaResponseDTO getPiezaById(Integer id) {
         return piezaMapper.toResponseDTO(findPiezaById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param tableroProyectoId parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public PiezaResponseDTO create(
             Integer tableroProyectoId,
             PiezaRequestDTO dto
@@ -82,6 +96,11 @@ public class PiezaServiceImpl implements PiezaService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public PiezaResponseDTO update(Integer id, PiezaUpdateDTO dto) {
         Pieza pieza = findPiezaById(id);
 
@@ -104,6 +123,11 @@ public class PiezaServiceImpl implements PiezaService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public PiezaResponseDTO patch(Integer id, PiezaPatchDTO dto) {
         Pieza pieza = findPiezaById(id);
 
@@ -126,6 +150,10 @@ public class PiezaServiceImpl implements PiezaService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Pieza pieza = findPiezaById(id);
 
@@ -147,6 +175,12 @@ public class PiezaServiceImpl implements PiezaService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación isOwner definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @return resultado de la operación
+     */
     public boolean isOwner(Integer id, String email) {
         return piezaRepository.findById(id)
                 .map(pieza -> pieza.getTableroProyecto()

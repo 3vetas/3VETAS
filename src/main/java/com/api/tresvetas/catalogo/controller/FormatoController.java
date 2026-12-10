@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST FormatoController del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -36,6 +37,11 @@ public class FormatoController {
     private final FormatoService formatoService;
 
     @GetMapping
+    /**
+     * Ejecuta la operación getAllFormatos definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<FormatoResponseDTO>>> getAllFormatos(
             HttpServletRequest request
     ) {
@@ -48,6 +54,12 @@ public class FormatoController {
     }
 
     @GetMapping("/{id}")
+    /**
+     * Ejecuta la operación getFormatoById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<FormatoResponseDTO>> getFormatoById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -62,6 +74,12 @@ public class FormatoController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCCION')")
     @PostMapping
+    /**
+     * Ejecuta la operación createFormato definida por este componente.
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<FormatoResponseDTO>> createFormato(
             @Valid @RequestBody FormatoRequestDTO dto,
             HttpServletRequest request
@@ -76,6 +94,13 @@ public class FormatoController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
+    /**
+     * Ejecuta la operación updateFormato definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<FormatoResponseDTO>> updateFormato(
             @PathVariable Integer id,
             @Valid @RequestBody FormatoUpdateDTO dto,
@@ -91,6 +116,13 @@ public class FormatoController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
+    /**
+     * Ejecuta la operación patchFormato definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<FormatoResponseDTO>> patchFormato(
             @PathVariable Integer id,
             @Valid @RequestBody FormatoPatchDTO dto,
@@ -106,6 +138,11 @@ public class FormatoController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
+    /**
+     * Ejecuta la operación deleteFormato definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> deleteFormato(
             @PathVariable Integer id
     ) {

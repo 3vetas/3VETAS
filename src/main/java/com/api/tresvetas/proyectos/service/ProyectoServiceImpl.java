@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación ProyectoServiceImpl del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -34,6 +35,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllProyectos definida por este componente.
+     */
     public List<ProyectoResponseDTO> getAllProyectos() {
         return proyectoRepository.findAll()
                 .stream()
@@ -43,6 +47,10 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getProyectosByUsuario definida por este componente.
+     * @param email parámetro de la operación
+     */
     public List<ProyectoResponseDTO> getProyectosByUsuario(String email) {
         return proyectoRepository.findByUsuarioEmail(email)
                 .stream()
@@ -52,12 +60,21 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getProyectoById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public ProyectoResponseDTO getProyectoById(Integer id) {
         return proyectoMapper.toResponseDTO(findProyectoById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param email parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public ProyectoResponseDTO create(
             String email,
             ProyectoRequestDTO dto
@@ -88,6 +105,11 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public ProyectoResponseDTO update(
             Integer id,
             ProyectoUpdateDTO dto
@@ -101,6 +123,11 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public ProyectoResponseDTO patch(
             Integer id,
             ProyectoPatchDTO dto
@@ -114,6 +141,10 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Proyecto proyecto = findProyectoById(id);
 
@@ -135,6 +166,12 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación isOwner definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @return resultado de la operación
+     */
     public boolean isOwner(Integer id, String email) {
         return proyectoRepository.findById(id)
                 .map(proyecto -> proyecto.getUsuario()

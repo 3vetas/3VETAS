@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST AcabadoController del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -36,6 +37,11 @@ public class AcabadoController {
     private final AcabadoService acabadoService;
 
     @GetMapping
+    /**
+     * Ejecuta la operación getAllAcabados definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<AcabadoResponseDTO>>> getAllAcabados(
             HttpServletRequest request
     ) {
@@ -48,6 +54,12 @@ public class AcabadoController {
     }
 
     @GetMapping("/{id}")
+    /**
+     * Ejecuta la operación getAcabadoById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<AcabadoResponseDTO>> getAcabadoById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -62,6 +74,12 @@ public class AcabadoController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCCION')")
     @PostMapping
+    /**
+     * Ejecuta la operación createAcabado definida por este componente.
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<AcabadoResponseDTO>> createAcabado(
             @Valid @RequestBody AcabadoRequestDTO dto,
             HttpServletRequest request
@@ -76,6 +94,13 @@ public class AcabadoController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
+    /**
+     * Ejecuta la operación updateAcabado definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<AcabadoResponseDTO>> updateAcabado(
             @PathVariable Integer id,
             @Valid @RequestBody AcabadoUpdateDTO dto,
@@ -91,6 +116,13 @@ public class AcabadoController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
+    /**
+     * Ejecuta la operación patchAcabado definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<AcabadoResponseDTO>> patchAcabado(
             @PathVariable Integer id,
             @Valid @RequestBody AcabadoPatchDTO dto,
@@ -106,6 +138,11 @@ public class AcabadoController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
+    /**
+     * Ejecuta la operación deleteAcabado definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> deleteAcabado(
             @PathVariable Integer id
     ) {

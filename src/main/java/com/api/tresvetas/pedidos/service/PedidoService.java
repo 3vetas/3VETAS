@@ -7,6 +7,7 @@ import com.api.tresvetas.pedidos.dto.update.PedidoUpdateDTO;
 import java.util.List;
 
 /**
+ * Describe el servicio de aplicación PedidoService del dominio pedidos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST PiezaController del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -35,6 +36,12 @@ public class PiezaController {
 
     @GetMapping("/tableros-proyecto/{tableroProyectoId}/piezas")
     @PreAuthorize("hasRole('ADMIN') or @tableroProyectoServiceImpl.isOwner(#tableroProyectoId, principal.subject)")
+    /**
+     * Ejecuta la operación getAllPiezas definida por este componente.
+     * @param tableroProyectoId parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<PiezaResponseDTO>>> getAllPiezas(
             @PathVariable Integer tableroProyectoId,
             HttpServletRequest request
@@ -49,6 +56,12 @@ public class PiezaController {
 
     @GetMapping("/piezas/{id}")
     @PreAuthorize("hasRole('ADMIN') or @piezaServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación getPiezaById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PiezaResponseDTO>> getPiezaById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -63,6 +76,13 @@ public class PiezaController {
 
     @PostMapping("/tableros-proyecto/{tableroProyectoId}/piezas")
     @PreAuthorize("@tableroProyectoServiceImpl.isOwner(#tableroProyectoId, principal.subject)")
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param tableroProyectoId parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PiezaResponseDTO>> create(
             @PathVariable Integer tableroProyectoId,
             @Valid @RequestBody PiezaRequestDTO dto,
@@ -78,6 +98,13 @@ public class PiezaController {
 
     @PutMapping("/piezas/{id}")
     @PreAuthorize("@piezaServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PiezaResponseDTO>> update(
             @PathVariable Integer id,
             @Valid @RequestBody PiezaUpdateDTO dto,
@@ -93,6 +120,13 @@ public class PiezaController {
 
     @PatchMapping("/piezas/{id}")
     @PreAuthorize("@piezaServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PiezaResponseDTO>> patch(
             @PathVariable Integer id,
             @Valid @RequestBody PiezaPatchDTO dto,
@@ -108,6 +142,11 @@ public class PiezaController {
 
     @DeleteMapping("/piezas/{id}")
     @PreAuthorize("@piezaServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         piezaService.delete(id);
 

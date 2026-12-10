@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST GrosorController del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -36,6 +37,11 @@ public class GrosorController {
     private final GrosorService grosorService;
 
     @GetMapping
+    /**
+     * Ejecuta la operación getAllGrosores definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<GrosorResponseDTO>>> getAllGrosores(
             HttpServletRequest request
     ) {
@@ -48,6 +54,12 @@ public class GrosorController {
     }
 
     @GetMapping("/{id}")
+    /**
+     * Ejecuta la operación getGrosorById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<GrosorResponseDTO>> getGrosorById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -62,6 +74,12 @@ public class GrosorController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCCION')")
     @PostMapping
+    /**
+     * Ejecuta la operación createGrosor definida por este componente.
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<GrosorResponseDTO>> createGrosor(
             @Valid @RequestBody GrosorRequestDTO dto,
             HttpServletRequest request
@@ -76,6 +94,13 @@ public class GrosorController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
+    /**
+     * Ejecuta la operación updateGrosor definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<GrosorResponseDTO>> updateGrosor(
             @PathVariable Integer id,
             @Valid @RequestBody GrosorUpdateDTO dto,
@@ -91,6 +116,13 @@ public class GrosorController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
+    /**
+     * Ejecuta la operación patchGrosor definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<GrosorResponseDTO>> patchGrosor(
             @PathVariable Integer id,
             @Valid @RequestBody GrosorPatchDTO dto,
@@ -106,6 +138,11 @@ public class GrosorController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
+    /**
+     * Ejecuta la operación deleteGrosor definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> deleteGrosor(
             @PathVariable Integer id
     ) {

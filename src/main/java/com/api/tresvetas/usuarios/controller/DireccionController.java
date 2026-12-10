@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Representa controlador REST DireccionController del dominio usuarios. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @RestController
@@ -34,6 +36,12 @@ public class DireccionController {
 
     @PreAuthorize("hasRole('ADMIN') or @personaServiceImpl.isOwner(#personaId, principal.subject)")
     @GetMapping("/personas/{personaId}/direcciones")
+    /**
+     * Ejecuta la operación getAllAddresses definida por este componente.
+     * @param personaId parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<DireccionResponseDTO>>> getAllAddresses(
             @PathVariable Integer personaId,
             HttpServletRequest request
@@ -48,6 +56,12 @@ public class DireccionController {
 
     @PreAuthorize("hasRole('ADMIN') or @direccionServiceImpl.isOwner(#id, principal.subject)")
     @GetMapping("/direcciones/{id}")
+    /**
+     * Ejecuta la operación getAddressById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<DireccionResponseDTO>> getAddressById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -62,6 +76,13 @@ public class DireccionController {
 
     @PreAuthorize("hasRole('ADMIN') or @personaServiceImpl.isOwner(#personaId, principal.subject)")
     @PostMapping("/personas/{personaId}/direcciones")
+    /**
+     * Ejecuta la operación createAddress definida por este componente.
+     * @param personaId parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<DireccionResponseDTO>> createAddress(
             @PathVariable Integer personaId,
             @Valid @RequestBody DireccionRequestDTO dto,
@@ -77,6 +98,13 @@ public class DireccionController {
 
     @PreAuthorize("hasRole('ADMIN') or @direccionServiceImpl.isOwner(#id, principal.subject)")
     @PutMapping("/direcciones/{id}")
+    /**
+     * Ejecuta la operación updateAddress definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<DireccionResponseDTO>> updateAddress(
             @PathVariable Integer id,
             @Valid @RequestBody DireccionUpdateDTO dto,
@@ -92,6 +120,13 @@ public class DireccionController {
 
     @PreAuthorize("hasRole('ADMIN') or @direccionServiceImpl.isOwner(#id, principal.subject)")
     @PatchMapping("/direcciones/{id}")
+    /**
+     * Ejecuta la operación patchAddress definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<DireccionResponseDTO>> patchAddress(
             @PathVariable Integer id,
             @Valid @RequestBody DireccionPatchDTO dto,
@@ -107,6 +142,11 @@ public class DireccionController {
 
     @PreAuthorize("hasRole('ADMIN') or @direccionServiceImpl.isOwner(#id, principal.subject)")
     @DeleteMapping("/direcciones/{id}")
+    /**
+     * Ejecuta la operación deleteAddress definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> deleteAddress(
             @PathVariable Integer id
     ) {

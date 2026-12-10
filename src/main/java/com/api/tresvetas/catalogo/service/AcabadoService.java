@@ -7,6 +7,7 @@ import com.api.tresvetas.catalogo.dto.update.AcabadoUpdateDTO;
 import java.util.List;
 
 /**
+ * Describe el servicio de aplicación AcabadoService del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

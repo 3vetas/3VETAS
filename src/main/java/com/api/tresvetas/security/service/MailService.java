@@ -1,6 +1,7 @@
 package com.api.tresvetas.security.service;
 
 /**
+ * Describe el servicio de aplicación MailService del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

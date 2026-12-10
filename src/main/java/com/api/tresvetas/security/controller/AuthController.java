@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST AuthController del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -50,6 +51,12 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    /**
+     * Ejecuta la operación register definida por este componente.
+     * @param request parámetro de la operación
+     * @param httpRequest parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<UsuarioResponseDTO>> register(
             @Valid @RequestBody RegistroRequestDTO request,
             HttpServletRequest httpRequest
@@ -65,6 +72,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    /**
+     * Ejecuta la operación login definida por este componente.
+     * @param request parámetro de la operación
+     * @param httpRequest parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<LoginResponseDTO>> login(
             @Valid @RequestBody LoginRequestDTO request,
             HttpServletRequest httpRequest
@@ -80,6 +93,12 @@ public class AuthController {
     }
 
     @PostMapping("/login/verify")
+    /**
+     * Ejecuta la operación verificarLogin definida por este componente.
+     * @param request parámetro de la operación
+     * @param httpRequest parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<UsuarioResponseDTO>> verificarLogin(
             @Valid @RequestBody LoginVerificacionRequestDTO request,
             HttpServletRequest httpRequest
@@ -110,6 +129,12 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
+    /**
+     * Ejecuta la operación solicitarRecuperacion definida por este componente.
+     * @param request parámetro de la operación
+     * @param httpRequest parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> solicitarRecuperacion(
             @Valid @RequestBody RecuperacionPasswordRequestDTO request,
             HttpServletRequest httpRequest
@@ -125,6 +150,12 @@ public class AuthController {
     }
 
     @PostMapping("/reset-password")
+    /**
+     * Ejecuta la operación restablecerPassword definida por este componente.
+     * @param request parámetro de la operación
+     * @param httpRequest parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> restablecerPassword(
             @Valid @RequestBody RestablecimientoPasswordRequestDTO request,
             HttpServletRequest httpRequest
@@ -149,6 +180,11 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    /**
+     * Ejecuta la operación logout definida por este componente.
+     * @param httpRequest parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> logout(
             HttpServletRequest httpRequest
     ) {

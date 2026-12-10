@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Representa controlador REST PersonaController del dominio usuarios. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @RestController
@@ -32,6 +34,12 @@ public class PersonaController {
 
     @PreAuthorize("hasRole('ADMIN') or @personaServiceImpl.isOwner(#id, principal.subject)")
     @GetMapping("/{id}")
+    /**
+     * Ejecuta la operación getPersonaById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PersonaResponseDTO>> getPersonaById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -46,6 +54,13 @@ public class PersonaController {
 
     @PreAuthorize("hasRole('ADMIN') or @personaServiceImpl.isOwner(#id, principal.subject)")
     @PutMapping("/{id}")
+    /**
+     * Ejecuta la operación updatePersona definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PersonaResponseDTO>> updatePersona(
             @PathVariable Integer id,
             @Valid @RequestBody PersonaUpdateDTO dto,
@@ -61,6 +76,13 @@ public class PersonaController {
 
     @PreAuthorize("hasRole('ADMIN') or @personaServiceImpl.isOwner(#id, principal.subject)")
     @PatchMapping("/{id}")
+    /**
+     * Ejecuta la operación patchPersona definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PersonaResponseDTO>> patchPersona(
             @PathVariable Integer id,
             @Valid @RequestBody PersonaPatchDTO dto,

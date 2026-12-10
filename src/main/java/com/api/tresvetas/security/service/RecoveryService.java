@@ -4,6 +4,7 @@ import com.api.tresvetas.usuarios.dto.request.RecuperacionPasswordRequestDTO;
 import com.api.tresvetas.usuarios.dto.request.RestablecimientoPasswordRequestDTO;
 
 /**
+ * Describe el servicio de aplicación RecoveryService del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

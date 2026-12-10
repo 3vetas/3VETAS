@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Representa controlador REST UsuarioController del dominio usuarios. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @RestController
@@ -34,6 +36,12 @@ public class UsuarioController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
+    /**
+     * Ejecuta la operación getCurrentUser definida por este componente.
+     * @param principal parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<UsuarioResponseDTO>> getCurrentUser(
             @AuthenticationPrincipal Jwt principal,
             HttpServletRequest request
@@ -48,6 +56,11 @@ public class UsuarioController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
+    /**
+     * Ejecuta la operación getAllUsers definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<UsuarioResponseDTO>>> getAllUsers(
             HttpServletRequest request
     ) {
@@ -61,6 +74,12 @@ public class UsuarioController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
+    /**
+     * Ejecuta la operación getUserById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<UsuarioResponseDTO>> getUserById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -75,6 +94,13 @@ public class UsuarioController {
     
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
+    /**
+     * Ejecuta la operación patchUser definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<UsuarioResponseDTO>> patchUser(
             @PathVariable Integer id,
             @Valid @RequestBody UsuarioPatchDTO dto,

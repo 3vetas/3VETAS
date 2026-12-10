@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación AcabadoServiceImpl del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -28,6 +29,9 @@ public class AcabadoServiceImpl implements AcabadoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllAcabados definida por este componente.
+     */
     public List<AcabadoResponseDTO> getAllAcabados() {
         return acabadoRepository.findAll()
                 .stream()
@@ -37,12 +41,20 @@ public class AcabadoServiceImpl implements AcabadoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAcabadoById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public AcabadoResponseDTO getAcabadoById(Integer id) {
         return acabadoMapper.toResponseDTO(findAcabadoById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param dto parámetro de la operación
+     */
     public AcabadoResponseDTO create(AcabadoRequestDTO dto) {
         Acabado acabado = acabadoMapper.toEntity(dto);
 
@@ -53,6 +65,11 @@ public class AcabadoServiceImpl implements AcabadoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public AcabadoResponseDTO update(Integer id, AcabadoUpdateDTO dto) {
         Acabado acabado = findAcabadoById(id);
 
@@ -65,6 +82,11 @@ public class AcabadoServiceImpl implements AcabadoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public AcabadoResponseDTO patch(Integer id, AcabadoPatchDTO dto) {
         Acabado acabado = findAcabadoById(id);
 
@@ -77,6 +99,10 @@ public class AcabadoServiceImpl implements AcabadoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Acabado acabado = findAcabadoById(id);
 

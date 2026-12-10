@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
+ * Calcula alternativas de distribución de piezas en tableros disponibles y selecciona las alternativas resultantes según su aprovechamiento y coste.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -33,6 +34,12 @@ public class CalculadorOptimizacion {
     private final OptimizacionMapper optimizacionMapper;
     private final DistribuidorPiezas distribuidorPiezas;
 
+    /**
+     * Ejecuta la operación calcularAlternativas definida por este componente.
+     * @param tableroProyecto parámetro de la operación
+     * @param tableros parámetro de la operación
+     * @return resultado de la operación
+     */
     public List<Optimizacion> calcularAlternativas(
         TableroProyecto tableroProyecto,
         List<Tablero> tableros

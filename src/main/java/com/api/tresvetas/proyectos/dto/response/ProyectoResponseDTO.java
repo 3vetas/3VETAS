@@ -6,7 +6,16 @@ import java.util.List;
 
 
 /**
+ * Describe el DTO de respuesta ProyectoResponseDTO del dominio proyectos y su papel en la API.
  *
+     * @param id valor incluido en la respuesta
+     * @param usuarioId valor incluido en la respuesta
+     * @param nombre valor incluido en la respuesta
+     * @param descripcion valor incluido en la respuesta
+     * @param estado valor incluido en la respuesta
+     * @param fechaCreacion valor incluido en la respuesta
+     * @param fechaModificacion valor incluido en la respuesta
+     * @param tableros valor incluido en la respuesta
  * @author Jabier Zurro Aduriz
  */
 @JsonPropertyOrder({
@@ -19,6 +28,17 @@ import java.util.List;
     "fechaModificacion",
     "tableros"
 })
+/**
+ * Ejecuta la operación ProyectoResponseDTO definida por este componente.
+     * @param id parámetro de la operación
+     * @param usuarioId parámetro de la operación
+     * @param nombre parámetro de la operación
+     * @param descripcion parámetro de la operación
+     * @param estado parámetro de la operación
+     * @param fechaCreacion parámetro de la operación
+     * @param fechaModificacion parámetro de la operación
+     * @param tableros parámetro de la operación
+ */
 public record ProyectoResponseDTO(
         Integer id,
         Integer usuarioId,

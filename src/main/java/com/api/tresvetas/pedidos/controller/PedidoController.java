@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST PedidoController del dominio pedidos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -38,6 +39,11 @@ public class PedidoController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCCION')")
+    /**
+     * Ejecuta la operación getAllPedidos definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<PedidoResponseDTO>>> getAllPedidos(
             HttpServletRequest request
     ) {
@@ -51,6 +57,12 @@ public class PedidoController {
 
     @GetMapping("/mis-pedidos")
     @PreAuthorize("hasRole('USUARIO')")
+    /**
+     * Ejecuta la operación getPedidosByUsuario definida por este componente.
+     * @param jwt parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<PedidoResponseDTO>>> getPedidosByUsuario(
             @AuthenticationPrincipal Jwt jwt,
             HttpServletRequest request
@@ -66,6 +78,12 @@ public class PedidoController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCCION') or "
             + "@pedidoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación getPedidoById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PedidoResponseDTO>> getPedidoById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -80,6 +98,13 @@ public class PedidoController {
 
     @PostMapping
     @PreAuthorize("hasRole('USUARIO')")
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param jwt parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PedidoResponseDTO>> create(
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody PedidoRequestDTO dto,
@@ -96,6 +121,14 @@ public class PedidoController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('USUARIO') and "
             + "@pedidoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param jwt parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PedidoResponseDTO>> update(
             @PathVariable Integer id,
             @AuthenticationPrincipal Jwt jwt,
@@ -114,6 +147,14 @@ public class PedidoController {
     @PreAuthorize("hasRole('PRODUCCION') or "
             + "(hasRole('USUARIO') and "
             + "@pedidoServiceImpl.isOwner(#id, principal.subject))")
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param jwt parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<PedidoResponseDTO>> patch(
             @PathVariable Integer id,
             @AuthenticationPrincipal Jwt jwt,

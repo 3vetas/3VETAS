@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación FormatoServiceImpl del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -28,6 +29,9 @@ public class FormatoServiceImpl implements FormatoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllFormatos definida por este componente.
+     */
     public List<FormatoResponseDTO> getAllFormatos() {
         return formatoRepository.findAll()
                 .stream()
@@ -37,12 +41,20 @@ public class FormatoServiceImpl implements FormatoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getFormatoById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public FormatoResponseDTO getFormatoById(Integer id) {
         return formatoMapper.toResponseDTO(findFormatoById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param dto parámetro de la operación
+     */
     public FormatoResponseDTO create(FormatoRequestDTO dto) {
         Formato formato = formatoMapper.toEntity(dto);
 
@@ -53,6 +65,11 @@ public class FormatoServiceImpl implements FormatoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public FormatoResponseDTO update(Integer id, FormatoUpdateDTO dto) {
         Formato formato = findFormatoById(id);
 
@@ -65,6 +82,11 @@ public class FormatoServiceImpl implements FormatoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public FormatoResponseDTO patch(Integer id, FormatoPatchDTO dto) {
         Formato formato = findFormatoById(id);
 
@@ -77,6 +99,10 @@ public class FormatoServiceImpl implements FormatoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Formato formato = findFormatoById(id);
 

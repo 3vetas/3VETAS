@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Representa componente de servicio PersonaServiceImpl del dominio usuarios. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @Service
@@ -23,12 +25,23 @@ public class PersonaServiceImpl implements PersonaService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getPersonById definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public PersonaResponseDTO getPersonById(Integer id) {
         return personaMapper.toResponseDTO(findPersonById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @return resultado de la operación
+     */
     public PersonaResponseDTO update(Integer id, PersonaUpdateDTO dto) {
         Persona persona = findPersonById(id);
 
@@ -41,6 +54,12 @@ public class PersonaServiceImpl implements PersonaService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @return resultado de la operación
+     */
     public PersonaResponseDTO patch(Integer id, PersonaPatchDTO dto) {
         Persona persona = findPersonById(id);
 
@@ -53,6 +72,12 @@ public class PersonaServiceImpl implements PersonaService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación isOwner definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @return resultado de la operación
+     */
     public boolean isOwner(Integer id, String email) {
         return personaRepository.findById(id)
                 .map(persona -> persona.getUsuario().getEmail().equals(email))

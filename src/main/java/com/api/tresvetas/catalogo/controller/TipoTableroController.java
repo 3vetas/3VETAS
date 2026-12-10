@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST TipoTableroController del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -36,6 +37,11 @@ public class TipoTableroController {
     private final TipoTableroService tipoTableroService;
 
     @GetMapping
+    /**
+     * Ejecuta la operación getAllTiposTablero definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<TipoTableroResponseDTO>>> getAllTiposTablero(
             HttpServletRequest request
     ) {
@@ -48,6 +54,12 @@ public class TipoTableroController {
     }
 
     @GetMapping("/{id}")
+    /**
+     * Ejecuta la operación getTipoTableroById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TipoTableroResponseDTO>> getTipoTableroById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -62,6 +74,12 @@ public class TipoTableroController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCCION')")
     @PostMapping
+    /**
+     * Ejecuta la operación createTipoTablero definida por este componente.
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TipoTableroResponseDTO>> createTipoTablero(
             @Valid @RequestBody TipoTableroRequestDTO dto,
             HttpServletRequest request
@@ -76,6 +94,13 @@ public class TipoTableroController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
+    /**
+     * Ejecuta la operación updateTipoTablero definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TipoTableroResponseDTO>> updateTipoTablero(
             @PathVariable Integer id,
             @Valid @RequestBody TipoTableroUpdateDTO dto,
@@ -91,6 +116,13 @@ public class TipoTableroController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
+    /**
+     * Ejecuta la operación patchTipoTablero definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TipoTableroResponseDTO>> patchTipoTablero(
             @PathVariable Integer id,
             @Valid @RequestBody TipoTableroPatchDTO dto,
@@ -106,6 +138,11 @@ public class TipoTableroController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
+    /**
+     * Ejecuta la operación deleteTipoTablero definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> deleteTipoTablero(
             @PathVariable Integer id
     ) {

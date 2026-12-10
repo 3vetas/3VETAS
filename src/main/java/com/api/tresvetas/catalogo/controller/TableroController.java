@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST TableroController del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -36,6 +37,11 @@ public class TableroController {
     private final TableroService tableroService;
 
     @GetMapping
+    /**
+     * Ejecuta la operación getAllTableros definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<TableroResponseDTO>>> getAllTableros(
             HttpServletRequest request
     ) {
@@ -48,6 +54,12 @@ public class TableroController {
     }
 
     @GetMapping("/{id}")
+    /**
+     * Ejecuta la operación getTableroById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroResponseDTO>> getTableroById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -62,6 +74,12 @@ public class TableroController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCCION')")
     @PostMapping
+    /**
+     * Ejecuta la operación createTablero definida por este componente.
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroResponseDTO>> createTablero(
             @Valid @RequestBody TableroRequestDTO dto,
             HttpServletRequest request
@@ -76,6 +94,13 @@ public class TableroController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
+    /**
+     * Ejecuta la operación updateTablero definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroResponseDTO>> updateTablero(
             @PathVariable Integer id,
             @Valid @RequestBody TableroUpdateDTO dto,
@@ -91,6 +116,13 @@ public class TableroController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
+    /**
+     * Ejecuta la operación patchTablero definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroResponseDTO>> patchTablero(
             @PathVariable Integer id,
             @Valid @RequestBody TableroPatchDTO dto,
@@ -106,6 +138,11 @@ public class TableroController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
+    /**
+     * Ejecuta la operación deleteTablero definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> deleteTablero(
             @PathVariable Integer id
     ) {

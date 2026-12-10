@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Describe el DTO de solicitud AcabadoRequestDTO del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

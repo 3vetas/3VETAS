@@ -22,7 +22,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.stereotype.Service;
 
 /**
- *
+ * Describe el JwtService, servicio de security, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -60,6 +60,12 @@ public class JwtService {
         this.expiration = expiration;
     }
 
+    /**
+     * Ejecuta la operación generateToken definida por este componente.
+     * @param email parámetro de la operación
+     * @param versionCredenciales parámetro de la operación
+     * @return resultado de la operación
+     */
     public String generateToken(String email, int versionCredenciales) {
         Instant now = Instant.now();
 
@@ -81,6 +87,10 @@ public class JwtService {
     }
 
     @Bean
+    /**
+     * Ejecuta la operación jwtDecoder definida por este componente.
+     * @return resultado de la operación
+     */
     public JwtDecoder jwtDecoder() {
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withSecretKey(secretKey)

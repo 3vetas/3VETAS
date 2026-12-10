@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
+ * Actualiza las existencias de tableros asociadas a los cambios de estado de un pedido y registra los movimientos de stock correspondientes.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -28,6 +29,14 @@ public class GestorStockPedido {
     private final MovimientoStockRepository movimientoStockRepository;
     private final EntityManager entityManager;
 
+    /**
+     * Ejecuta la operación actualizarStock definida por este componente.
+     * @param pedido parámetro de la operación
+     * @param anteriores parámetro de la operación
+     * @param nuevas parámetro de la operación
+     * @param usuario parámetro de la operación
+     * @return resultado de la operación
+     */
     public boolean actualizarStock(
             Pedido pedido, List<Optimizacion> anteriores,
             List<Optimizacion> nuevas, Usuario usuario) {

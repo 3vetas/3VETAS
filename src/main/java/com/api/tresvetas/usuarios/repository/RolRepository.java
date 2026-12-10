@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
- *
+ * Describe el RolRepository, repositorio de datos de usuarios, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */

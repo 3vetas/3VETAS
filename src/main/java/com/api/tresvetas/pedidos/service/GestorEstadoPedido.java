@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
+ * Gestiona las transiciones de estado de los pedidos, valida las condiciones de modificación y registra los cambios en el historial.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -32,6 +33,13 @@ public class GestorEstadoPedido {
     private final GestorStockPedido gestorStockPedido;
     private final EntityManager entityManager;
 
+    /**
+     * Ejecuta la operación cambiarEstado definida por este componente.
+     * @param pedido parámetro de la operación
+     * @param usuario parámetro de la operación
+     * @param estado parámetro de la operación
+     * @param comentario parámetro de la operación
+     */
     public void cambiarEstado(
             Pedido pedido, Usuario usuario,
             String estado, String comentario) {
@@ -79,6 +87,11 @@ public class GestorEstadoPedido {
         registrarEstado(pedido, estado, comentario, usuario);
     }
 
+    /**
+     * Ejecuta la operación validarPedido definida por este componente.
+     * @param pedido parámetro de la operación
+     * @param usuario parámetro de la operación
+     */
     public void validarPedido(Pedido pedido, Usuario usuario) {
         List<Optimizacion> optimizaciones = obtenerOptimizaciones(pedido);
 
@@ -101,6 +114,13 @@ public class GestorEstadoPedido {
                 "Validación automática satisfactoria", null);
     }
 
+    /**
+     * Ejecuta la operación registrarEstado definida por este componente.
+     * @param pedido parámetro de la operación
+     * @param estado parámetro de la operación
+     * @param comentario parámetro de la operación
+     * @param usuario parámetro de la operación
+     */
     public void registrarEstado(
             Pedido pedido, String estado,
             String comentario, Usuario usuario) {
@@ -118,6 +138,11 @@ public class GestorEstadoPedido {
                 pedidoEstadoRepository.saveAndFlush(historial));
     }
 
+    /**
+     * Ejecuta la operación validarPropietario definida por este componente.
+     * @param pedido parámetro de la operación
+     * @param usuario parámetro de la operación
+     */
     public void validarPropietario(Pedido pedido, Usuario usuario) {
         if (!pedido.getPersona().getUsuario().getId()
                 .equals(usuario.getId())) {
@@ -127,6 +152,10 @@ public class GestorEstadoPedido {
         }
     }
 
+    /**
+     * Ejecuta la operación validarPedidoModificable definida por este componente.
+     * @param pedido parámetro de la operación
+     */
     public void validarPedidoModificable(Pedido pedido) {
         if (!"pendiente".equals(pedido.getEstado())
                 && !"aceptado".equals(pedido.getEstado())) {
@@ -141,6 +170,9 @@ public class GestorEstadoPedido {
         }
     }
 
+    /**
+     * Ejecuta la operación iniciarProduccionAutomatica definida por este componente.
+     */
     public void iniciarProduccionAutomatica() {
         LocalDateTime fechaLimite = LocalDateTime.now(ZoneOffset.UTC)
                 .minusHours(PLAZO_MODIFICACION_HORAS);

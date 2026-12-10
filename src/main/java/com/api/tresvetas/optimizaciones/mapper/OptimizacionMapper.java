@@ -12,6 +12,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 /**
+ * Describe el mapper de entidades y DTO OptimizacionMapper del dominio optimizaciones y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
