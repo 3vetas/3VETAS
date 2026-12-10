@@ -125,6 +125,9 @@ export class Planificador {
   // Las piezas nuevas llevan un id provisional negativo hasta que el backend les ponga el suyo.
   private idProvisional = -1;
 
+  protected readonly materialEditado = signal(-1);
+  protected readonly piezaEditada = signal(-1);
+
   private readonly modal = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
   private readonly piezaNueva = signal(piezaVacia());
   protected readonly piezaForm = form(
@@ -140,15 +143,19 @@ export class Planificador {
         return !conMedidas || this.candidatos().some((t) => cabe(pieza, t.formato))
           ? undefined
           : {
-              kind: 'noCabe',
-              message: 'La pieza es más grande que todos los formatos del material.',
-            };
+            kind: 'noCabe',
+            message: 'La pieza es más grande que todos los formatos del material.',
+          };
       });
     },
     {
       submission: {
         action: async () => {
-          this.anadirPieza({ ...this.piezaNueva(), id: this.idProvisional-- });
+          if (this.piezaEditada() === -1) {
+            this.anadirPieza({ ...this.piezaNueva(), id: this.idProvisional-- });
+          } else {
+            this.guardarPiezaEditada();
+          }
           this.modal().nativeElement.close();
         },
       },
@@ -157,7 +164,29 @@ export class Planificador {
 
   // El modal conserva el último material elegido.
   protected abrirModal(): void {
+    this.materialEditado.set(-1);
+    this.piezaEditada.set(-1);
     this.piezaForm().reset(piezaVacia());
+    this.modal().nativeElement.showModal();
+  }
+
+  protected editarPieza(indiceMaterial: number, indicePieza: number): void {
+    const material = this.materiales()[indiceMaterial];
+    const pieza = material.piezas[indicePieza];
+
+    this.tipoId.set(material.tipoTableroId);
+    this.acabadoId.set(material.acabadoId);
+    this.grosorId.set(material.grosorId);
+
+    this.materialEditado.set(indiceMaterial);
+    this.piezaEditada.set(indicePieza);
+    this.piezaForm().reset({
+      descripcion: pieza.descripcion,
+      anchoMm: pieza.anchoMm,
+      altoMm: pieza.altoMm,
+      cantidad: pieza.cantidad,
+      rotacionPermitida: pieza.rotacionPermitida,
+    });
     this.modal().nativeElement.showModal();
   }
 
@@ -186,7 +215,6 @@ export class Planificador {
     return sumar(opcion.detalles, (d) => d.cantidad);
   }
 
-  // La pieza va a la tabla de su material. Si el proyecto aún no tiene ese material, se crea su tabla.
   private anadirPieza(pieza: Pieza): void {
     const [tablero] = this.candidatos();
     const indice = this.materiales().findIndex((m) => esDelMaterial(tablero, m));
@@ -208,6 +236,15 @@ export class Planificador {
     } else {
       this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [...m.piezas, pieza] }));
     }
+  }
+
+  private guardarPiezaEditada(): void {
+    const indicePieza = this.piezaEditada();
+    this.cambiarMaterial(this.materialEditado(), (m) => {
+      const piezas = [...m.piezas];
+      piezas[indicePieza] = { ...this.piezaNueva(), id: m.piezas[indicePieza].id };
+      return { ...m, piezas: piezas };
+    });
   }
 
   private cambiarMaterial(indice: number, cambio: (material: Material) => Material): void {
@@ -239,9 +276,9 @@ function enteroPositivo(campo: SchemaPath<number>, nombre: string): void {
     Number.isInteger(value()) && value() > 0
       ? undefined
       : {
-          kind: 'enteroPositivo',
-          message: `${nombre} tiene que ser un número entero mayor que 0.`,
-        },
+        kind: 'enteroPositivo',
+        message: `${nombre} tiene que ser un número entero mayor que 0.`,
+      },
   );
 }
 

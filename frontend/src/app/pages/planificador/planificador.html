@@ -33,6 +33,7 @@
               <th scope="col">Medidas</th>
               <th scope="col">Cant.</th>
               <th scope="col">Girar</th>
+              <th scope="col"><span class="oculto">Editar</span></th>
               <th scope="col"><span class="oculto">Quitar</span></th>
             </tr>
           </thead>
@@ -43,6 +44,16 @@
                 <td>{{ pieza.anchoMm }} × {{ pieza.altoMm }}</td>
                 <td>{{ pieza.cantidad }}</td>
                 <td>{{ pieza.rotacionPermitida ? 'Sí' : 'No' }}</td>
+                <td class="tabla__accion">
+                  <button
+                    class="boton piezas__editar"
+                    type="button"
+                    [attr.aria-label]="'Editar ' + pieza.descripcion"
+                    (click)="editarPieza(i, $index)"
+                  >
+                    ✎
+                  </button>
+                </td>
                 <td class="tabla__accion">
                   <button
                     class="boton piezas__quitar"
@@ -222,8 +233,10 @@
 
 <dialog class="modal" #modal aria-labelledby="titulo-modal">
   <form class="formulario" [formRoot]="piezaForm">
-    <h2 class="modal__titulo" id="titulo-modal">Añadir pieza</h2>
-    <fieldset class="formulario__grupo">
+    <h2 class="modal__titulo" id="titulo-modal">
+      {{ piezaEditada() === -1 ? 'Añadir pieza' : 'Editar pieza' }}
+    </h2>
+    <fieldset class="formulario__grupo" [disabled]="piezaEditada() !== -1">
       <legend class="formulario__leyenda">Material</legend>
       <div class="campo">
         <label class="campo__etiqueta" for="tipo">Tipo de tablero</label>
@@ -332,7 +345,9 @@
       <button class="boton boton--secundario" type="button" (click)="modal.close()">
         Cancelar
       </button>
-      <button class="boton boton--primario" type="submit">Añadir</button>
+      <button class="boton boton--primario" type="submit">
+        {{ piezaEditada() === -1 ? 'Añadir' : 'Guardar' }}
+      </button>
     </div>
   </form>
 </dialog>
