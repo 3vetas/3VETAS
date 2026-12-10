@@ -9,6 +9,7 @@ import org.springframework.security.access.AccessDeniedException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -48,6 +49,19 @@ public class GlobalExceptionHandler {
         return ApiResponseFactory.build(
                 HttpStatus.CONFLICT,
                 ex.getMessage(),
+                null,
+                request
+        );
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request
+    ) {
+        return ApiResponseFactory.build(
+                HttpStatus.CONFLICT,
+                "La operación no se puede realizar porque incumple una restricción de integridad de los datos.",
                 null,
                 request
         );
@@ -104,7 +118,7 @@ public class GlobalExceptionHandler {
                 .headers(ex.getHeaders())
                 .body(response.getBody());
     }
-    
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(
             AccessDeniedException ex,
@@ -147,9 +161,9 @@ public class GlobalExceptionHandler {
                 "Se ha producido un error inesperado.",
                 null,
                 request
-        );  
+        );
     }
-    
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiResponse<Void>> handleResponseStatus(
             ResponseStatusException ex,
