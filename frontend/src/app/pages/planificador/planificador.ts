@@ -36,6 +36,7 @@ export class Planificador {
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));
 
   protected readonly materiales = signal<Material[]>([]);
+  protected readonly activo = signal(0);
 
   // Cada material con las opciones de tablero calculadas para sus piezas
   // y los tableros físicos de la opción elegida, uno detrás de otro.
@@ -65,7 +66,7 @@ export class Planificador {
 
   // Totales del proyecto, o null si algún material no tiene ninguna opción posible.
   protected readonly totales = computed(() => {
-    const bloques = this.bloques();
+    const bloques = this.bloques().filter((b) => b.material.piezas.length > 0);
     const elegidas = bloques.map((b) => b.elegida).filter((o) => o !== undefined);
     if (bloques.length === 0 || elegidas.length < bloques.length) {
       return null;
@@ -112,7 +113,6 @@ export class Planificador {
   );
   protected readonly grosorId = linkedSignal(() => this.grosores()[0]?.id);
 
-  // Tableros del material elegido en el modal, uno por formato.
   private readonly candidatos = computed(() =>
     this.tableros().filter(
       (t) =>
@@ -122,30 +122,38 @@ export class Planificador {
     ),
   );
 
+  private readonly tablerosDelActivo = computed(() => {
+    const material = this.materiales()[this.activo()];
+    if (!material) {
+      return [];
+    }
+    return this.tableros().filter((t) => esDelMaterial(t, material));
+  });
+
   // Las piezas nuevas llevan un id provisional negativo hasta que el backend les ponga el suyo.
   private idProvisional = -1;
 
-  protected readonly materialEditado = signal(-1);
   protected readonly piezaEditada = signal(-1);
 
-  private readonly modal = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
+  private readonly modalTablero = viewChild.required<ElementRef<HTMLDialogElement>>('modalTablero');
+  private readonly modalPieza = viewChild.required<ElementRef<HTMLDialogElement>>('modalPieza');
   private readonly piezaNueva = signal(piezaVacia());
   protected readonly piezaForm = form(
     this.piezaNueva,
     (p) => {
       required(p.descripcion, { message: 'Escribe una descripción.' });
-      enteroPositivo(p.anchoMm, 'El ancho');
-      enteroPositivo(p.altoMm, 'El alto');
+      enteroPositivo(p.anchoMm, 'El largo');
+      enteroPositivo(p.altoMm, 'El ancho');
       enteroPositivo(p.cantidad, 'La cantidad');
       validate(p, ({ value }) => {
         const pieza = value();
         const conMedidas = pieza.anchoMm > 0 && pieza.altoMm > 0;
-        return !conMedidas || this.candidatos().some((t) => cabe(pieza, t.formato))
+        return !conMedidas || this.tablerosDelActivo().some((t) => cabe(pieza, t.formato))
           ? undefined
           : {
-            kind: 'noCabe',
-            message: 'La pieza es más grande que todos los formatos del material.',
-          };
+              kind: 'noCabe',
+              message: 'La pieza es más grande que todos los formatos del material.',
+            };
       });
     },
     {
@@ -156,29 +164,58 @@ export class Planificador {
           } else {
             this.guardarPiezaEditada();
           }
-          this.modal().nativeElement.close();
+          this.modalPieza().nativeElement.close();
         },
       },
     },
   );
 
-  // El modal conserva el último material elegido.
-  protected abrirModal(): void {
-    this.materialEditado.set(-1);
-    this.piezaEditada.set(-1);
-    this.piezaForm().reset(piezaVacia());
-    this.modal().nativeElement.showModal();
+  protected verPestana(indice: number): void {
+    this.activo.set(indice);
   }
 
-  protected editarPieza(indiceMaterial: number, indicePieza: number): void {
-    const material = this.materiales()[indiceMaterial];
-    const pieza = material.piezas[indicePieza];
+  protected abrirModalTablero(): void {
+    this.modalTablero().nativeElement.showModal();
+  }
 
-    this.tipoId.set(material.tipoTableroId);
-    this.acabadoId.set(material.acabadoId);
-    this.grosorId.set(material.grosorId);
+  protected anadirTablero(): void {
+    const tablero = this.candidatos()[0];
+    if (tablero) {
+      this.anadirMaterial(tablero);
+    }
+    this.modalTablero().nativeElement.close();
+  }
 
-    this.materialEditado.set(indiceMaterial);
+  protected quitarTablero(indice: number): void {
+    const materiales: Material[] = [];
+    for (let i = 0; i < this.materiales().length; i++) {
+      if (i !== indice) {
+        materiales.push(this.materiales()[i]);
+      }
+    }
+    this.materiales.set(materiales);
+
+    if (indice > 0) {
+      this.activo.set(indice - 1);
+    } else {
+      this.activo.set(0);
+    }
+  }
+
+  protected limpiar(): void {
+    this.materiales.set([]);
+    this.activo.set(0);
+  }
+
+  protected abrirModalPieza(): void {
+    this.piezaEditada.set(-1);
+    this.piezaForm().reset(piezaVacia());
+    this.modalPieza().nativeElement.showModal();
+  }
+
+  protected editarPieza(indicePieza: number): void {
+    const pieza = this.materiales()[this.activo()].piezas[indicePieza];
+
     this.piezaEditada.set(indicePieza);
     this.piezaForm().reset({
       descripcion: pieza.descripcion,
@@ -187,16 +224,14 @@ export class Planificador {
       cantidad: pieza.cantidad,
       rotacionPermitida: pieza.rotacionPermitida,
     });
-    this.modal().nativeElement.showModal();
+    this.modalPieza().nativeElement.showModal();
   }
 
-  protected quitarPieza(indiceMaterial: number, indicePieza: number): void {
-    this.cambiarMaterial(indiceMaterial, (m) => ({
+  protected quitarPieza(indicePieza: number): void {
+    this.cambiarMaterial(this.activo(), (m) => ({
       ...m,
       piezas: m.piezas.filter((_, i) => i !== indicePieza),
     }));
-    // Un material sin piezas desaparece del proyecto.
-    this.materiales.update((materiales) => materiales.filter((m) => m.piezas.length > 0));
   }
 
   protected elegirOpcion(indiceMaterial: number, opcion: Optimizacion): void {
@@ -215,32 +250,44 @@ export class Planificador {
     return sumar(opcion.detalles, (d) => d.cantidad);
   }
 
-  private anadirPieza(pieza: Pieza): void {
-    const [tablero] = this.candidatos();
-    const indice = this.materiales().findIndex((m) => esDelMaterial(tablero, m));
-    if (indice === -1) {
-      this.materiales.update((materiales) => [
-        ...materiales,
-        {
-          tipoTableroId: tablero.tipoTableroId,
-          acabadoId: tablero.acabadoId,
-          grosorId: tablero.grosorId,
-          tipoTablero: tablero.tipoTablero,
-          acabado: tablero.acabado,
-          grosor: tablero.grosor,
-          piezas: [pieza],
-          opcionElegida: null,
-          tableroVisible: 0,
-        },
-      ]);
-    } else {
-      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [...m.piezas, pieza] }));
+  protected contarPiezas(piezas: Pieza[]): number {
+    let total = 0;
+    for (const pieza of piezas) {
+      total = total + pieza.cantidad;
     }
+    return total;
+  }
+
+  private anadirMaterial(tablero: TableroCompleto): void {
+    for (let i = 0; i < this.materiales().length; i++) {
+      if (esDelMaterial(tablero, this.materiales()[i])) {
+        this.activo.set(i);
+        return;
+      }
+    }
+
+    const nuevo: Material = {
+      tipoTableroId: tablero.tipoTableroId,
+      acabadoId: tablero.acabadoId,
+      grosorId: tablero.grosorId,
+      tipoTablero: tablero.tipoTablero,
+      acabado: tablero.acabado,
+      grosor: tablero.grosor,
+      piezas: [],
+      opcionElegida: null,
+      tableroVisible: 0,
+    };
+    this.materiales.set([...this.materiales(), nuevo]);
+    this.activo.set(this.materiales().length - 1);
+  }
+
+  private anadirPieza(pieza: Pieza): void {
+    this.cambiarMaterial(this.activo(), (m) => ({ ...m, piezas: [...m.piezas, pieza] }));
   }
 
   private guardarPiezaEditada(): void {
     const indicePieza = this.piezaEditada();
-    this.cambiarMaterial(this.materialEditado(), (m) => {
+    this.cambiarMaterial(this.activo(), (m) => {
       const piezas = [...m.piezas];
       piezas[indicePieza] = { ...this.piezaNueva(), id: m.piezas[indicePieza].id };
       return { ...m, piezas: piezas };
@@ -276,9 +323,9 @@ function enteroPositivo(campo: SchemaPath<number>, nombre: string): void {
     Number.isInteger(value()) && value() > 0
       ? undefined
       : {
-        kind: 'enteroPositivo',
-        message: `${nombre} tiene que ser un número entero mayor que 0.`,
-      },
+          kind: 'enteroPositivo',
+          message: `${nombre} tiene que ser un número entero mayor que 0.`,
+        },
   );
 }
 

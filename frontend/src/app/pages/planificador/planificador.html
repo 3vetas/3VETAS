@@ -1,243 +1,284 @@
 <h1>Planificador de cortes</h1>
 <p class="planificador__intro">
-  Añade las piezas que necesitas. Cada material tiene su propia distribución, con los formatos de
-  tablero en los que se pueden cortar y lo que cuesta cada uno.
+  Elige un tablero y añade las piezas que quieres cortar de él. Puedes añadir varios tableros al
+  proyecto, cada uno con sus piezas.
 </p>
 
-<div class="planificador">
-  <div class="planificador__lateral">
-    <section class="seccion piezas">
-      <h2 class="seccion__titulo">Piezas (mm)</h2>
-      <button class="boton boton--primario boton--bloque" type="button" (click)="abrirModal()">
-        + Añadir pieza
-      </button>
-      @for (material of materiales(); track $index; let i = $index) {
-        <table class="tabla piezas__tabla">
-          <caption class="piezas__material">
-            {{
-              material.tipoTablero.nombre
-            }}
-            ·
-            {{
-              material.acabado.nombre
-            }}
-            ·
-            {{
-              material.grosor.espesorMm
-            }}
-            mm
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Pieza</th>
-              <th scope="col">Medidas</th>
-              <th scope="col">Cant.</th>
-              <th scope="col">Girar</th>
-              <th scope="col"><span class="oculto">Editar</span></th>
-              <th scope="col"><span class="oculto">Quitar</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (pieza of material.piezas; track $index) {
-              <tr>
-                <td>{{ pieza.descripcion }}</td>
-                <td>{{ pieza.anchoMm }} × {{ pieza.altoMm }}</td>
-                <td>{{ pieza.cantidad }}</td>
-                <td>{{ pieza.rotacionPermitida ? 'Sí' : 'No' }}</td>
-                <td class="tabla__accion">
-                  <button
-                    class="boton piezas__editar"
-                    type="button"
-                    [attr.aria-label]="'Editar ' + pieza.descripcion"
-                    (click)="editarPieza(i, $index)"
-                  >
-                    ✎
-                  </button>
-                </td>
-                <td class="tabla__accion">
-                  <button
-                    class="boton piezas__quitar"
-                    type="button"
-                    [attr.aria-label]="'Quitar ' + pieza.descripcion"
-                    (click)="quitarPieza(i, $index)"
-                  >
-                    ✕
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      } @empty {
-        <p class="seccion__vacio">Todavía no has añadido piezas.</p>
-      }
-    </section>
-  </div>
-
-  <div class="planificador__principal">
-    @for (bloque of bloques(); track $index; let i = $index) {
-      @let material = bloque.material;
-      <section class="seccion material">
-        <h2 class="seccion__titulo">
-          {{ material.tipoTablero.nombre }} · {{ material.acabado.nombre }} ·
-          {{ material.grosor.espesorMm }} mm
-        </h2>
-
-        <h3 class="material__subtitulo">Distribución propuesta</h3>
-        @if (bloque.tableros[bloque.visible]; as tablero) {
-          <div class="distribucion">
-            <nav class="distribucion__navegacion" aria-label="Tableros">
-              <button
-                class="boton distribucion__boton"
-                type="button"
-                [disabled]="bloque.visible === 0"
-                (click)="verTablero(i, bloque.visible - 1)"
-              >
-                ◀ Anterior
-              </button>
-              <span class="distribucion__posicion">
-                Tablero {{ bloque.visible + 1 }} de {{ bloque.tableros.length }}
-              </span>
-              <button
-                class="boton distribucion__boton"
-                type="button"
-                [disabled]="bloque.visible === bloque.tableros.length - 1"
-                (click)="verTablero(i, bloque.visible + 1)"
-              >
-                Siguiente ▶
-              </button>
-              <span class="distribucion__formato">
-                Formato {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm
-              </span>
-            </nav>
-            <figure class="distribucion__plano">
-              <app-plano-corte
-                [formato]="tablero.formato"
-                [unidad]="tablero.unidad"
-                [piezas]="material.piezas"
-                [color]="material.acabado.colorBase"
-              />
-              <figcaption class="distribucion__leyenda">
-                Gris: sobrante. ↻: pieza girada 90°. Entre corte y corte se pierden
-                {{ grosorSierraMm }} mm de sierra.
-              </figcaption>
-            </figure>
-          </div>
+<nav class="pestanas" aria-label="Tableros del proyecto">
+  @for (bloque of bloques(); track $index; let i = $index) {
+    <button
+      class="pestanas__pestana"
+      type="button"
+      [class.pestanas__pestana--activa]="i === activo()"
+      [attr.aria-current]="i === activo() ? 'true' : null"
+      (click)="verPestana(i)"
+    >
+      <span class="pestanas__nombre">
+        {{ bloque.material.tipoTablero.nombre }} · {{ bloque.material.acabado.nombre }} ·
+        {{ bloque.material.grosor.espesorMm }} mm
+      </span>
+      <span class="pestanas__piezas">
+        {{ contarPiezas(bloque.material.piezas) }}
+        {{ contarPiezas(bloque.material.piezas) === 1 ? 'pieza' : 'piezas' }}
+      </span>
+      <span class="pestanas__precio">
+        @if (bloque.material.piezas.length > 0 && bloque.elegida) {
+          {{ euros.format(bloque.elegida.costeEstimado) }}
         } @else {
-          <p class="aviso aviso--error">Ninguno de los formatos sirve para estas piezas.</p>
+          —
         }
+      </span>
+    </button>
+  }
+  <button
+    class="boton boton--primario pestanas__anadir"
+    type="button"
+    (click)="abrirModalTablero()"
+  >
+    + Añadir tablero
+  </button>
+</nav>
 
-        <h3 class="material__subtitulo">Opciones de tablero</h3>
-        <ul class="opciones">
-          @for (opcion of bloque.optimizaciones; track opcion.nombreOpcion) {
-            <li
-              class="opcion"
-              [class.opcion--recomendada]="$first"
-              [class.opcion--elegida]="opcion.seleccionada"
-            >
-              <label class="opcion__etiqueta">
-                <input
-                  class="opcion__radio"
-                  type="radio"
-                  [name]="'opcion-' + i"
-                  [checked]="opcion.seleccionada"
-                  (change)="elegirOpcion(i, opcion)"
-                />
-                <span class="opcion__nombre">
-                  {{ $first ? 'Recomendada' : 'Opción ' + ($index + 1) }}
-                </span>
-                <span class="opcion__formato">{{ opcion.nombreOpcion }} mm</span>
-                <span class="opcion__datos">
-                  {{ contarTableros(opcion) }} tableros · desperdicio
-                  {{ porcentaje.format(1 - opcion.porcentajeAprovechamiento / 100) }}
-                </span>
-                <span class="opcion__precio">{{ euros.format(opcion.costeEstimado) }}</span>
-              </label>
-            </li>
-          }
-          @for (descartado of bloque.descartados; track descartado.tablero.id) {
-            <li class="opcion opcion--descartada">
-              <span class="opcion__nombre">No disponible</span>
-              <span class="opcion__formato">
-                {{ descartado.tablero.formato.anchoMm }} ×
-                {{ descartado.tablero.formato.altoMm }} mm
-              </span>
-              <span class="opcion__datos">{{ descartado.motivo }}</span>
-              <span class="opcion__precio">Sin precio</span>
-            </li>
-          }
-        </ul>
-      </section>
-    }
-
-    <section class="seccion resumen">
-      <h2 class="seccion__titulo">Resumen del proyecto</h2>
-      @let total = totales();
-      <dl class="datos">
-        <div class="datos__fila">
-          <dt class="datos__nombre">Materiales</dt>
-          <dd class="datos__valor">{{ materiales().length }}</dd>
-        </div>
-        <div class="datos__fila">
-          <dt class="datos__nombre">Piezas totales</dt>
-          <dd class="datos__valor">{{ totalPiezas() }}</dd>
-        </div>
-        <div class="datos__fila">
-          <dt class="datos__nombre">Tableros necesarios</dt>
-          <dd class="datos__valor">{{ total ? total.tableros : '—' }}</dd>
-        </div>
-        <div class="datos__fila">
-          <dt class="datos__nombre">Superficie aprovechada</dt>
-          <dd class="datos__valor">
-            {{ total ? porcentaje.format(total.aprovechamiento) : '—' }}
-          </dd>
-        </div>
-        <div class="datos__fila">
-          <dt class="datos__nombre">Desperdicio</dt>
-          <dd class="datos__valor">
-            {{ total ? decimales.format(total.desperdicioM2) + ' m²' : '—' }}
-          </dd>
-        </div>
-        <div class="datos__fila">
-          <dt class="datos__nombre">Precio estimado</dt>
-          <dd class="datos__valor">{{ total ? euros.format(total.precio) : '—' }}</dd>
-        </div>
-      </dl>
-      @if (materiales().length > 0 && !total) {
-        <p class="aviso aviso--error">
-          Hay materiales en los que no sirve ningún formato. Revisa sus piezas.
-        </p>
-      }
-      <p class="aviso">El precio es aproximado y no es un pedido confirmado.</p>
-      <div class="acciones acciones--derecha">
-        <button
-          class="boton boton--secundario"
-          type="button"
-          [disabled]="materiales().length === 0"
-          (click)="materiales.set([])"
-        >
-          Limpiar
-        </button>
-        <button
-          class="boton boton--primario"
-          type="button"
-          disabled
-          title="El carrito todavía no está disponible"
-        >
-          Añadir al carrito
-        </button>
-      </div>
-    </section>
-  </div>
-</div>
-
-<dialog class="modal" #modal aria-labelledby="titulo-modal">
-  <form class="formulario" [formRoot]="piezaForm">
-    <h2 class="modal__titulo" id="titulo-modal">
-      {{ piezaEditada() === -1 ? 'Añadir pieza' : 'Editar pieza' }}
+@if (bloques()[activo()]; as bloque) {
+  @let material = bloque.material;
+  <div class="material__cabecera">
+    <h2 class="material__titulo">
+      {{ material.tipoTablero.nombre }} · {{ material.acabado.nombre }} ·
+      {{ material.grosor.espesorMm }} mm
     </h2>
-    <fieldset class="formulario__grupo" [disabled]="piezaEditada() !== -1">
-      <legend class="formulario__leyenda">Material</legend>
+    <button
+      class="boton boton--secundario material__quitar"
+      type="button"
+      (click)="quitarTablero(activo())"
+    >
+      Quitar tablero
+    </button>
+  </div>
+
+  <div class="planificador">
+    <div class="planificador__lateral">
+      <section class="seccion piezas">
+        <h2 class="seccion__titulo">Piezas (mm)</h2>
+        <button
+          class="boton boton--primario boton--bloque piezas__anadir"
+          type="button"
+          (click)="abrirModalPieza()"
+        >
+          + Añadir pieza
+        </button>
+        @if (material.piezas.length > 0) {
+          <table class="tabla piezas__tabla">
+            <thead>
+              <tr>
+                <th scope="col">Pieza</th>
+                <th scope="col">Largo × ancho</th>
+                <th scope="col">Cant.</th>
+                <th scope="col">Girar</th>
+                <th scope="col"><span class="oculto">Editar</span></th>
+                <th scope="col"><span class="oculto">Quitar</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pieza of material.piezas; track $index) {
+                <tr>
+                  <td>{{ pieza.descripcion }}</td>
+                  <td>{{ pieza.anchoMm }} × {{ pieza.altoMm }}</td>
+                  <td>{{ pieza.cantidad }}</td>
+                  <td>{{ pieza.rotacionPermitida ? 'Sí' : 'No' }}</td>
+                  <td class="tabla__accion">
+                    <button
+                      class="boton piezas__editar"
+                      type="button"
+                      [attr.aria-label]="'Editar ' + pieza.descripcion"
+                      (click)="editarPieza($index)"
+                    >
+                      ✎
+                    </button>
+                  </td>
+                  <td class="tabla__accion">
+                    <button
+                      class="boton piezas__quitar"
+                      type="button"
+                      [attr.aria-label]="'Quitar ' + pieza.descripcion"
+                      (click)="quitarPieza($index)"
+                    >
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="seccion__vacio">Añade las piezas de este tablero.</p>
+        }
+      </section>
+    </div>
+
+    <div class="planificador__principal">
+      @if (material.piezas.length > 0) {
+        <section class="seccion material">
+          <h3 class="material__subtitulo">Distribución propuesta</h3>
+          @if (bloque.tableros[bloque.visible]; as tablero) {
+            <div class="distribucion">
+              <nav class="distribucion__navegacion" aria-label="Tableros">
+                <button
+                  class="boton distribucion__boton"
+                  type="button"
+                  [disabled]="bloque.visible === 0"
+                  (click)="verTablero(activo(), bloque.visible - 1)"
+                >
+                  ◀ Anterior
+                </button>
+                <span class="distribucion__posicion">
+                  Tablero {{ bloque.visible + 1 }} de {{ bloque.tableros.length }}
+                </span>
+                <button
+                  class="boton distribucion__boton"
+                  type="button"
+                  [disabled]="bloque.visible === bloque.tableros.length - 1"
+                  (click)="verTablero(activo(), bloque.visible + 1)"
+                >
+                  Siguiente ▶
+                </button>
+                <span class="distribucion__formato">
+                  Formato {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm
+                </span>
+              </nav>
+              <figure class="distribucion__plano">
+                <app-plano-corte
+                  [formato]="tablero.formato"
+                  [unidad]="tablero.unidad"
+                  [piezas]="material.piezas"
+                  [color]="material.acabado.colorBase"
+                />
+                <figcaption class="distribucion__leyenda">
+                  Gris: sobrante. ↻: pieza girada 90°. Entre corte y corte se pierden
+                  {{ grosorSierraMm }} mm de sierra.
+                </figcaption>
+              </figure>
+            </div>
+          } @else {
+            <p class="aviso aviso--error">Ninguno de los formatos sirve para estas piezas.</p>
+          }
+
+          <h3 class="material__subtitulo">Opciones de tablero</h3>
+          <ul class="opciones">
+            @for (opcion of bloque.optimizaciones; track opcion.nombreOpcion) {
+              <li
+                class="opcion"
+                [class.opcion--recomendada]="$first"
+                [class.opcion--elegida]="opcion.seleccionada"
+              >
+                <label class="opcion__etiqueta">
+                  <input
+                    class="opcion__radio"
+                    type="radio"
+                    name="opcion"
+                    [checked]="opcion.seleccionada"
+                    (change)="elegirOpcion(activo(), opcion)"
+                  />
+                  <span class="opcion__nombre">
+                    {{ $first ? 'Recomendada' : 'Opción ' + ($index + 1) }}
+                  </span>
+                  <span class="opcion__formato">{{ opcion.nombreOpcion }} mm</span>
+                  <span class="opcion__datos">
+                    {{ contarTableros(opcion) }} tableros · desperdicio
+                    {{ porcentaje.format(1 - opcion.porcentajeAprovechamiento / 100) }}
+                  </span>
+                  <span class="opcion__precio">{{ euros.format(opcion.costeEstimado) }}</span>
+                </label>
+              </li>
+            }
+            @for (descartado of bloque.descartados; track descartado.tablero.id) {
+              <li class="opcion opcion--descartada">
+                <span class="opcion__nombre">No disponible</span>
+                <span class="opcion__formato">
+                  {{ descartado.tablero.formato.anchoMm }} ×
+                  {{ descartado.tablero.formato.altoMm }} mm
+                </span>
+                <span class="opcion__datos">{{ descartado.motivo }}</span>
+                <span class="opcion__precio">Sin precio</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="seccion resumen">
+        <h2 class="seccion__titulo">Resumen del proyecto</h2>
+        @let total = totales();
+        <dl class="datos">
+          <div class="datos__fila">
+            <dt class="datos__nombre">Tableros del proyecto</dt>
+            <dd class="datos__valor">{{ materiales().length }}</dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">Piezas totales</dt>
+            <dd class="datos__valor">{{ totalPiezas() }}</dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">Tableros necesarios</dt>
+            <dd class="datos__valor">{{ total ? total.tableros : '—' }}</dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">Superficie aprovechada</dt>
+            <dd class="datos__valor">
+              {{ total ? porcentaje.format(total.aprovechamiento) : '—' }}
+            </dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">Desperdicio</dt>
+            <dd class="datos__valor">
+              {{ total ? decimales.format(total.desperdicioM2) + ' m²' : '—' }}
+            </dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">Precio estimado</dt>
+            <dd class="datos__valor">{{ total ? euros.format(total.precio) : '—' }}</dd>
+          </div>
+        </dl>
+        @if (materiales().length > 0 && !total) {
+          <p class="aviso aviso--error">
+            Hay materiales en los que no sirve ningún formato. Revisa sus piezas.
+          </p>
+        }
+        <p class="aviso">El precio es aproximado y no es un pedido confirmado.</p>
+        <div class="acciones acciones--derecha">
+          <button
+            class="boton boton--secundario"
+            type="button"
+            [disabled]="materiales().length === 0"
+            (click)="limpiar()"
+          >
+            Limpiar
+          </button>
+          <button
+            class="boton boton--primario"
+            type="button"
+            disabled
+            title="El carrito todavía no está disponible"
+          >
+            Añadir al carrito
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+} @else {
+  <section class="seccion planificador__vacio">
+    <p class="seccion__vacio">Empieza eligiendo un tablero.</p>
+    <button class="boton boton--primario" type="button" (click)="abrirModalTablero()">
+      + Añadir tablero
+    </button>
+  </section>
+}
+
+<dialog class="modal" #modalTablero aria-labelledby="titulo-modal-tablero">
+  <form class="formulario">
+    <h2 class="modal__titulo" id="titulo-modal-tablero">Añadir tablero</h2>
+    <fieldset class="formulario__grupo">
+      <legend class="formulario__leyenda">Tablero</legend>
       <div class="campo">
         <label class="campo__etiqueta" for="tipo">Tipo de tablero</label>
         <select
@@ -282,6 +323,28 @@
         </select>
       </div>
     </fieldset>
+    <div class="acciones acciones--derecha">
+      <button class="boton boton--secundario" type="button" (click)="modalTablero.close()">
+        Cancelar
+      </button>
+      <button class="boton boton--primario" type="button" (click)="anadirTablero()">
+        Añadir tablero
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" #modalPieza aria-labelledby="titulo-modal">
+  <form class="formulario" [formRoot]="piezaForm">
+    <h2 class="modal__titulo" id="titulo-modal">
+      {{ piezaEditada() === -1 ? 'Añadir pieza' : 'Editar pieza' }}
+    </h2>
+    @if (bloques()[activo()]; as bloque) {
+      <p class="modal__material">
+        {{ bloque.material.tipoTablero.nombre }} · {{ bloque.material.acabado.nombre }} ·
+        {{ bloque.material.grosor.espesorMm }} mm
+      </p>
+    }
     <fieldset class="formulario__grupo">
       <legend class="formulario__leyenda">Pieza</legend>
       <div class="campo">
@@ -298,14 +361,14 @@
       </div>
       <div class="formulario__fila">
         <div class="campo">
-          <label class="campo__etiqueta" for="ancho">Ancho (mm)</label>
+          <label class="campo__etiqueta" for="ancho">Largo, sentido de la veta (mm)</label>
           <input class="campo__control" id="ancho" type="number" [formField]="piezaForm.anchoMm" />
           @if (piezaForm.anchoMm().touched() && piezaForm.anchoMm().invalid()) {
             <small class="campo__error">{{ piezaForm.anchoMm().errors()[0].message }}</small>
           }
         </div>
         <div class="campo">
-          <label class="campo__etiqueta" for="alto">Alto (mm)</label>
+          <label class="campo__etiqueta" for="alto">Ancho (mm)</label>
           <input class="campo__control" id="alto" type="number" [formField]="piezaForm.altoMm" />
           @if (piezaForm.altoMm().touched() && piezaForm.altoMm().invalid()) {
             <small class="campo__error">{{ piezaForm.altoMm().errors()[0].message }}</small>
@@ -342,7 +405,7 @@
       }
     }
     <div class="acciones acciones--derecha">
-      <button class="boton boton--secundario" type="button" (click)="modal.close()">
+      <button class="boton boton--secundario" type="button" (click)="modalPieza.close()">
         Cancelar
       </button>
       <button class="boton boton--primario" type="submit">
