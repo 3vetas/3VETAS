@@ -69,7 +69,7 @@ public class GestorEstadoPedido {
             case "finalizado" ->
                 validarEstadoActual(actual, "en_produccion");
 
-            case "enviado" ->
+            case "entregado" ->
                 validarEstadoActual(actual, "finalizado");
 
             default -> throw new ConflictException(
