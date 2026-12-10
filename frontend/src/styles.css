@@ -401,18 +401,13 @@ dialog {
 
   padding:
       var(--espacio-xs) var(--espacio-sm);
-
   font-family: var(--fuente-principal);
   font-size: 0.95rem;
   font-weight: 600;
-
   text-decoration: none;
   text-transform: uppercase;
-
   border-radius: var(--radio-sm);
-
   cursor: pointer;
-
   transition:
       background-color var(--transicion-rapida),
       border-color var(--transicion-rapida),
@@ -420,9 +415,7 @@ dialog {
 
   appearance: none;
   -webkit-appearance: none;
-
   border: 2px solid  rgb(138 150 75 / 20%);
-
   box-shadow: none;
 }
 
@@ -707,7 +700,7 @@ dialog {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-xs);
-}
+  }
 
 .formulario__leyenda {
   margin-bottom: var(--espacio-md);
@@ -716,8 +709,10 @@ dialog {
 }
 
 .formulario__fila {
-  display: flex;
-  gap: var(--espacio-md);
+  display: grid;
+  grid-template-columns:
+  repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--espacio-sm);
 }
 
 .campo {
@@ -727,13 +722,17 @@ dialog {
 }
 
 .campo__etiqueta {
+  font-family: var(--fuente-tecnica);
   font-size: var(--texto-sm);
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color:var(--color-texto);
 }
 
 .campo__control {
   padding:
-    var(--espacio-sm) var(--espacio-md);
+  var(--espacio-sm) var(--espacio-md);
   border: 1px solid var(--oliva-20);
   border-radius: var(--radio-sm);
   background: var(--color-blanco);
@@ -768,9 +767,9 @@ dialog {
    ========================================================== */
 
   .modal {
-    width: min(720px, 90vw);
+    width: min(760px, 90vw);
     margin: auto;
-    padding: var(--espacio-xl);
+    padding: var(--espacio-lg);
     background: var(--color-blanco);
     border: none;
     border-radius: var(--radio-md);
@@ -783,10 +782,24 @@ dialog {
 
   .modal__titulo {
     margin-top: 0;
-    margin-bottom: var(--espacio-lg);
     font-size: var(--titulo-subseccion);
     font-weight: 700;
     line-height: var(--linea-titulo);
+  }
+
+  .modal__material {
+    padding: var(--espacio-sm);
+    border: 1px solid var(--oliva-20);
+    border-radius: var(--radio-sm);
+    background: var(--color-oliva);
+    color: var(--color-texto-contraste);
+    font-family: var(--fuente-tecnica);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .modal__acciones {
+    margin-top: var(--espacio-lg);
   }
 
 /* ==========================================================
