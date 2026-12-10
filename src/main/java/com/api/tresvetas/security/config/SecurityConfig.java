@@ -92,6 +92,11 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
@@ -133,7 +138,10 @@ public class SecurityConfig {
                                     || (HttpMethod.POST.matches(metodo)
                                     && List.of(PUBLIC_AUTH_ENDPOINTS).contains(ruta))
                                     || (HttpMethod.GET.matches(metodo)
-                                    && List.of(PUBLIC_SYSTEM_ENDPOINTS).contains(ruta))) {
+                                    && List.of(PUBLIC_SYSTEM_ENDPOINTS).contains(ruta))
+                                    || ruta.startsWith("/v3/api-docs")
+                                    || ruta.startsWith("/swagger-ui")
+                                    || "/swagger-ui.html".equals(ruta)) {
                                 return null;
                             }
 
