@@ -7,6 +7,7 @@ import com.api.tresvetas.usuarios.dto.response.LoginResponseDTO;
 import com.api.tresvetas.usuarios.dto.response.UsuarioResponseDTO;
 
 /**
+ * Describe el servicio de aplicación AuthService del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST OptimizacionController del dominio optimizaciones y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -35,6 +36,12 @@ public class OptimizacionController {
     @PreAuthorize("hasRole('ADMIN') or "
             + "@tableroProyectoServiceImpl.isOwner("
             + "#tableroProyectoId, principal.subject)")
+    /**
+     * Ejecuta la operación getAllOptimizaciones definida por este componente.
+     * @param tableroProyectoId parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<OptimizacionResponseDTO>>>
             getAllOptimizaciones(
                     @PathVariable Integer tableroProyectoId,
@@ -51,6 +58,12 @@ public class OptimizacionController {
     @GetMapping("/optimizaciones/{id}")
     @PreAuthorize("hasRole('ADMIN') or "
             + "@optimizacionServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación getOptimizacionById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<OptimizacionResponseDTO>>
             getOptimizacionById(
                     @PathVariable Integer id,
@@ -67,6 +80,12 @@ public class OptimizacionController {
     @PostMapping("/optimizaciones")
     @PreAuthorize("@tableroProyectoServiceImpl.isOwner("
             + "#dto.tableroProyectoId, principal.subject)")
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<OptimizacionResponseDTO>>> create(
             @Valid @RequestBody OptimizacionRequestDTO dto,
             HttpServletRequest request
@@ -81,6 +100,13 @@ public class OptimizacionController {
 
     @PatchMapping("/optimizaciones/{id}")
     @PreAuthorize("@optimizacionServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<OptimizacionResponseDTO>> patch(
             @PathVariable Integer id,
             @Valid @RequestBody OptimizacionPatchDTO dto,
@@ -96,6 +122,11 @@ public class OptimizacionController {
 
     @DeleteMapping("/optimizaciones/{id}")
     @PreAuthorize("@optimizacionServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         optimizacionService.delete(id);
 

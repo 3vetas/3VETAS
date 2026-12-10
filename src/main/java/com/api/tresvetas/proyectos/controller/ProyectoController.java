@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST ProyectoController del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -39,6 +40,11 @@ public class ProyectoController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
+    /**
+     * Ejecuta la operación getAllProyectos definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<ProyectoResponseDTO>>> getAllProyectos(
             HttpServletRequest request
     ) {
@@ -52,6 +58,12 @@ public class ProyectoController {
 
     @GetMapping("/mis-proyectos")
     @PreAuthorize("isAuthenticated()")
+    /**
+     * Ejecuta la operación getProyectosByUsuario definida por este componente.
+     * @param jwt parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<ProyectoResponseDTO>>> getProyectosByUsuario(
             @AuthenticationPrincipal Jwt jwt,
             HttpServletRequest request
@@ -66,6 +78,12 @@ public class ProyectoController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @proyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación getProyectoById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<ProyectoResponseDTO>> getProyectoById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -80,6 +98,13 @@ public class ProyectoController {
 
     @PostMapping
     @PreAuthorize("isAuthenticated()")
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param jwt parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<ProyectoResponseDTO>> create(
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody ProyectoRequestDTO dto,
@@ -95,6 +120,13 @@ public class ProyectoController {
 
     @PutMapping("/{id}")
     @PreAuthorize("@proyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<ProyectoResponseDTO>> update(
             @PathVariable Integer id,
             @Valid @RequestBody ProyectoUpdateDTO dto,
@@ -110,6 +142,13 @@ public class ProyectoController {
 
     @PatchMapping("/{id}")
     @PreAuthorize("@proyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<ProyectoResponseDTO>> patch(
             @PathVariable Integer id,
             @Valid @RequestBody ProyectoPatchDTO dto,
@@ -125,6 +164,11 @@ public class ProyectoController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("@proyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         proyectoService.delete(id);
 

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 
+ * Describe el UserDetailsServiceImpl, servicio de security, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -23,6 +23,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación loadUserByUsername definida por este componente.
+     * @param email parámetro de la operación
+     * @return resultado de la operación
+     */
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 

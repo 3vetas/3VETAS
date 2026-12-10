@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
+ * Describe el servicio de aplicación RecoveryServiceImpl del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -61,6 +62,10 @@ public class RecoveryServiceImpl implements RecoveryService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación solicitarRecuperacion definida por este componente.
+     * @param request parámetro de la operación
+     */
     public void solicitarRecuperacion(
             RecuperacionPasswordRequestDTO request
     ) {
@@ -140,6 +145,10 @@ public class RecoveryServiceImpl implements RecoveryService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación restablecerPassword definida por este componente.
+     * @param request parámetro de la operación
+     */
     public void restablecerPassword(
             RestablecimientoPasswordRequestDTO request
     ) {

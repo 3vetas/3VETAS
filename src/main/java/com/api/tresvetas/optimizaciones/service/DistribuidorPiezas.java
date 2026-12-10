@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
+ * Describe el servicio de aplicación DistribuidorPiezas del dominio optimizaciones y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

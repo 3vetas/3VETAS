@@ -5,6 +5,8 @@ import com.api.tresvetas.usuarios.dto.response.PersonaResponseDTO;
 import com.api.tresvetas.usuarios.dto.update.PersonaUpdateDTO;
 
 /**
+ * Representa componente de servicio PersonaService del dominio usuarios. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 public interface PersonaService {

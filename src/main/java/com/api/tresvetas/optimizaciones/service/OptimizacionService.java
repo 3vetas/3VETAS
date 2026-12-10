@@ -6,6 +6,7 @@ import com.api.tresvetas.optimizaciones.dto.response.OptimizacionResponseDTO;
 import java.util.List;
 
 /**
+ * Describe el servicio de aplicación OptimizacionService del dominio optimizaciones y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

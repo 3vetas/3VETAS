@@ -16,6 +16,7 @@ import lombok.Setter;
 
 
 /**
+ * Describe el entidad persistente Pieza del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

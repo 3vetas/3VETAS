@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
+ * Describe el repositorio de datos ProyectoRepository del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

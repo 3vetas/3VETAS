@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Representa componente de servicio DireccionServiceImpl del dominio usuarios. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @Service
@@ -28,6 +30,10 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllAddresses definida por este componente.
+     * @param personaId parámetro de la operación
+     */
     public List<DireccionResponseDTO> getAllAddresses(Integer personaId) {
         findPersonById(personaId);
 
@@ -38,12 +44,21 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAddressById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public DireccionResponseDTO getAddressById(Integer id) {
         return direccionMapper.toResponseDTO(findAddressById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param personaId parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public DireccionResponseDTO create(
             Integer personaId,
             DireccionRequestDTO dto
@@ -60,6 +75,11 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public DireccionResponseDTO update(Integer id, DireccionUpdateDTO dto) {
         Direccion direccion = findAddressById(id);
 
@@ -72,6 +92,11 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public DireccionResponseDTO patch(Integer id, DireccionPatchDTO dto) {
         Direccion direccion = findAddressById(id);
 
@@ -84,6 +109,10 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Direccion direccion = findAddressById(id);
 
@@ -92,6 +121,12 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación isOwner definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @return resultado de la operación
+     */
     public boolean isOwner(Integer id, String email) {
         return direccionRepository.findById(id)
                 .map(direccion -> direccion.getPersona().getUsuario().getEmail().equals(email))

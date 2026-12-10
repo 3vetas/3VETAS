@@ -7,6 +7,7 @@ import com.api.tresvetas.proyectos.dto.update.TableroProyectoUpdateDTO;
 import java.util.List;
 
 /**
+ * Describe el servicio de aplicación TableroProyectoService del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

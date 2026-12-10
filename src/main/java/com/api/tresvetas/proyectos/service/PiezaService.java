@@ -7,6 +7,7 @@ import com.api.tresvetas.proyectos.dto.update.PiezaUpdateDTO;
 import java.util.List;
 
 /**
+ * Describe el servicio de aplicación PiezaService del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

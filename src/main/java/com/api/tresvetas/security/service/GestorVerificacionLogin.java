@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
+ * Describe el servicio de aplicación GestorVerificacionLogin del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -46,6 +47,11 @@ public class GestorVerificacionLogin {
         this.maxResends = maxResends;
     }
 
+    /**
+     * Ejecuta la operación enviarCodigo definida por este componente.
+     * @param email parámetro de la operación
+     * @param versionCredenciales parámetro de la operación
+     */
     public void enviarCodigo(String email, int versionCredenciales) {
 
         Instant fechaLimpieza = Instant.now();
@@ -128,6 +134,12 @@ public class GestorVerificacionLogin {
         });
     }
 
+    /**
+     * Ejecuta la operación verificarCodigo definida por este componente.
+     * @param email parámetro de la operación
+     * @param codigo parámetro de la operación
+     * @param versionCredenciales parámetro de la operación
+     */
     public int verificarCodigo(
             String email,
             String codigo,

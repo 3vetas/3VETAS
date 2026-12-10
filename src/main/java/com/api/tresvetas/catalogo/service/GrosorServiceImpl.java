@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación GrosorServiceImpl del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -28,6 +29,9 @@ public class GrosorServiceImpl implements GrosorService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllGrosores definida por este componente.
+     */
     public List<GrosorResponseDTO> getAllGrosores() {
         return grosorRepository.findAll()
                 .stream()
@@ -37,12 +41,20 @@ public class GrosorServiceImpl implements GrosorService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getGrosorById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public GrosorResponseDTO getGrosorById(Integer id) {
         return grosorMapper.toResponseDTO(findGrosorById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param dto parámetro de la operación
+     */
     public GrosorResponseDTO create(GrosorRequestDTO dto) {
         Grosor grosor = grosorMapper.toEntity(dto);
 
@@ -53,6 +65,11 @@ public class GrosorServiceImpl implements GrosorService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public GrosorResponseDTO update(Integer id, GrosorUpdateDTO dto) {
         Grosor grosor = findGrosorById(id);
 
@@ -65,6 +82,11 @@ public class GrosorServiceImpl implements GrosorService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public GrosorResponseDTO patch(Integer id, GrosorPatchDTO dto) {
         Grosor grosor = findGrosorById(id);
 
@@ -77,6 +99,10 @@ public class GrosorServiceImpl implements GrosorService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Grosor grosor = findGrosorById(id);
 

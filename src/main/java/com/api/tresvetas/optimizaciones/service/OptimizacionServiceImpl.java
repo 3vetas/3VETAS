@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación OptimizacionServiceImpl del dominio optimizaciones y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -48,6 +49,10 @@ public class OptimizacionServiceImpl implements OptimizacionService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllOptimizaciones definida por este componente.
+     * @param tableroProyectoId parámetro de la operación
+     */
     public List<OptimizacionResponseDTO> getAllOptimizaciones(
             Integer tableroProyectoId
     ) {
@@ -61,6 +66,10 @@ public class OptimizacionServiceImpl implements OptimizacionService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getOptimizacionById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public OptimizacionResponseDTO getOptimizacionById(Integer id) {
         return optimizacionMapper.toResponseDTO(
                 findOptimizacionById(id)
@@ -69,6 +78,10 @@ public class OptimizacionServiceImpl implements OptimizacionService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param dto parámetro de la operación
+     */
     public List<OptimizacionResponseDTO> create(
             OptimizacionRequestDTO dto
     ) {
@@ -125,6 +138,11 @@ public class OptimizacionServiceImpl implements OptimizacionService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public OptimizacionResponseDTO patch(
             Integer id,
             OptimizacionPatchDTO dto
@@ -158,6 +176,10 @@ public class OptimizacionServiceImpl implements OptimizacionService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Optimizacion optimizacion = findOptimizacionById(id);
         Proyecto proyecto = optimizacion.getTableroProyecto().getProyecto();
@@ -181,6 +203,10 @@ public class OptimizacionServiceImpl implements OptimizacionService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación invalidarOptimizaciones definida por este componente.
+     * @param tableroProyectoId parámetro de la operación
+     */
     public void invalidarOptimizaciones(Integer tableroProyectoId) {
         TableroProyecto tableroProyecto = findTableroProyectoById(tableroProyectoId);
         Proyecto proyecto = tableroProyecto.getProyecto();
@@ -194,6 +220,12 @@ public class OptimizacionServiceImpl implements OptimizacionService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación isOwner definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @return resultado de la operación
+     */
     public boolean isOwner(Integer id, String email) {
         return optimizacionRepository.findById(id)
                 .map(optimizacion -> optimizacion

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación TipoTableroServiceImpl del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -28,6 +29,9 @@ public class TipoTableroServiceImpl implements TipoTableroService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllTiposTablero definida por este componente.
+     */
     public List<TipoTableroResponseDTO> getAllTiposTablero() {
         return tipoTableroRepository.findAll()
                 .stream()
@@ -37,12 +41,20 @@ public class TipoTableroServiceImpl implements TipoTableroService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getTipoTableroById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public TipoTableroResponseDTO getTipoTableroById(Integer id) {
         return tipoTableroMapper.toResponseDTO(findTipoTableroById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param dto parámetro de la operación
+     */
     public TipoTableroResponseDTO create(TipoTableroRequestDTO dto) {
         TipoTablero tipoTablero = tipoTableroMapper.toEntity(dto);
 
@@ -53,6 +65,11 @@ public class TipoTableroServiceImpl implements TipoTableroService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public TipoTableroResponseDTO update(Integer id, TipoTableroUpdateDTO dto) {
         TipoTablero tipoTablero = findTipoTableroById(id);
 
@@ -65,6 +82,11 @@ public class TipoTableroServiceImpl implements TipoTableroService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public TipoTableroResponseDTO patch(Integer id, TipoTableroPatchDTO dto) {
         TipoTablero tipoTablero = findTipoTableroById(id);
 
@@ -77,6 +99,10 @@ public class TipoTableroServiceImpl implements TipoTableroService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         TipoTablero tipoTablero = findTipoTableroById(id);
 

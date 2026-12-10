@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
+ * Describe el servicio de aplicación AuthServiceImpl del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -43,6 +44,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación register definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public UsuarioResponseDTO register(RegistroRequestDTO request) {
 
         if (usuarioRepository.findByEmail(request.getEmail()).isPresent()) {
@@ -87,6 +93,11 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación login definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public LoginResponseDTO login(LoginRequestDTO request) {
 
         Authentication authentication;
@@ -119,6 +130,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación verificarLogin definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResultadoVerificacion verificarLogin(
             LoginVerificacionRequestDTO request
     ) {

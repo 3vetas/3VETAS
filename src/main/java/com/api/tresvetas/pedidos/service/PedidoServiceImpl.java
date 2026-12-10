@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación PedidoServiceImpl del dominio pedidos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -56,6 +57,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllPedidos definida por este componente.
+     */
     public List<PedidoResponseDTO> getAllPedidos() {
         return pedidoRepository.findAll().stream()
                 .map(pedidoMapper::toResponseDTO)
@@ -64,6 +68,10 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getPedidosByUsuario definida por este componente.
+     * @param email parámetro de la operación
+     */
     public List<PedidoResponseDTO> getPedidosByUsuario(String email) {
         return pedidoRepository.findByPersonaUsuarioEmail(email)
                 .stream()
@@ -73,11 +81,20 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getPedidoById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public PedidoResponseDTO getPedidoById(Integer id) {
         return pedidoMapper.toResponseDTO(findPedidoById(id));
     }
 
     @Override
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param email parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public PedidoResponseDTO create(String email, PedidoRequestDTO dto) {
         Usuario usuario = findUsuarioByEmail(email);
 
@@ -116,6 +133,12 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public PedidoResponseDTO update(
             Integer id, String email, PedidoUpdateDTO dto) {
 
@@ -134,6 +157,12 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public PedidoResponseDTO patch(
             Integer id, String email, PedidoPatchDTO dto) {
 
@@ -172,6 +201,11 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación isOwner definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     */
     public boolean isOwner(Integer id, String email) {
         return pedidoRepository.findById(id)
                 .map(pedido -> pedido.getPersona()
@@ -180,6 +214,9 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación iniciarProduccionAutomatica definida por este componente.
+     */
     public void iniciarProduccionAutomatica() {
         gestorEstadoPedido.iniciarProduccionAutomatica();
     }

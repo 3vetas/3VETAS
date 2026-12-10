@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación TableroProyectoServiceImpl del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -49,6 +50,10 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllTablerosProyecto definida por este componente.
+     * @param proyectoId parámetro de la operación
+     */
     public List<TableroProyectoResponseDTO> getAllTablerosProyecto(
             Integer proyectoId
     ) {
@@ -61,6 +66,10 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getTableroProyectoById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public TableroProyectoResponseDTO getTableroProyectoById(Integer id) {
         return tableroProyectoMapper.toResponseDTO(
                 findTableroProyectoById(id)
@@ -69,6 +78,11 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param proyectoId parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public TableroProyectoResponseDTO create(
             Integer proyectoId,
             TableroProyectoRequestDTO dto
@@ -111,6 +125,11 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public TableroProyectoResponseDTO update(
             Integer id,
             TableroProyectoUpdateDTO dto
@@ -145,6 +164,11 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public TableroProyectoResponseDTO patch(
             Integer id,
             TableroProyectoPatchDTO dto
@@ -184,6 +208,10 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         TableroProyecto tableroProyecto = findTableroProyectoById(id);
 
@@ -213,6 +241,12 @@ public class TableroProyectoServiceImpl implements TableroProyectoService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación isOwner definida por este componente.
+     * @param id parámetro de la operación
+     * @param email parámetro de la operación
+     * @return resultado de la operación
+     */
     public boolean isOwner(Integer id, String email) {
         return tableroProyectoRepository.findById(id)
                 .map(tableroProyecto -> tableroProyecto.getProyecto()

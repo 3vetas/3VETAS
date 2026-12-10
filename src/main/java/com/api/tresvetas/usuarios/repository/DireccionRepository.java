@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
- *
+ * Describe el DireccionRepository, repositorio de datos de usuarios, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */

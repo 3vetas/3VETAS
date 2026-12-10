@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * Describe el controlador REST TableroProyectoController del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -35,6 +36,12 @@ public class TableroProyectoController {
 
     @GetMapping("/proyectos/{proyectoId}/tableros")
     @PreAuthorize("hasRole('ADMIN') or @proyectoServiceImpl.isOwner(#proyectoId, principal.subject)")
+    /**
+     * Ejecuta la operación getAllTablerosProyecto definida por este componente.
+     * @param proyectoId parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<List<TableroProyectoResponseDTO>>> getAllTablerosProyecto(
             @PathVariable Integer proyectoId,
             HttpServletRequest request
@@ -49,6 +56,12 @@ public class TableroProyectoController {
 
     @GetMapping("/tableros-proyecto/{id}")
     @PreAuthorize("hasRole('ADMIN') or @tableroProyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación getTableroProyectoById definida por este componente.
+     * @param id parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroProyectoResponseDTO>> getTableroProyectoById(
             @PathVariable Integer id,
             HttpServletRequest request
@@ -63,6 +76,13 @@ public class TableroProyectoController {
 
     @PostMapping("/proyectos/{proyectoId}/tableros")
     @PreAuthorize("@proyectoServiceImpl.isOwner(#proyectoId, principal.subject)")
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param proyectoId parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroProyectoResponseDTO>> create(
             @PathVariable Integer proyectoId,
             @Valid @RequestBody TableroProyectoRequestDTO dto,
@@ -78,6 +98,13 @@ public class TableroProyectoController {
 
     @PutMapping("/tableros-proyecto/{id}")
     @PreAuthorize("@tableroProyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroProyectoResponseDTO>> update(
             @PathVariable Integer id,
             @Valid @RequestBody TableroProyectoUpdateDTO dto,
@@ -93,6 +120,13 @@ public class TableroProyectoController {
 
     @PatchMapping("/tableros-proyecto/{id}")
     @PreAuthorize("@tableroProyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<TableroProyectoResponseDTO>> patch(
             @PathVariable Integer id,
             @Valid @RequestBody TableroProyectoPatchDTO dto,
@@ -108,6 +142,11 @@ public class TableroProyectoController {
 
     @DeleteMapping("/tableros-proyecto/{id}")
     @PreAuthorize("@tableroProyectoServiceImpl.isOwner(#id, principal.subject)")
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         tableroProyectoService.delete(id);
 

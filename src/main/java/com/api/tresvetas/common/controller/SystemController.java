@@ -42,6 +42,11 @@ public class SystemController {
     }
 
     @GetMapping("/health")
+    /**
+     * Ejecuta la operación getHealth definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<HealthResponseDTO>> getHealth(
             HttpServletRequest request
     ) {
@@ -62,6 +67,11 @@ public class SystemController {
     }
 
     @GetMapping("/info")
+    /**
+     * Ejecuta la operación getInfo definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<ApiInfoResponseDTO>> getInfo(
             HttpServletRequest request
     ) {

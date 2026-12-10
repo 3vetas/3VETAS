@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Describe el servicio de aplicación TableroServiceImpl del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -40,6 +41,9 @@ public class TableroServiceImpl implements TableroService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getAllTableros definida por este componente.
+     */
     public List<TableroResponseDTO> getAllTableros() {
         return tableroRepository.findAll()
                 .stream()
@@ -49,12 +53,20 @@ public class TableroServiceImpl implements TableroService {
 
     @Override
     @Transactional(readOnly = true)
+    /**
+     * Ejecuta la operación getTableroById definida por este componente.
+     * @param id parámetro de la operación
+     */
     public TableroResponseDTO getTableroById(Integer id) {
         return tableroMapper.toResponseDTO(findTableroById(id));
     }
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación create definida por este componente.
+     * @param dto parámetro de la operación
+     */
     public TableroResponseDTO create(TableroRequestDTO dto) {
         Tablero tablero = tableroMapper.toEntity(dto);
 
@@ -68,6 +80,11 @@ public class TableroServiceImpl implements TableroService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación update definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public TableroResponseDTO update(Integer id, TableroUpdateDTO dto) {
         Tablero tablero = findTableroById(id);
 
@@ -83,6 +100,11 @@ public class TableroServiceImpl implements TableroService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación patch definida por este componente.
+     * @param id parámetro de la operación
+     * @param dto parámetro de la operación
+     */
     public TableroResponseDTO patch(Integer id, TableroPatchDTO dto) {
         Tablero tablero = findTableroById(id);
 
@@ -117,6 +139,10 @@ public class TableroServiceImpl implements TableroService {
 
     @Override
     @Transactional
+    /**
+     * Ejecuta la operación delete definida por este componente.
+     * @param id parámetro de la operación
+     */
     public void delete(Integer id) {
         Tablero tablero = findTableroById(id);
 

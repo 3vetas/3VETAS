@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
+ * Valida que las optimizaciones seleccionadas pertenezcan al proyecto y que sus distribuciones de piezas respeten compatibilidad, dimensiones y separación de corte.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -32,6 +33,12 @@ public class ValidadorPedido {
 
     private final OptimizacionRepository optimizacionRepository;
 
+    /**
+     * Ejecuta la operación obtenerOptimizaciones definida por este componente.
+     * @param proyecto parámetro de la operación
+     * @param ids parámetro de la operación
+     * @return resultado de la operación
+     */
     public List<Optimizacion> obtenerOptimizaciones(
             Proyecto proyecto, List<Integer> ids) {
 
@@ -68,6 +75,11 @@ public class ValidadorPedido {
         return optimizaciones;
     }
 
+    /**
+     * Ejecuta la operación comprobarOptimizaciones definida por este componente.
+     * @param optimizaciones parámetro de la operación
+     * @return resultado de la operación
+     */
     public String comprobarOptimizaciones(
             List<Optimizacion> optimizaciones) {
 

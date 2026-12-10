@@ -30,7 +30,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- *
+ * Describe el SecurityConfig, configuración de security, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -53,6 +53,17 @@ public class SecurityConfig {
     };
 
     @Bean
+    /**
+     * Ejecuta la operación securityFilterChain definida por este componente.
+     * @param http parámetro de la operación
+     * @param corsConfigurationSource parámetro de la operación
+     * @param jwtCookieService parámetro de la operación
+     * @param jwtAuthenticationEntryPoint parámetro de la operación
+     * @param objectMapper parámetro de la operación
+     * @param daoAuthenticationProvider parámetro de la operación
+     * @param userDetailsService parámetro de la operación
+     * @return resultado de la operación
+     */
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             CorsConfigurationSource corsConfigurationSource,
@@ -165,6 +176,12 @@ public class SecurityConfig {
     }
 
     @Bean
+    /**
+     * Ejecuta la operación daoAuthenticationProvider definida por este componente.
+     * @param userDetailsService parámetro de la operación
+     * @param passwordEncoder parámetro de la operación
+     * @return resultado de la operación
+     */
     public DaoAuthenticationProvider daoAuthenticationProvider(
             UserDetailsServiceImpl userDetailsService,
             PasswordEncoder passwordEncoder
@@ -178,6 +195,11 @@ public class SecurityConfig {
     }
 
     @Bean
+    /**
+     * Ejecuta la operación authenticationManager definida por este componente.
+     * @param configuration parámetro de la operación
+     * @return resultado de la operación
+     */
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration
     ) throws Exception {
@@ -185,6 +207,10 @@ public class SecurityConfig {
     }
 
     @Bean
+    /**
+     * Ejecuta la operación passwordEncoder definida por este componente.
+     * @return resultado de la operación
+     */
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
