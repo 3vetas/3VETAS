@@ -2,17 +2,25 @@ import { TableroCompleto } from '../../models/catalogo';
 import { Optimizacion, Pieza } from '../../models/planificador';
 import { colocarPorFilas } from './colocacion';
 
+export const MARGEN_RECOMENDADA = 0.1;
+
 export interface FormatoDescartado {
   tablero: TableroCompleto;
   motivo: string;
 }
 
+export interface Propuesta {
+  optimizacion: Optimizacion;
+  etiquetas: string[];
+}
+
 export interface Opciones {
-  // De la más barata a la más cara: la primera es la recomendada.
+  // De la más barata a la más cara.
   optimizaciones: Optimizacion[];
   // La que eligió el cliente si sigue siendo posible; si no, la recomendada.
   elegida: Optimizacion | undefined;
   descartados: FormatoDescartado[];
+  propuestas: Propuesta[];
 }
 
 // Coloca las piezas en cada tablero del material, es decir, en cada formato, y compara el resultado.
@@ -60,10 +68,51 @@ export function calcularOpciones(
       a.costeEstimado - b.costeEstimado ||
       b.porcentajeAprovechamiento - a.porcentajeAprovechamiento,
   );
-  const elegida =
-    optimizaciones.find((o) => o.nombreOpcion === opcionElegida) ?? optimizaciones.at(0);
+  const propuestas: Propuesta[] = [];
+  let recomendada: Optimizacion | undefined = undefined;
+
+  if (optimizaciones.length > 0) {
+    const economica = optimizaciones[0];
+
+    let menosDesperdicio = optimizaciones[0];
+    for (const opcion of optimizaciones) {
+      if (opcion.porcentajeAprovechamiento > menosDesperdicio.porcentajeAprovechamiento) {
+        menosDesperdicio = opcion;
+      }
+    }
+
+    const precioMaximo = economica.costeEstimado * (1 + MARGEN_RECOMENDADA);
+    recomendada = economica;
+    for (const opcion of optimizaciones) {
+      if (
+        opcion.costeEstimado <= precioMaximo &&
+        opcion.porcentajeAprovechamiento > recomendada.porcentajeAprovechamiento
+      ) {
+        recomendada = opcion;
+      }
+    }
+
+    anadirPropuesta(propuestas, recomendada, 'Recomendada');
+    anadirPropuesta(propuestas, economica, 'Más económica');
+    anadirPropuesta(propuestas, menosDesperdicio, 'Menos desperdicio');
+  }
+
+  let elegida = optimizaciones.find((o) => o.nombreOpcion === opcionElegida);
+  if (!elegida) {
+    elegida = recomendada;
+  }
   if (elegida) {
     elegida.seleccionada = true;
   }
-  return { optimizaciones, elegida, descartados };
+  return { optimizaciones, elegida, descartados, propuestas };
+}
+
+function anadirPropuesta(propuestas: Propuesta[], optimizacion: Optimizacion, etiqueta: string) {
+  for (const propuesta of propuestas) {
+    if (propuesta.optimizacion === optimizacion) {
+      propuesta.etiquetas.push(etiqueta);
+      return;
+    }
+  }
+  propuestas.push({ optimizacion: optimizacion, etiquetas: [etiqueta] });
 }
