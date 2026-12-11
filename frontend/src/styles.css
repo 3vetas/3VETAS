@@ -350,7 +350,7 @@ dialog {
   flex-direction: column;
   gap: var(--espacio-xs);
   padding: var(--espacio-lg) var(--espacio-xl);
-  width: min(95%, 1500px);
+  width: min(95%, 1900px);
   margin-inline: auto;
 }
 
@@ -420,14 +420,14 @@ dialog {
 }
 
 .boton--primario {
-  background-color: var(--color-mostaza);
-  border: 2px solid var(--color-mostaza);
+  background-color: var(--color-oliva);
+  border: 2px solid var(--color-oliva);
   color: var(--color-blanco);
 }
 
 .boton--primario:hover {
-  background-color: var(--color-oliva);
-  border-color: var(--oliva-10);
+  background-color: var(--color-mostaza);
+  border-color: var(--mostaza-10);
   color: var(--color-blanco);
 }
 
@@ -607,17 +607,17 @@ dialog {
 .tabla th {
   padding: var(--espacio-sm);
   text-align: left;
-  font-size: var(--texto-sm);
+  font-size: var(--texto-md);
   font-weight: 700;
   color: var(--color-texto);
-  background: var(--color-superficie);
+  background: var(--gris-20);
   border-bottom: 2px solid var(--oliva-20);
 }
 
 .tabla td {
   padding: var(--espacio-sm);
   border-bottom: 1px solid var(--oliva-20);
-  vertical-align: top;
+  vertical-align:middle;
 }
 
 .tabla tbody tr {
@@ -626,7 +626,7 @@ dialog {
 }
 
 .tabla tbody tr:not(.tabla__fila--seleccionada):not(.tabla__fila--aviso):hover {
-  background: var(--oliva-10);
+  background: var(--gris-10);
 }
 
 .tabla tbody tr:last-child td {
@@ -635,7 +635,8 @@ dialog {
 
 .tabla__accion {
   width: 1%;
-  white-space: nowrap;
+  white-space:nowrap;
+  padding: var(--espacio-sm);
 }
 
 .tabla__fila--seleccionada {
@@ -878,7 +879,35 @@ dialog {
 }
 
 /* ==========================================================
-    17. UTILIDADES
+    17.ACCESO
+   ========================================================== */
+
+.acceso {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.acceso__tarjeta {
+  padding: var(--espacio-xl);
+}
+
+.acceso .campo__etiqueta {
+  font-family: var(--fuente-tecnica);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.acceso__enlace {
+  text-align: center;
+}
+
+.acceso__enlace a {
+  color: var(--color-mostaza);
+}
+
+/* ==========================================================
+    18. UTILIDADES
    ========================================================== */
 
 .oculto {
@@ -899,7 +928,7 @@ dialog {
 }
 
 /* ==========================================================
-    RESPONSIVE GLOBAL
+    19. RESPONSIVE GLOBAL
    ========================================================== */
 
 @media (max-width: 992px) {
