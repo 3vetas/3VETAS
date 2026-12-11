@@ -9,6 +9,7 @@ import org.springframework.security.access.AccessDeniedException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
+ * Describe el componente GlobalExceptionHandler del dominio common y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -28,6 +30,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
+    /**
+     * Ejecuta la operación handleNotFound definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> handleNotFound(
             NotFoundException ex,
             HttpServletRequest request
@@ -41,6 +49,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ConflictException.class)
+    /**
+     * Ejecuta la operación handleConflict definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> handleConflict(
             ConflictException ex,
             HttpServletRequest request
@@ -53,7 +67,32 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    /**
+     * Ejecuta la operación handleDataIntegrityViolation definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
+    public ResponseEntity<ApiResponse<Void>> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request
+    ) {
+        return ApiResponseFactory.build(
+                HttpStatus.CONFLICT,
+                "La operación no se puede realizar porque incumple una restricción de integridad de los datos.",
+                null,
+                request
+        );
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
+    /**
+     * Ejecuta la operación handleValidation definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Map<String, String>>> handleValidation(
             MethodArgumentNotValidException ex,
             HttpServletRequest request
@@ -76,6 +115,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
+    /**
+     * Ejecuta la operación handleHttpMessageNotReadable definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex,
             HttpServletRequest request
@@ -89,6 +134,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    /**
+     * Ejecuta la operación handleMethodNotSupported definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException ex,
             HttpServletRequest request
@@ -104,8 +155,14 @@ public class GlobalExceptionHandler {
                 .headers(ex.getHeaders())
                 .body(response.getBody());
     }
-    
+
     @ExceptionHandler(AccessDeniedException.class)
+    /**
+     * Ejecuta la operación handleAccessDenied definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(
             AccessDeniedException ex,
             HttpServletRequest request
@@ -119,6 +176,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
+    /**
+     * Ejecuta la operación handleGeneric definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> handleGeneric(
             Exception ex,
             HttpServletRequest request
@@ -147,10 +210,16 @@ public class GlobalExceptionHandler {
                 "Se ha producido un error inesperado.",
                 null,
                 request
-        );  
+        );
     }
-    
+
     @ExceptionHandler(ResponseStatusException.class)
+    /**
+     * Ejecuta la operación handleResponseStatus definida por este componente.
+     * @param ex parámetro de la operación
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseEntity<ApiResponse<Void>> handleResponseStatus(
             ResponseStatusException ex,
             HttpServletRequest request

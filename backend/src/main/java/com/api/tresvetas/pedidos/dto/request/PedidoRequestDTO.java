@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Describe el DTO de solicitud PedidoRequestDTO del dominio pedidos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -17,9 +18,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PedidoRequestDTO {
-
-    @NotNull(message = "El identificador de la persona es obligatorio")
-    private Integer personaId;
 
     @NotNull(message = "El identificador del proyecto es obligatorio")
     private Integer proyectoId;

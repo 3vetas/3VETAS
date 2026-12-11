@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 /**
+ * Describe el repositorio de datos LineaPedidoRepository del dominio pedidos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

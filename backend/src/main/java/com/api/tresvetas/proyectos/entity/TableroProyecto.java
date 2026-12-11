@@ -22,6 +22,7 @@ import lombok.Setter;
 
 
 /**
+ * Describe el entidad persistente TableroProyecto del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

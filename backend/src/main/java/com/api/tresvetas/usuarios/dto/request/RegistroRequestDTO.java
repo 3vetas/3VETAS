@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * 
+ * Describe el RegistroRequestDTO, DTO de solicitud de usuarios, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */

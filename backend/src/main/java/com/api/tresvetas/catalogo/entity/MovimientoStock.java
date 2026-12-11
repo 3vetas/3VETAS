@@ -13,12 +13,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Describe el entidad persistente MovimientoStock del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -26,7 +26,7 @@ import lombok.Setter;
 @Table(name = "MOVIMIENTOS_STOCK")
 @Getter
 @Setter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor
 public class MovimientoStock {
 
     @Id

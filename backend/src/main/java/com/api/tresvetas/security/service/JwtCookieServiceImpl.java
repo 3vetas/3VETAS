@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.util.WebUtils;
 
 /**
- *
+ * Describe el JwtCookieServiceImpl, servicio de security, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -40,6 +40,11 @@ public class JwtCookieServiceImpl implements JwtCookieService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación createAuthenticationCookie definida por este componente.
+     * @param token parámetro de la operación
+     * @return resultado de la operación
+     */
     public ResponseCookie createAuthenticationCookie(String token) {
         return ResponseCookie.from(cookieName, token)
                 .httpOnly(httpOnly)
@@ -51,6 +56,10 @@ public class JwtCookieServiceImpl implements JwtCookieService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación createExpiredAuthenticationCookie definida por este componente.
+     * @return resultado de la operación
+     */
     public ResponseCookie createExpiredAuthenticationCookie() {
         return ResponseCookie.from(cookieName, "")
                 .httpOnly(httpOnly)
@@ -62,6 +71,11 @@ public class JwtCookieServiceImpl implements JwtCookieService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación extractToken definida por este componente.
+     * @param request parámetro de la operación
+     * @return resultado de la operación
+     */
     public String extractToken(HttpServletRequest request) {
         Cookie cookie = WebUtils.getCookie(request, cookieName);
 

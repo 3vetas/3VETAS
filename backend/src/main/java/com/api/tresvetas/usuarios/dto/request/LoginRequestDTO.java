@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * 
+ * Describe el LoginRequestDTO, DTO de solicitud de usuarios, dentro de la API.
  *
  * @author Jabier Zurro Aduriz
  */

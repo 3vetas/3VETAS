@@ -4,6 +4,10 @@
 # ============================================================
 
 spring.application.name=3vetas-api
+app.version=0.0.1-SNAPSHOT
+app.description=API REST para la plataforma 3VETAS
+app.author=Equipo 3VETAS
+
 server.port=${SERVER_PORT:8080}
 server.servlet.context-path=/api
 
@@ -64,8 +68,11 @@ app.security.two-factor.max-resends=3
 # SECURITY - RECUPERACION DE CONTRASENA
 # ============================================================
 
-app.security.password-reset.token-expiration=900
-app.security.password-reset.frontend-url=${FRONTEND_URL:http://localhost:4200}
+# Duraciones expresadas en segundos
+app.security.password-reset.code-expiration=300
+app.security.password-reset.max-attempts=5
+app.security.password-reset.resend-cooldown=60
+app.security.password-reset.max-resends=3
 
 # ============================================================
 # SECURITY - CORS
@@ -100,6 +107,6 @@ springdoc.swagger-ui.enabled=${SWAGGER_ENABLED:true}
 # ACTUATOR
 # ============================================================
 
-management.endpoints.web.base-path=/system
-management.endpoints.web.exposure.include=health,info
-management.endpoint.health.show-details=never
+spring.jmx.enabled=true
+management.endpoints.jmx.exposure.include=health
+management.endpoints.web.exposure.exclude=*

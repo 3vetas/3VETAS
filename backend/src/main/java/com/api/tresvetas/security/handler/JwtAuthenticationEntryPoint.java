@@ -12,6 +12,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 /**
+ * Describe el componente JwtAuthenticationEntryPoint del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -25,6 +26,12 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
     }
 
     @Override
+    /**
+     * Ejecuta la operación commence definida por este componente.
+     * @param request parámetro de la operación
+     * @param response parámetro de la operación
+     * @param authException parámetro de la operación
+     */
     public void commence(
             HttpServletRequest request,
             HttpServletResponse response,

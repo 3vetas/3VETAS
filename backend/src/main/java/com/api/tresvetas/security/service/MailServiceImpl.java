@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
 /**
+ * Describe el servicio de aplicación MailServiceImpl del dominio security y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -58,6 +59,12 @@ public class MailServiceImpl implements MailService {
     }
 
     @Override
+    /**
+     * Ejecuta la operación enviarCorreo definida por este componente.
+     * @param destinatario parámetro de la operación
+     * @param asunto parámetro de la operación
+     * @param contenido parámetro de la operación
+     */
     public void enviarCorreo(
             String destinatario,
             String asunto,

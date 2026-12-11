@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Describe el DTO de actualización parcial PedidoPatchDTO del dominio pedidos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

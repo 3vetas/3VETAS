@@ -8,8 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 /**
+ * Describe el DTO de solicitud TableroProyectoRequestDTO del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -29,5 +29,5 @@ public class TableroProyectoRequestDTO {
     private Integer grosorId;
 
     @Valid
-    private List<PiezaRequestDTO> piezas;
+    private List<@NotNull PiezaRequestDTO> piezas;
 }
