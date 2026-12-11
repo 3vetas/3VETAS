@@ -65,8 +65,8 @@ function material(idTablero: number, piezas: Pieza[]): MaterialConOpciones {
       grosorId: base.grosorId,
       piezas,
     },
-    optimizaciones: calcularOpciones(piezas, candidatos, null).optimizaciones.map((o) => ({
-      ...o,
+    optimizaciones: calcularOpciones(piezas, candidatos, null).propuestas.map((p) => ({
+      ...p.optimizacion,
       id: nuevoId(),
       tableroProyectoId: id,
     })),

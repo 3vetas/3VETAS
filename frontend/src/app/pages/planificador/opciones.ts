@@ -2,7 +2,7 @@ import { TableroCompleto } from '../../models/catalogo';
 import { Optimizacion, Pieza } from '../../models/planificador';
 import { colocarPorFilas } from './colocacion';
 
-export const MARGEN_RECOMENDADA = 0.1;
+export const MAX_PROPUESTAS = 3;
 
 export interface FormatoDescartado {
   tablero: TableroCompleto;
@@ -15,7 +15,7 @@ export interface Propuesta {
 }
 
 export interface Opciones {
-  // De la más barata a la más cara.
+  // De la que más aprovecha el tablero a la que menos.
   optimizaciones: Optimizacion[];
   // La que eligió el cliente si sigue siendo posible; si no, la recomendada.
   elegida: Optimizacion | undefined;
@@ -62,39 +62,52 @@ export function calcularOpciones(
     });
   }
 
-  // La más barata y, si empatan, la que más aprovecha el tablero.
+  // La que más aprovecha el tablero y, si empatan, la más barata.
   optimizaciones.sort(
     (a, b) =>
-      a.costeEstimado - b.costeEstimado ||
-      b.porcentajeAprovechamiento - a.porcentajeAprovechamiento,
+      b.porcentajeAprovechamiento - a.porcentajeAprovechamiento ||
+      a.costeEstimado - b.costeEstimado,
   );
   const propuestas: Propuesta[] = [];
   let recomendada: Optimizacion | undefined = undefined;
 
   if (optimizaciones.length > 0) {
-    const economica = optimizaciones[0];
+    recomendada = optimizaciones[0];
 
-    let menosDesperdicio = optimizaciones[0];
+    let economica = optimizaciones[0];
     for (const opcion of optimizaciones) {
-      if (opcion.porcentajeAprovechamiento > menosDesperdicio.porcentajeAprovechamiento) {
-        menosDesperdicio = opcion;
+      if (opcion.costeEstimado < economica.costeEstimado) {
+        economica = opcion;
       }
     }
 
-    const precioMaximo = economica.costeEstimado * (1 + MARGEN_RECOMENDADA);
-    recomendada = economica;
+    const elegidas: Optimizacion[] = [recomendada];
+    if (economica !== recomendada) {
+      elegidas.push(economica);
+    }
     for (const opcion of optimizaciones) {
-      if (
-        opcion.costeEstimado <= precioMaximo &&
-        opcion.porcentajeAprovechamiento > recomendada.porcentajeAprovechamiento
-      ) {
-        recomendada = opcion;
+      if (elegidas.length < MAX_PROPUESTAS && !elegidas.includes(opcion)) {
+        elegidas.push(opcion);
       }
     }
 
-    anadirPropuesta(propuestas, recomendada, 'Recomendada');
-    anadirPropuesta(propuestas, economica, 'Más económica');
-    anadirPropuesta(propuestas, menosDesperdicio, 'Menos desperdicio');
+    for (const opcion of optimizaciones) {
+      if (!elegidas.includes(opcion)) {
+        continue;
+      }
+      const etiquetas: string[] = [];
+      if (opcion === recomendada) {
+        etiquetas.push('Recomendada');
+        etiquetas.push('Mayor aprovechamiento');
+      }
+      if (opcion === economica) {
+        etiquetas.push('Más económica');
+      }
+      if (etiquetas.length === 0) {
+        etiquetas.push('Alternativa adicional');
+      }
+      propuestas.push({ optimizacion: opcion, etiquetas: etiquetas });
+    }
   }
 
   let elegida: Optimizacion | undefined = undefined;
@@ -110,14 +123,4 @@ export function calcularOpciones(
     elegida.seleccionada = true;
   }
   return { optimizaciones, elegida, descartados, propuestas };
-}
-
-function anadirPropuesta(propuestas: Propuesta[], optimizacion: Optimizacion, etiqueta: string) {
-  for (const propuesta of propuestas) {
-    if (propuesta.optimizacion === optimizacion) {
-      propuesta.etiquetas.push(etiqueta);
-      return;
-    }
-  }
-  propuestas.push({ optimizacion: optimizacion, etiquetas: [etiqueta] });
 }
