@@ -84,8 +84,7 @@
 
 .modal__material {
   margin: 0 0 var(--espacio-sm);
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
+    font-size: var(--texto-sm);
 }
 
 .planificador__vacio {
@@ -161,4 +160,20 @@
 .propuestas__descartados {
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
+}
+
+.pieza__medidas {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--espacio-sm);
+}
+
+.pieza__medidas {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--espacio-sm);
+}
+
+.pieza__medidas .campo {
+  min-width: 0;
 }

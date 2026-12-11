@@ -1,4 +1,4 @@
-<h1>Planificador de cortes</h1>
+<h1 class="seccion__titulo">Planificador de cortes</h1>
 <p class="planificador__intro">
   Elige un tablero y añade las piezas que quieres cortar de él. Puedes añadir varios tableros al
   proyecto, cada uno con sus piezas.
@@ -60,7 +60,7 @@
   <div class="planificador">
     <div class="planificador__lateral">
       <section class="seccion piezas">
-        <h2 class="seccion__titulo">Piezas (mm)</h2>
+        <h2 class="seccion__subtitulo">Piezas (mm)</h2>
         <button
           class="boton boton--primario boton--bloque piezas__anadir"
           type="button"
@@ -242,7 +242,7 @@
           </p>
         }
         <p class="aviso">El precio es aproximado y no es un pedido confirmado.</p>
-        <div class="acciones acciones--derecha">
+        <div class="acciones acciones--derecha modal__acciones">
           <button
             class="boton boton--secundario"
             type="button"
@@ -321,7 +321,7 @@
         </select>
       </div>
     </fieldset>
-    <div class="acciones acciones--derecha">
+    <div class="acciones acciones--derecha modal__acciones">
       <button class="boton boton--secundario" type="button" (click)="modalTablero.close()">
         Cancelar
       </button>
@@ -334,15 +334,16 @@
 
 <dialog class="modal" #modalPieza aria-labelledby="titulo-modal">
   <form class="formulario" [formRoot]="piezaForm">
-    <h2 class="modal__titulo" id="titulo-modal">
-      {{ piezaEditada() === -1 ? 'Añadir pieza' : 'Editar pieza' }}
-    </h2>
+    <h2 class="modal__titulo" id="titulo-modal">Tablero</h2>
     @if (bloques()[activo()]; as bloque) {
       <p class="modal__material">
         {{ bloque.material.tipoTablero.nombre }} · {{ bloque.material.acabado.nombre }} ·
         {{ bloque.material.grosor.espesorMm }} mm
       </p>
     }
+    <h2 class="modal__titulo" id="titulo-modal">
+      {{ piezaEditada() === -1 ? 'Añadir pieza' : 'Editar pieza' }}
+    </h2>
     <fieldset class="formulario__grupo">
       <legend class="formulario__leyenda">Pieza</legend>
       <div class="campo">
@@ -357,7 +358,7 @@
           <small class="campo__error">{{ piezaForm.descripcion().errors()[0].message }}</small>
         }
       </div>
-      <div class="formulario__fila">
+      <div class="formulario__fila pieza__medidas">
         <div class="campo">
           <label class="campo__etiqueta" for="ancho">Largo, sentido de la veta (mm)</label>
           <input class="campo__control" id="ancho" type="number" [formField]="piezaForm.anchoMm" />
@@ -402,12 +403,12 @@
         <p class="aviso aviso--error">{{ error.message }}</p>
       }
     }
-    <div class="acciones acciones--derecha">
+    <div class="acciones acciones--derecha modal_acciones">
       <button class="boton boton--secundario" type="button" (click)="modalPieza.close()">
         Cancelar
       </button>
       <button class="boton boton--primario" type="submit">
-        {{ piezaEditada() === -1 ? 'Añadir' : 'Guardar' }}
+        {{ piezaEditada() === -1 ? 'Añadir Pieza' : 'Guardar Pieza' }}
       </button>
     </div>
   </form>
