@@ -4,6 +4,31 @@
   proyecto, cada uno con sus piezas.
 </p>
 
+<section class="seccion proyecto">
+  <h2 class="seccion__titulo">Proyecto</h2>
+  <div class="campo">
+    <label class="campo__etiqueta" for="nombre-proyecto">Nombre</label>
+    <input
+      class="campo__control"
+      id="nombre-proyecto"
+      placeholder="Ej.: armario del dormitorio"
+      [formField]="proyectoForm.nombre"
+    />
+    @if (proyectoForm.nombre().touched() && proyectoForm.nombre().invalid()) {
+      <small class="campo__error">{{ proyectoForm.nombre().errors()[0].message }}</small>
+    }
+  </div>
+  <div class="campo">
+    <label class="campo__etiqueta" for="descripcion-proyecto">Descripción (opcional)</label>
+    <textarea
+      class="campo__control"
+      id="descripcion-proyecto"
+      rows="2"
+      [formField]="proyectoForm.descripcion"
+    ></textarea>
+  </div>
+</section>
+
 @if (materiales().length > 0) {
   <nav class="pestanas" aria-label="Tableros del proyecto">
     @for (bloque of bloques(); track $index; let i = $index) {
@@ -207,6 +232,10 @@
         <h2 class="seccion__titulo">Resumen del proyecto</h2>
         @let total = totales();
         <dl class="datos">
+          <div class="datos__fila">
+            <dt class="datos__nombre">Proyecto</dt>
+            <dd class="datos__valor">{{ proyectoForm.nombre().value() || '—' }}</dd>
+          </div>
           <div class="datos__fila">
             <dt class="datos__nombre">Tableros del proyecto</dt>
             <dd class="datos__valor">{{ materiales().length }}</dd>

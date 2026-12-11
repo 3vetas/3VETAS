@@ -8,7 +8,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField, FormRoot, required, SchemaPath, validate } from '@angular/forms/signals';
+import {
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  required,
+  SchemaPath,
+  validate,
+} from '@angular/forms/signals';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCompleto } from '../../models/catalogo';
@@ -34,6 +42,12 @@ interface Material extends MaterialCompleto {
 export class Planificador {
   private readonly catalogo = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));
+
+  private readonly proyecto = signal({ nombre: '', descripcion: '' });
+  protected readonly proyectoForm = form(this.proyecto, (p) => {
+    required(p.nombre, { message: 'Ponle un nombre al proyecto.' });
+    maxLength(p.nombre, 150, { message: 'El nombre no puede tener más de 150 caracteres.' });
+  });
 
   protected readonly materiales = signal<Material[]>([]);
   protected readonly activo = signal(0);
@@ -203,6 +217,7 @@ export class Planificador {
   }
 
   protected limpiar(): void {
+    this.proyectoForm().reset({ nombre: '', descripcion: '' });
     this.materiales.set([]);
     this.activo.set(0);
   }
