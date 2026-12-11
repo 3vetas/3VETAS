@@ -97,7 +97,12 @@ export function calcularOpciones(
     anadirPropuesta(propuestas, menosDesperdicio, 'Menos desperdicio');
   }
 
-  let elegida = optimizaciones.find((o) => o.nombreOpcion === opcionElegida);
+  let elegida: Optimizacion | undefined = undefined;
+  for (const propuesta of propuestas) {
+    if (propuesta.optimizacion.nombreOpcion === opcionElegida) {
+      elegida = propuesta.optimizacion;
+    }
+  }
   if (!elegida) {
     elegida = recomendada;
   }

@@ -4,40 +4,42 @@
   proyecto, cada uno con sus piezas.
 </p>
 
-<nav class="pestanas" aria-label="Tableros del proyecto">
-  @for (bloque of bloques(); track $index; let i = $index) {
+@if (materiales().length > 0) {
+  <nav class="pestanas" aria-label="Tableros del proyecto">
+    @for (bloque of bloques(); track $index; let i = $index) {
+      <button
+        class="pestanas__pestana"
+        type="button"
+        [class.pestanas__pestana--activa]="i === activo()"
+        [attr.aria-current]="i === activo() ? 'true' : null"
+        (click)="verPestana(i)"
+      >
+        <span class="pestanas__nombre">
+          {{ bloque.material.tipoTablero.nombre }} · {{ bloque.material.acabado.nombre }} ·
+          {{ bloque.material.grosor.espesorMm }} mm
+        </span>
+        <span class="pestanas__piezas">
+          {{ contarPiezas(bloque.material.piezas) }}
+          {{ contarPiezas(bloque.material.piezas) === 1 ? 'pieza' : 'piezas' }}
+        </span>
+        <span class="pestanas__precio">
+          @if (bloque.material.piezas.length > 0 && bloque.elegida) {
+            {{ euros.format(bloque.elegida.costeEstimado) }}
+          } @else {
+            —
+          }
+        </span>
+      </button>
+    }
     <button
-      class="pestanas__pestana"
+      class="boton boton--primario pestanas__anadir"
       type="button"
-      [class.pestanas__pestana--activa]="i === activo()"
-      [attr.aria-current]="i === activo() ? 'true' : null"
-      (click)="verPestana(i)"
+      (click)="abrirModalTablero()"
     >
-      <span class="pestanas__nombre">
-        {{ bloque.material.tipoTablero.nombre }} · {{ bloque.material.acabado.nombre }} ·
-        {{ bloque.material.grosor.espesorMm }} mm
-      </span>
-      <span class="pestanas__piezas">
-        {{ contarPiezas(bloque.material.piezas) }}
-        {{ contarPiezas(bloque.material.piezas) === 1 ? 'pieza' : 'piezas' }}
-      </span>
-      <span class="pestanas__precio">
-        @if (bloque.material.piezas.length > 0 && bloque.elegida) {
-          {{ euros.format(bloque.elegida.costeEstimado) }}
-        } @else {
-          —
-        }
-      </span>
+      + Añadir tablero
     </button>
-  }
-  <button
-    class="boton boton--primario pestanas__anadir"
-    type="button"
-    (click)="abrirModalTablero()"
-  >
-    + Añadir tablero
-  </button>
-</nav>
+  </nav>
+}
 
 @if (bloques()[activo()]; as bloque) {
   @let material = bloque.material;
@@ -162,46 +164,42 @@
             <p class="aviso aviso--error">Ninguno de los formatos sirve para estas piezas.</p>
           }
 
-          <h3 class="material__subtitulo">Opciones de tablero</h3>
-          <ul class="opciones">
-            @for (opcion of bloque.optimizaciones; track opcion.nombreOpcion) {
-              <li
-                class="opcion"
-                [class.opcion--recomendada]="$first"
-                [class.opcion--elegida]="opcion.seleccionada"
-              >
-                <label class="opcion__etiqueta">
-                  <input
-                    class="opcion__radio"
-                    type="radio"
-                    name="opcion"
-                    [checked]="opcion.seleccionada"
-                    (change)="elegirOpcion(activo(), opcion)"
-                  />
-                  <span class="opcion__nombre">
-                    {{ $first ? 'Recomendada' : 'Opción ' + ($index + 1) }}
-                  </span>
-                  <span class="opcion__formato">{{ opcion.nombreOpcion }} mm</span>
-                  <span class="opcion__datos">
-                    {{ contarTableros(opcion) }} tableros · desperdicio
-                    {{ porcentaje.format(1 - opcion.porcentajeAprovechamiento / 100) }}
-                  </span>
-                  <span class="opcion__precio">{{ euros.format(opcion.costeEstimado) }}</span>
-                </label>
-              </li>
-            }
-            @for (descartado of bloque.descartados; track descartado.tablero.id) {
-              <li class="opcion opcion--descartada">
-                <span class="opcion__nombre">No disponible</span>
-                <span class="opcion__formato">
-                  {{ descartado.tablero.formato.anchoMm }} ×
-                  {{ descartado.tablero.formato.altoMm }} mm
-                </span>
-                <span class="opcion__datos">{{ descartado.motivo }}</span>
-                <span class="opcion__precio">Sin precio</span>
-              </li>
-            }
-          </ul>
+          <h3 class="material__subtitulo">Propuestas</h3>
+          @if (bloque.propuestas.length > 0) {
+            <ul class="propuestas">
+              @for (propuesta of bloque.propuestas; track propuesta.optimizacion.nombreOpcion) {
+                @let opcion = propuesta.optimizacion;
+                <li class="propuesta" [class.propuesta--elegida]="opcion.seleccionada">
+                  <label class="propuesta__contenido">
+                    <input
+                      class="propuesta__radio"
+                      type="radio"
+                      name="propuesta"
+                      [checked]="opcion.seleccionada"
+                      (change)="elegirOpcion(activo(), opcion)"
+                    />
+                    <span class="propuesta__etiquetas">
+                      @for (etiqueta of propuesta.etiquetas; track etiqueta) {
+                        <span class="propuesta__etiqueta">{{ etiqueta }}</span>
+                      }
+                    </span>
+                    <span class="propuesta__formato">{{ opcion.nombreOpcion }} mm</span>
+                    <span class="propuesta__datos">
+                      {{ contarTableros(opcion) }}
+                      {{ contarTableros(opcion) === 1 ? 'tablero' : 'tableros' }} · desperdicio
+                      {{ porcentaje.format(1 - opcion.porcentajeAprovechamiento / 100) }}
+                    </span>
+                    <span class="propuesta__precio">{{ euros.format(opcion.costeEstimado) }}</span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+          @if (bloque.descartados.length > 0) {
+            <p class="propuestas__descartados">
+              No disponibles: {{ textoDescartados(bloque.descartados) }}
+            </p>
+          }
         </section>
       }
 

@@ -91,3 +91,74 @@
 .planificador__vacio {
   align-items: center;
 }
+
+.propuestas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--espacio-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.propuesta {
+  border: 1px solid var(--gris-20);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo);
+}
+
+.propuesta--elegida {
+  border: 2px solid var(--color-oliva);
+  background-color: var(--oliva-10);
+}
+
+.propuesta__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2xs);
+  height: 100%;
+  padding: var(--espacio-sm);
+  cursor: pointer;
+}
+
+.propuesta__radio {
+  align-self: flex-end;
+  accent-color: var(--color-oliva);
+}
+
+.propuesta__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2xs);
+}
+
+.propuesta__etiqueta {
+  padding: var(--espacio-2xs) var(--espacio-xs);
+  border-radius: var(--radio-pill);
+  background-color: var(--mostaza-20);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.propuesta__formato {
+  font-family: var(--fuente-tecnica);
+  font-weight: 600;
+}
+
+.propuesta__datos {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.propuesta__precio {
+  margin-top: auto;
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.propuestas__descartados {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}

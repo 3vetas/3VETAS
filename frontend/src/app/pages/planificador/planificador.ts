@@ -15,7 +15,7 @@ import { TableroCompleto } from '../../models/catalogo';
 import { MaterialCompleto, Optimizacion, Pieza } from '../../models/planificador';
 import { Catalogo } from '../../services/catalogo';
 import { cabe, GROSOR_SIERRA_MM } from './colocacion';
-import { calcularOpciones } from './opciones';
+import { calcularOpciones, FormatoDescartado } from './opciones';
 
 // Un material del proyecto con sus piezas. Sus optimizaciones se calculan a partir de ellas.
 interface Material extends MaterialCompleto {
@@ -248,6 +248,18 @@ export class Planificador {
 
   protected contarTableros(opcion: Optimizacion): number {
     return sumar(opcion.detalles, (d) => d.cantidad);
+  }
+
+  protected textoDescartados(descartados: FormatoDescartado[]): string {
+    let texto = '';
+    for (let i = 0; i < descartados.length; i++) {
+      const formato = descartados[i].tablero.formato;
+      if (i > 0) {
+        texto = texto + ', ';
+      }
+      texto = texto + formato.anchoMm + ' × ' + formato.altoMm + ' (' + descartados[i].motivo + ')';
+    }
+    return texto;
   }
 
   protected contarPiezas(piezas: Pieza[]): number {
