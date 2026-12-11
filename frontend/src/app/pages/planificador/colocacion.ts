@@ -23,7 +23,7 @@ interface TableroAbierto {
   filas: Fila[];
   // Donde empieza el alto libre del tablero.
   y: number;
-  distribucion: DistribucionPieza[];
+  distribuciones: DistribucionPieza[];
 }
 
 // Coloca las piezas por filas, de izquierda a derecha y de arriba abajo:
@@ -38,13 +38,13 @@ export function colocarPorFilas(
   grosorSierraMm = GROSOR_SIERRA_MM,
 ): Colocacion {
   const unidades = [];
-  for (const [indicePieza, pieza] of piezas.entries()) {
+  for (const pieza of piezas) {
     const medidas = orientar(pieza, formato);
     if (!medidas) {
       return { ok: false, error: `No cabe «${pieza.descripcion}»` };
     }
     for (let numeroUnidad = 1; numeroUnidad <= pieza.cantidad; numeroUnidad++) {
-      unidades.push({ indicePieza, numeroUnidad, ...medidas });
+      unidades.push({ piezaId: pieza.id, numeroUnidad, ...medidas });
     }
   }
   unidades.sort((a, b) => b.alto - a.alto || b.ancho - a.ancho);
@@ -52,12 +52,12 @@ export function colocarPorFilas(
   const tableros: TableroAbierto[] = [];
   for (const unidad of unidades) {
     const { tablero, fila } = buscarHueco(tableros, unidad, formato, grosorSierraMm);
-    tablero.distribucion.push({
-      indicePieza: unidad.indicePieza,
+    tablero.distribuciones.push({
+      piezaId: unidad.piezaId,
       numeroUnidad: unidad.numeroUnidad,
-      ordenDibujo: tablero.distribucion.length + 1,
-      posicionXMm: fila.x,
-      posicionYMm: fila.y,
+      ordenDibujo: tablero.distribuciones.length + 1,
+      posicionXmm: fila.x,
+      posicionYmm: fila.y,
       anchoFinalMm: unidad.ancho,
       altoFinalMm: unidad.alto,
       rotada: unidad.rotada,
@@ -67,18 +67,18 @@ export function colocarPorFilas(
 
   return {
     ok: true,
-    unidades: tableros.map((t, i) => ({ numeroTablero: i + 1, distribucion: t.distribucion })),
+    unidades: tableros.map((t, i) => ({ numeroTablero: i + 1, distribuciones: t.distribuciones })),
   };
 }
 
-export function cabe(pieza: Pieza, formato: Formato): boolean {
+export function cabe(pieza: Omit<Pieza, 'id'>, formato: Formato): boolean {
   return orientar(pieza, formato) !== undefined;
 }
 
 // Si la pieza se puede girar, se tumba (lado largo a lo ancho) para que las filas sean más bajas,
 // y si así no cabe, se prueba girada. Si no se puede girar, su ancho va en el sentido del ancho
 // del tablero por la veta.
-function orientar(pieza: Pieza, formato: Formato): Medidas | undefined {
+function orientar(pieza: Omit<Pieza, 'id'>, formato: Formato): Medidas | undefined {
   const recta = { ancho: pieza.anchoMm, alto: pieza.altoMm, rotada: false };
   const girada = { ancho: pieza.altoMm, alto: pieza.anchoMm, rotada: true };
   let posibles = [recta];
@@ -105,7 +105,7 @@ function buscarHueco(
 
   let tablero = tableros.find((t) => t.y + medidas.alto <= formato.altoMm);
   if (!tablero) {
-    tablero = { filas: [], y: 0, distribucion: [] };
+    tablero = { filas: [], y: 0, distribuciones: [] };
     tableros.push(tablero);
   }
   const fila = { y: tablero.y, x: 0 };

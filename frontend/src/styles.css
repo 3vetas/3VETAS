@@ -1,1 +1,954 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Estilos globales.
+ *
+ * Las clases siguen BEM en castellano: bloque__elemento--modificador.
+ * Cada página tiene sus propios bloques en su .css. Estos son los comunes,
+ * que se usan en varias páginas y conviene definir aquí:
+ *
+ * - seccion, seccion__titulo, seccion__vacio: caja con título de cada parte de una página.
+ * - boton, boton--primario, boton--secundario, boton--bloque (ocupa todo el ancho).
+ * - acciones, acciones--derecha, acciones--centro: fila de botones.
+ * - formulario, formulario__grupo, formulario__leyenda.
+ * - campo, campo__etiqueta, campo__control, campo__error, campo--casilla (checkbox).
+ * - tabla, tabla__accion (columna de botones).
+ * - datos, datos__fila, datos__nombre, datos__valor: lista de nombre y valor (dl).
+ * - aviso, aviso--error.
+ * - tarjeta, tarjeta__titulo, tarjeta__texto.
+ * - estado, estado--pendiente, estado--aceptado, estado--en_produccion, estado--finalizado,
+ *   estado--entregado, estado--cancelado, estado--rechazado: etiqueta del estado de un pedido.
+ * - oculto: texto que solo leen los lectores de pantalla.
+ */
+/* ==========================================================
+    02. VARIABLES
+  ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /*  ==========================================================
+      FUENTES
+      ========================================================== */
+
+  --fuente-principal: 'Work Sans', sans-serif;
+  --fuente-tecnica: 'JetBrains Mono', monospace;
+
+  /*  ==========================================================
+      COLORES CORPORATIVOS
+      ========================================================== */
+
+  --color-oliva: #8A964B;
+  --color-mostaza: #b57919;
+  --color-teja: #7A2E18;
+
+  /*  ==========================================================
+        COLORES NEUTROS
+      ========================================================== */
+
+  --color-texto: #29251F;
+  --color-texto-secundario: #6E6E67;
+  --color-texto-contraste:var(--color-blanco);
+
+
+  --color-fondo: #FFFFFF;
+  --color-fondo-secundario: #6E6E67;
+  --color-superficie: #F5F5F2;
+  --color-superficie-clara: #FAFAF8;
+
+  --color-blanco: #FFFFFF;
+
+
+
+  /*  ==========================================================
+      TRANSPARENCIAS REUTILIZABLES
+      ========================================================== */
+
+  --oliva-10: rgb(138 150 75 / 10%);
+  --oliva-20: rgb(138 150 75 / 20%);
+  --oliva-50: rgb(138 150 75 / 50%);
+
+  --mostaza-10: rgb(181 121 25/ 10%);
+  --mostaza-20:  rgb(181 121 25/ 20%);
+  --mostaza-50: rgb(181 121 25 / 50%);
+
+  --teja-10: rgb(122 46 24 / 10%);
+  --teja-20: rgb(122 46 24 / 20%);
+
+  --gris-10: rgb(110 110 103 / 10%);
+  --gris-20: rgb(110 110 103 / 20%);
+  --gris-50: rgb(110 110 103 / 50%);
+
+  --blanco-50: rgb(255 255 255 / 50%);
+
+  /*  ========================================================
+      ESTADOS
+      ======================================================== */
+
+  --color-exito: #2D692D;
+  --color-exito-fondo: #DFF5DF;
+
+  --color-info: #2053A3;
+  --color-info-fondo: #DCE9FF;
+
+  --color-alerta: #8A6500;
+  --color-alerta-fondo: #FFF4D8;
+
+  --color-error: #7A2E18;
+  --color-error-fondo: #FFD9D3;
+
+  /*  ========================================================
+      TIPOGRAFÍA
+      ======================================================== */
+
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-md: 1rem;
+  --texto-lg: 1.125rem;
+  --texto-xl: 1.25rem;
+
+  /* Títulos */
+
+  --titulo-principal: clamp(2.75rem, 5vw, 4rem);
+  --titulo-seccion: 2.25rem;
+  --titulo-subseccion: 1.375rem;
+  --titulo-tarjeta: 1.125rem;
+
+  /* Interlineados */
+
+  --linea-titulo: 1.1;
+  --linea-subtitulo: 1.3;
+  --linea-texto: 1.6;
+  --linea-texto-amplia: 1.8;
+
+  /*  ========================================================
+      ESPACIADOS
+      ======================================================== */
+
+  --espacio-2xs: 0.25rem;
+  --espacio-xs: 0.5rem;
+  --espacio-sm: 1rem;
+  --espacio-md: 1.5rem;
+  --espacio-lg: 2rem;
+  --espacio-xl: 4rem;
+  --espacio-2xl: 6rem;
+
+  /*  ========================================================
+      RADIOS
+      ======================================================== */
+
+  --radio-sm: 0.35rem;
+  --radio-md: 0.5rem;
+  --radio-lg: 1rem;
+  --radio-pill: 999px;
+
+  /*  ========================================================
+      SOMBRAS
+      ======================================================== */
+
+  --sombra-suave:
+    0 2px 8px rgb(0 0 0 / 5%);
+
+  --sombra-media:
+    0 4px 12px rgb(0 0 0 / 8%);
+
+  --sombra-elevada:
+    0 8px 24px rgb(0 0 0 / 12%);
+
+  /*  ========================================================
+      LAYOUT
+      ======================================================== */
+
+  --ancho-maximo: 1500px;
+  --ancho-sidebar: 280px;
+  --ancho-lectura: 70ch;
+
+  /*  ========================================================
+      TRANSICIONES
+      ======================================================== */
+
+  --transicion-rapida: 0.2s ease;
+  --transicion-normal: 0.3s ease;
+
+  /*  ========================================================
+      CAPAS (Z-INDEX)
+      ======================================================== */
+
+  --z-base: 1;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-modal: 100;
+
+}
+
+/* ==========================================================
+  03. RESET Y BASE
+  ========================================================== */
+
+/* Modelo de caja consistente */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Documento */
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+/* Página */
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--fuente-principal);
+  font-size: var(--texto-md);
+  line-height: var(--linea-texto);
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Multimedia */
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Formularios */
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Botones */
+
+button {
+  cursor: pointer;
+}
+
+/* Enlaces */
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Listas */
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+/* Títulos */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+}
+
+/* Texto */
+
+p {
+  margin: 0;
+}
+
+/* Tablas */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Diálogos */
+
+dialog {
+  border: none;
+  padding: 0;
+}
+
+/* ==========================================================
+    04. TIPOGRAFÍA
+   ========================================================== */
+
+.titulo-principal {
+  font-size: var(--titulo-principal);
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+}
+
+.seccion__titulo {
+  font-size: var(--titulo-seccion);
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+
+  margin-bottom: var(--espacio-lg);
+}
+
+.seccion__subtitulo {
+  font-size: var(--titulo-subseccion);
+  line-height: var(--linea-titulo);
+  font-weight: 600;
+
+  margin-bottom: var(--espacio-md);
+}
+
+.tarjeta__titulo {
+  font-family: var(--fuente-principal);
+  font-size: var(--titulo-tarjeta);
+  font-weight: 600;
+  line-height: var(--linea-titulo);
+}
+
+.texto-secundario {
+  color: var(--color-texto-secundario);
+}
+
+.texto-tecnico {
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-md);
+  line-height: var(--linea-texto);
+  color: var(--color-texto-secundario);
+}
+
+.dato__valor {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dato__texto {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* ==========================================================
+    05. LAYOUT
+   ========================================================== */
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+  padding: var(--espacio-lg) var(--espacio-xl);
+  width: min(95%, 1500px);
+  margin-inline: auto;
+}
+
+.seccion__vacio {
+  padding: var(--espacio-lg);
+  text-align: center;
+  color: var(--gris-50);
+}
+
+/* ==========================================================
+    06. REJILLAS
+   ========================================================== */
+
+.rejilla {
+  display: grid;
+  gap: var(--espacio-lg);
+}
+
+.rejilla--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.rejilla--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.rejilla--4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.rejilla--auto {
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(250px, 1fr)
+    );
+}
+
+/* ==========================================================
+    07. BOTONES
+   ========================================================== */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding:
+      var(--espacio-xs) var(--espacio-sm);
+  font-family: var(--fuente-principal);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: uppercase;
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+  transition:
+      background-color var(--transicion-rapida),
+      border-color var(--transicion-rapida),
+      color var(--transicion-rapida);
+
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid  rgb(138 150 75 / 20%);
+  box-shadow: none;
+}
+
+.boton--primario {
+  background-color: var(--color-mostaza);
+  border: 2px solid var(--color-mostaza);
+  color: var(--color-blanco);
+}
+
+.boton--primario:hover {
+  background-color: var(--color-oliva);
+  border-color: var(--oliva-10);
+  color: var(--color-blanco);
+}
+
+.boton--secundario {
+  background-color: var(--oliva-10);
+  border-color: var(--oliva-20);
+  color: var(--color-texto);
+}
+
+.boton--secundario:hover {
+  border-color: var(--color-oliva);
+  background-color: var(--color-blanco);
+}
+
+.boton--contorno {
+  background: transparent;
+  border-color: var(--color-oliva);
+  color: var(--color-oliva);
+}
+
+.boton--contorno:hover {
+  background: var(--oliva-10);
+}
+
+.boton--invertido {
+  background: var(--color-blanco);
+  color: var(--color-texto);
+}
+
+.boton--invertido:hover {
+  background: var(--blanco-50);
+  border-color: var(--color-blanco);
+}
+
+.boton--bloque {
+  display: flex;
+  width: 100%;
+}
+
+.boton--icono {
+  aspect-ratio: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--oliva-20);
+  border-radius: var(--radio-sm);
+  background: var(--color-blanco);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xl);
+}
+
+.boton--icono:hover {
+  background: var(--oliva-10);
+}
+
+.boton:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================================
+    08. ACCIONES
+   ========================================================== */
+
+.acciones {
+  display: flex;
+  gap: var(--espacio-md);
+}
+
+.acciones--derecha {
+  justify-content: flex-end;
+}
+
+.acciones--centro {
+  justify-content: center;
+}
+
+/* ==========================================================
+    09. TARJETAS
+   ========================================================== */
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--espacio-md);
+  background: var(--color-blanco);
+  border: 2px solid var(--oliva-20);
+  border-radius: var(--radio-md);
+}
+
+.tarjeta__titulo {
+  margin-bottom: var(--espacio-sm);
+  font-size: var(--titulo-tarjeta);
+  font-weight: 700;
+  line-height: var(--linea-subtitulo);
+}
+
+.tarjeta__texto {
+  line-height: var(--linea-texto);
+}
+
+.tarjeta__imagen {
+  overflow: hidden;
+}
+
+.tarjeta__acciones {
+  margin-top: auto;
+}
+
+.tarjeta--contraste {
+  background: var(--color-oliva);
+  color: var(--color-blanco);
+  border-color: var(--color-oliva);
+}
+
+.tarjeta--mostaza {
+  background: var(--color-mostaza);
+  color: var(--color-blanco);
+  border-color: var(--color-mostaza);
+}
+
+/* ==========================================================
+    10. PANELES
+   ========================================================== */
+
+.panel {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--espacio-xl);
+  align-items: start;
+}
+
+.panel__menu {
+  position: sticky;
+  top: var(--espacio-lg);
+}
+
+.panel__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xl);
+}
+
+.panel__titulo {
+  margin-top: 0;
+  margin-bottom: var(--espacio-md);
+  font-size: var(--titulo-subseccion);
+  font-weight: 700;
+  line-height: var(--linea-titulo);
+}
+
+/* ==========================================================
+    11. TABLAS
+   ========================================================== */
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-blanco);
+}
+
+.tabla__contenedor {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabla caption {
+  margin-bottom: var(--espacio-sm);
+  text-align: left;
+  font-weight: 700;
+}
+
+.tabla th {
+  padding: var(--espacio-sm);
+  text-align: left;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border-bottom: 2px solid var(--oliva-20);
+}
+
+.tabla td {
+  padding: var(--espacio-sm);
+  border-bottom: 1px solid var(--oliva-20);
+  vertical-align: top;
+}
+
+.tabla tbody tr {
+  transition:
+    background-color var(--transicion-rapida);
+}
+
+.tabla tbody tr:not(.tabla__fila--seleccionada):not(.tabla__fila--aviso):hover {
+  background: var(--oliva-10);
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla__accion {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.tabla__fila--seleccionada {
+  background: var(--oliva-10);
+}
+
+.tabla__fila--aviso {
+  background: var(--mostaza-10);
+}
+
+/* ==========================================================
+    12. DATOS
+   ========================================================== */
+
+.datos {
+  margin: 0;
+}
+
+.datos__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-md);
+  padding: var(--espacio-sm) 0;
+  border-bottom: 1px solid var(--oliva-20);
+}
+
+.datos__fila:last-child {
+  border-bottom: none;
+}
+
+.datos__nombre {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}
+
+.datos__valor {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+
+.datos__fila--total {
+  padding-top: var(--espacio-md);
+  font-size: var(--texto-lg);
+  border-top: 2px solid var(--oliva-20);
+  border-bottom: none;
+}
+
+/* ==========================================================
+    13. FORMULARIOS
+   ========================================================== */
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-lg);
+}
+
+.formulario__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+  }
+
+.formulario__leyenda {
+  margin-bottom: var(--espacio-md);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+}
+
+.formulario__fila {
+  display: grid;
+  grid-template-columns:
+  repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--espacio-sm);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+}
+
+.campo__etiqueta {
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color:var(--color-texto);
+}
+
+.campo__control {
+  padding:
+  var(--espacio-sm) var(--espacio-md);
+  border: 1px solid var(--oliva-20);
+  border-radius: var(--radio-sm);
+  background: var(--color-blanco);
+  color: var(--color-texto);
+}
+
+.campo__control:focus {
+  outline: none;
+  border-color: var(--color-oliva);
+  box-shadow:
+    0 0 0 3px var(--oliva-10);
+}
+
+.campo--casilla {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espacio-sm);
+}
+
+.campo--casilla .campo__control {
+  width: auto;
+
+  margin: 0;
+}
+
+.campo__error {
+  color: var(--color-teja);
+}
+
+/* ==========================================================
+    14. MODALES
+   ========================================================== */
+
+  .modal {
+    width: min(760px, 90vw);
+    margin: auto;
+    padding: var(--espacio-lg);
+    background: var(--color-blanco);
+    border: none;
+    border-radius: var(--radio-md);
+    box-shadow: var(--sombra-elevada);
+  }
+
+  .modal::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+
+  .modal__titulo {
+    margin-top: 0;
+    font-size: var(--titulo-subseccion);
+    font-weight: 700;
+    line-height: var(--linea-titulo);
+  }
+
+  .modal__material {
+    padding: var(--espacio-sm);
+    border: 1px solid var(--oliva-20);
+    border-radius: var(--radio-sm);
+    background: var(--color-oliva);
+    color: var(--color-texto-contraste);
+    font-family: var(--fuente-tecnica);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .modal__acciones {
+    margin-top: var(--espacio-lg);
+  }
+
+/* ==========================================================
+    15. AVISOS
+   ========================================================== */
+
+  .aviso {
+    padding: var(--espacio-sm) var(--espacio-md);
+    border-radius: var(--radio-sm);
+    background: var(--gris-10);
+    color: var(--color-texto);
+    line-height: var(--linea-texto);
+  }
+
+  .aviso--error {
+    background: var(--color-error-fondo);
+    color: var(--color-error);
+    border-left: 4px solid var(--color-error);
+  }
+
+  .aviso--exito {
+    background: var(--color-exito-fondo);
+    color: var(--color-exito);
+    border-left: 4px solid var(--color-exito);
+  }
+
+/* ==========================================================
+    16. ESTADOS
+   ========================================================== */
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    var(--espacio-2xs) var(--espacio-sm);
+  border-radius: var(--radio-pill);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.estado--pendiente {
+  background: var(--mostaza-20);
+  color: var(--color-mostaza);
+}
+
+.estado--aceptado {
+  background: var(--color-exito-fondo);
+  color: var(--color-exito);
+}
+
+.estado--en_produccion {
+  background: var(--oliva-10);
+  color: var(--color-oliva);
+}
+
+.estado--finalizado {
+    background: var(--gris-10);
+    color: var(--color-texto);
+}
+
+.estado--entregado {
+  background: var(--color-info-fondo);
+  color: var(--color-info);
+}
+
+.estado--cancelado {
+  background: var(--teja-10);
+  color: var(--color-teja);
+}
+
+.estado--rechazado {
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+}
+
+/* ==========================================================
+    17. UTILIDADES
+   ========================================================== */
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.texto-centro {
+  text-align: center;
+}
+
+.mt-auto {
+  margin-top: auto;
+}
+
+/* ==========================================================
+    RESPONSIVE GLOBAL
+   ========================================================== */
+
+@media (max-width: 992px) {
+
+  .panel {
+    grid-template-columns: 1fr;
+  }
+
+  .panel__menu {
+    position: static;
+  }
+
+@media (max-width: 768px) {
+  .rejilla--2,
+  .rejilla--3,
+  .rejilla--4 {
+    grid-template-columns: 1fr;
+  }
+
+  .acciones {
+    flex-direction: column;
+  }
+
+  .boton {
+    width: 100%;
+  }
+
+  .formulario__fila {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 576px) {
+
+  .seccion__titulo {
+      font-size: 2rem;
+  }
+
+  .seccion__subtitulo {
+      font-size: 1.25rem;
+  }
+
+  .datos__fila {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .datos__valor {
+    text-align: left;
+  }
+}
+}

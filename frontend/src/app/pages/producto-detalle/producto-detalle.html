@@ -1,0 +1,106 @@
+@if (tablero(); as tablero) {
+  <div class="seccion ficha-tablero">
+    <div class="ficha-tablero__barra">
+      <nav class="ficha-tablero__migas" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <span>›</span>
+        <a routerLink="/productos">Catálogo</a>
+        <span>›</span>
+        <span>{{ tablero.descripcion }}</span>
+      </nav>
+      <p class="ficha-tablero__stock">
+        @if (tablero.stockActual > 0) {
+          En stock ({{ tablero.stockActual }})
+        } @else {
+          Sin stock
+        }
+        · Ref. {{ tablero.referencia }}
+      </p>
+    </div>
+
+    <div class="ficha-tablero__contenido">
+      <div class="ficha-tablero__imagen" [style.background-color]="tablero.acabado.colorBase"></div>
+
+      <div class="ficha-tablero__datos">
+        <p class="ficha-tablero__marca">
+          {{ tablero.acabado.fabricante }} · {{ tablero.acabado.familia }}
+        </p>
+        <h1 class="ficha-tablero__nombre">{{ tablero.descripcion }}</h1>
+        <p class="ficha-tablero__descripcion">{{ tablero.tipoTablero.descripcion }}</p>
+
+        <h2 class="ficha-tablero__subtitulo">Grosor</h2>
+        <ul class="ficha-tablero__opciones">
+          @for (opcion of grosores(); track opcion.grosor.id) {
+            <li>
+              <a
+                class="ficha-tablero__opcion"
+                [class.ficha-tablero__opcion--actual]="opcion.tableroId === tablero.id"
+                [attr.aria-current]="opcion.tableroId === tablero.id ? 'page' : null"
+                [routerLink]="['/productos', opcion.tableroId]"
+              >
+                {{ opcion.grosor.espesorMm }} mm
+              </a>
+            </li>
+          }
+        </ul>
+
+        <h2 class="ficha-tablero__subtitulo">Formato</h2>
+        <ul class="ficha-tablero__formatos">
+          @for (opcion of formatos(); track opcion.id) {
+            <li>
+              <a
+                class="ficha-tablero__formato"
+                [class.ficha-tablero__formato--actual]="opcion.id === tablero.id"
+                [attr.aria-current]="opcion.id === tablero.id ? 'page' : null"
+                [routerLink]="['/productos', opcion.id]"
+              >
+                <span class="ficha-tablero__medidas">
+                  {{ opcion.formato.anchoMm }} × {{ opcion.formato.altoMm }} mm
+                </span>
+                <span class="ficha-tablero__superficie">{{ superficie(opcion) }}</span>
+                <span class="ficha-tablero__precio-formato">
+                  {{ euros.format(opcion.precioTablero) }}
+                </span>
+                @if (opcion.stockActual === 0) {
+                  <span class="ficha-tablero__sin-stock">Sin stock</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+
+        <h2 class="ficha-tablero__subtitulo">Acabado</h2>
+        <ul class="ficha-tablero__opciones">
+          @for (opcion of acabados(); track opcion.acabado.id) {
+            <li>
+              <a
+                class="ficha-tablero__opcion"
+                [class.ficha-tablero__opcion--actual]="opcion.tableroId === tablero.id"
+                [attr.aria-current]="opcion.tableroId === tablero.id ? 'page' : null"
+                [routerLink]="['/productos', opcion.tableroId]"
+              >
+                <span
+                  class="ficha-tablero__muestra"
+                  [style.background-color]="opcion.acabado.colorBase"
+                ></span>
+                {{ opcion.acabado.nombre }}
+              </a>
+            </li>
+          }
+        </ul>
+
+        <div class="ficha-tablero__compra">
+          <p class="ficha-tablero__precio">
+            {{ euros.format(tablero.precioTablero) }}
+            <span class="ficha-tablero__unidad">/ tablero</span>
+          </p>
+          <a class="boton boton--primario boton--bloque" routerLink="/planificador">
+            Configurar piezas y cortes a medida
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <app-no-encontrada />
+}

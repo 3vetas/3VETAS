@@ -1,24 +1,32 @@
-import { Tablero } from '../../models/catalogo';
+import { TableroCompleto } from '../../models/catalogo';
 import { Optimizacion, Pieza } from '../../models/planificador';
 import { colocarPorFilas } from './colocacion';
 
+export const MAX_PROPUESTAS = 3;
+
 export interface FormatoDescartado {
-  tablero: Tablero;
+  tablero: TableroCompleto;
   motivo: string;
 }
 
+export interface Propuesta {
+  optimizacion: Optimizacion;
+  etiquetas: string[];
+}
+
 export interface Opciones {
-  // De la más barata a la más cara: la primera es la recomendada.
+  // De la que más aprovecha el tablero a la que menos.
   optimizaciones: Optimizacion[];
   // La que eligió el cliente si sigue siendo posible; si no, la recomendada.
   elegida: Optimizacion | undefined;
   descartados: FormatoDescartado[];
+  propuestas: Propuesta[];
 }
 
 // Coloca las piezas en cada tablero del material, es decir, en cada formato, y compara el resultado.
 export function calcularOpciones(
   piezas: Pieza[],
-  tableros: Tablero[],
+  tableros: TableroCompleto[],
   opcionElegida: string | null,
 ): Opciones {
   const superficiePiezas = piezas.reduce(
@@ -42,29 +50,77 @@ export function calcularOpciones(
     }
     const { anchoMm, altoMm } = tablero.formato;
     const superficieTableros = cantidad * anchoMm * altoMm;
+    const precio = cantidad * tablero.precioTablero;
     optimizaciones.push({
       nombreOpcion: `${anchoMm} × ${altoMm}`,
       superficieUtilizada: superficiePiezas,
       superficieDesperdiciada: superficieTableros - superficiePiezas,
       porcentajeAprovechamiento: (superficiePiezas / superficieTableros) * 100,
-      costeEstimado: cantidad * tablero.precioTablero,
+      costeEstimado: precio,
       seleccionada: false,
-      detalles: [
-        { tablero, cantidad, precio: tablero.precioTablero, unidades: colocacion.unidades },
-      ],
+      detalles: [{ tableroId: tablero.id, cantidad, precio, unidades: colocacion.unidades }],
     });
   }
 
-  // La más barata y, si empatan, la que más aprovecha el tablero.
+  // La que más aprovecha el tablero y, si empatan, la más barata.
   optimizaciones.sort(
     (a, b) =>
-      a.costeEstimado - b.costeEstimado ||
-      b.porcentajeAprovechamiento - a.porcentajeAprovechamiento,
+      b.porcentajeAprovechamiento - a.porcentajeAprovechamiento ||
+      a.costeEstimado - b.costeEstimado,
   );
-  const elegida =
-    optimizaciones.find((o) => o.nombreOpcion === opcionElegida) ?? optimizaciones.at(0);
+  const propuestas: Propuesta[] = [];
+  let recomendada: Optimizacion | undefined = undefined;
+
+  if (optimizaciones.length > 0) {
+    recomendada = optimizaciones[0];
+
+    let economica = optimizaciones[0];
+    for (const opcion of optimizaciones) {
+      if (opcion.costeEstimado < economica.costeEstimado) {
+        economica = opcion;
+      }
+    }
+
+    const elegidas: Optimizacion[] = [recomendada];
+    if (economica !== recomendada) {
+      elegidas.push(economica);
+    }
+    for (const opcion of optimizaciones) {
+      if (elegidas.length < MAX_PROPUESTAS && !elegidas.includes(opcion)) {
+        elegidas.push(opcion);
+      }
+    }
+
+    for (const opcion of optimizaciones) {
+      if (!elegidas.includes(opcion)) {
+        continue;
+      }
+      const etiquetas: string[] = [];
+      if (opcion === recomendada) {
+        etiquetas.push('Recomendada');
+        etiquetas.push('Mayor aprovechamiento');
+      }
+      if (opcion === economica) {
+        etiquetas.push('Más económica');
+      }
+      if (etiquetas.length === 0) {
+        etiquetas.push('Alternativa adicional');
+      }
+      propuestas.push({ optimizacion: opcion, etiquetas: etiquetas });
+    }
+  }
+
+  let elegida: Optimizacion | undefined = undefined;
+  for (const propuesta of propuestas) {
+    if (propuesta.optimizacion.nombreOpcion === opcionElegida) {
+      elegida = propuesta.optimizacion;
+    }
+  }
+  if (!elegida) {
+    elegida = recomendada;
+  }
   if (elegida) {
     elegida.seleccionada = true;
   }
-  return { optimizaciones, elegida, descartados };
+  return { optimizaciones, elegida, descartados, propuestas };
 }

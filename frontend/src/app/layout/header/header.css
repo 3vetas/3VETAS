@@ -1,35 +1,59 @@
-.header {
+.cabecera {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.5rem;
+  padding: 1.5rem 1.5rem;
+  background-color: var(--color-fondo-secundario);
   border-bottom: 1px solid #ddd;
+  color: var(--color-texto-contraste);
+}
+
+.cabecera__logo {
+  margin-right: auto;
+  font-family: var(--fuente-principal);
+  font-size: 1.8rem;
+  font-weight: bold;
+  text-decoration: none;
 }
 
 .logo {
-  font-size: 1.5rem;
-  font-weight: bold;
-  text-decoration: none;
-  color: inherit;
+  height: 60px;
+  width: auto;
+  display: block;
 }
 
-nav ul {
+.menu {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-family: var(--fuente-tecnica);
+  transform: translateY(20px);
 }
 
-nav a {
+.menu__enlace {
+  color: var(--color-texto-contraste);
   text-decoration: none;
-  color: inherit;
+  text-transform: uppercase;
+
+  padding-bottom: 0.1rem;
+  border-bottom: 3px solid transparent;
 }
 
-nav a.activo {
-  font-weight: bold;
-  text-decoration: underline;
+.menu__enlace:hover {
+  border-bottom-color: var(--color-oliva);
+}
+
+.menu__enlace--activo {
+  border-bottom-color: var(--color-oliva);
+}
+
+.cabecera__acceso {
+  color: var(--color-texto-contraste);
+  font-family: var(--fuente-tecnica);
+  padding: 0.5rem 1rem;
+  transform: translateY(20px);
 }

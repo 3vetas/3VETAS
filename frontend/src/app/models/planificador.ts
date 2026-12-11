@@ -1,17 +1,29 @@
-import { Acabado, Grosor, Tablero, TipoTablero } from './catalogo';
+import { Acabado, Grosor, TipoTablero } from './catalogo';
 
-// Los id y las fechas de estas tablas los asigna el backend al guardar el proyecto.
+// Los id y las fechas los asigna el backend al guardar: faltan mientras el proyecto solo está
+// en el planificador.
 
-// Un material del proyecto (tipo, acabado y grosor) con sus piezas y sus optimizaciones.
+// Un material del proyecto (tipo, acabado y grosor) con sus piezas. El backend lo devuelve solo
+// con los id de sus características.
 export interface TableroProyecto {
+  id?: number;
+  tipoTableroId: number;
+  acabadoId: number;
+  grosorId: number;
+  piezas: Pieza[];
+}
+
+// El material con sus características, sacadas del catálogo para mostrarlo.
+export interface MaterialCompleto extends TableroProyecto {
   tipoTablero: TipoTablero;
   acabado: Acabado;
   grosor: Grosor;
-  piezas: Pieza[];
-  optimizaciones: Optimizacion[];
 }
 
 export interface Pieza {
+  // Las distribuciones se refieren a la pieza por su id. Hasta que se guarda, el planificador
+  // le pone uno provisional negativo.
+  id: number;
   descripcion: string;
   anchoMm: number;
   altoMm: number;
@@ -21,6 +33,9 @@ export interface Pieza {
 
 // Una opción para cortar las piezas de un material. Solo una por material está seleccionada.
 export interface Optimizacion {
+  id?: number;
+  // Material al que pertenece.
+  tableroProyectoId?: number;
   nombreOpcion: string;
   // Superficies en mm².
   superficieUtilizada: number;
@@ -28,14 +43,15 @@ export interface Optimizacion {
   porcentajeAprovechamiento: number;
   costeEstimado: number;
   seleccionada: boolean;
+  fechaCalculo?: string;
   detalles: DetalleOptimizacion[];
 }
 
 // Los tableros de un mismo formato que usa una optimización.
 export interface DetalleOptimizacion {
-  tablero: Tablero;
+  tableroId: number;
   cantidad: number;
-  // Precio de cada tablero en el momento del cálculo.
+  // Importe de todos los tableros del detalle, con el precio del momento del cálculo.
   precio: number;
   unidades: UnidadTableroOptimizacion[];
 }
@@ -43,16 +59,15 @@ export interface DetalleOptimizacion {
 // Un tablero físico.
 export interface UnidadTableroOptimizacion {
   numeroTablero: number;
-  distribucion: DistribucionPieza[];
+  distribuciones: DistribucionPieza[];
 }
 
 export interface DistribucionPieza {
-  // Posición de la pieza en la lista de piezas de su material.
-  indicePieza: number;
+  piezaId: number;
   numeroUnidad: number;
   ordenDibujo: number;
-  posicionXMm: number;
-  posicionYMm: number;
+  posicionXmm: number;
+  posicionYmm: number;
   anchoFinalMm: number;
   altoFinalMm: number;
   rotada: boolean;

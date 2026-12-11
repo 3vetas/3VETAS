@@ -1,0 +1,48 @@
+.ficha-tablero__barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ficha-tablero__contenido {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.ficha-tablero__imagen {
+  min-height: 300px;
+}
+
+.ficha-tablero__opciones,
+.ficha-tablero__formatos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha-tablero__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ficha-tablero__formato {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ficha-tablero__opcion--actual,
+.ficha-tablero__formato--actual {
+  font-weight: 700;
+}
+
+.ficha-tablero__muestra {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+}

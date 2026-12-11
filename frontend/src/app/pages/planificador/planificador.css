@@ -1,4 +1,5 @@
-.columnas {
+/* Mínimo para que la página se pueda usar mientras no estén los estilos definitivos. */
+.planificador {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 2rem;
@@ -6,27 +7,199 @@
 }
 
 @media (max-width: 800px) {
-  .columnas {
+  .planificador {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-label {
-  display: block;
+.proyecto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--espacio-sm) var(--espacio-lg);
+  margin-block: var(--espacio-md);
+  border: 1px solid var(--gris-20);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo);
 }
 
-table {
-  border-collapse: collapse;
+.proyecto .seccion__titulo {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+  font-size: var(--titulo-subseccion);
 }
 
-th,
-td {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid #ddd;
+.proyecto textarea {
+  resize: vertical;
+}
+
+@media (max-width: 800px) {
+  .proyecto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--espacio-sm);
+  width: min(95%, 1500px);
+  margin-inline: auto;
+  padding-block: var(--espacio-md);
+}
+
+.pestanas__pestana {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2xs);
+  min-width: 14rem;
+  padding: var(--espacio-sm);
+  border: 1px solid var(--gris-20);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-principal);
   text-align: left;
+  cursor: pointer;
 }
 
-.tablero {
-  max-width: 100%;
-  height: auto;
+.pestanas__pestana:hover {
+  border-color: var(--oliva-50);
+}
+
+.pestanas__pestana--activa {
+  border: 2px solid var(--color-oliva);
+  background-color: var(--oliva-10);
+  box-shadow: var(--sombra-suave);
+}
+
+.pestanas__nombre {
+  font-weight: 600;
+}
+
+.pestanas__piezas {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.pestanas__precio {
+  font-family: var(--fuente-tecnica);
+  font-weight: 600;
+}
+
+.pestanas__anadir {
+  align-self: center;
+}
+
+.material__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-sm);
+  width: min(95%, 1500px);
+  margin-inline: auto;
+  padding-bottom: var(--espacio-sm);
+  border-bottom: 1px solid var(--gris-20);
+}
+
+.material__titulo {
+  margin: 0;
+  font-size: var(--titulo-subseccion);
+}
+
+.modal__material {
+  margin: 0 0 var(--espacio-sm);
+  font-size: var(--texto-sm);
+}
+
+.planificador__vacio {
+  align-items: center;
+}
+
+.propuestas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--espacio-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.propuesta {
+  border: 1px solid var(--gris-20);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo);
+}
+
+.propuesta--elegida {
+  border: 2px solid var(--color-oliva);
+  background-color: var(--oliva-10);
+}
+
+.propuesta__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2xs);
+  height: 100%;
+  padding: var(--espacio-sm);
+  cursor: pointer;
+}
+
+.propuesta__radio {
+  align-self: flex-end;
+  accent-color: var(--color-oliva);
+}
+
+.propuesta__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2xs);
+}
+
+.propuesta__etiqueta {
+  padding: var(--espacio-2xs) var(--espacio-xs);
+  border-radius: var(--radio-pill);
+  background-color: var(--mostaza-20);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.propuesta__formato {
+  font-family: var(--fuente-tecnica);
+  font-weight: 600;
+}
+
+.propuesta__datos {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.propuesta__precio {
+  margin-top: auto;
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.propuestas__descartados {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.pieza__medidas {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--espacio-sm);
+}
+
+.pieza__medidas {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--espacio-sm);
+}
+
+.pieza__medidas .campo {
+  min-width: 0;
 }

@@ -1,0 +1,27 @@
+/* ==========================================================
+    ACCESO
+   ========================================================== */
+
+.acceso {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.acceso__tarjeta {
+  padding: var(--espacio-xl);
+}
+
+.acceso .campo__etiqueta {
+  font-family: var(--fuente-tecnica);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.acceso__enlace {
+    text-align: center;
+  }
+
+  .acceso__enlace a {
+    color: var(--color-mostaza);
+  }
+

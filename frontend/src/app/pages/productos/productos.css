@@ -1,0 +1,206 @@
+
+/* ==========================================================
+    PRODUCTOS - CATÁLOGO
+   ========================================================== */
+
+
+/* ==========================================================
+    LAYOUT GENERAL
+   ========================================================== */
+
+.productos__contenido {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: var(--espacio-lg);
+    align-items: start;
+}
+
+/* ==========================================================
+    FILTROS
+   ========================================================== */
+
+.filtros {
+  padding: 1rem;
+  border: 1px solid rgb(138 150 75 / 20%);
+  border-radius: 0;
+}
+
+.filtros__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-sm);
+}
+
+.filtros .campo__etiqueta {
+  font-family: var(--fuente-tecnica);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-texto);
+}
+
+.filtros .campo__control {
+  padding: 0.9rem 1rem;
+  border: 1px solid  var(--oliva-50);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.filtros .boton--secundario {
+  align-self: flex-end;
+  margin-top: 0.5rem;
+}
+
+/* ==========================================================
+    CATÁLOGO
+   ========================================================== */
+
+.catalogo__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--espacio-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ==========================================================
+    TARJETA TABLERO
+   ========================================================== */
+
+.tarjeta-tablero {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-blanco);
+  border: 1px solid var(--oliva-20);
+  border-radius: var(--radio-md);
+  transition:
+    box-shadow var(--transicion-rapida);
+}
+
+.tarjeta-tablero:hover {
+  box-shadow: var(--sombra-media);;
+}
+
+.tarjeta-tablero__imagen {
+  height: 180px;
+  border-bottom: 1px solid var(--oliva-20);
+}
+
+.tarjeta-tablero__nombre {
+  margin:
+      var(--espacio-md) var(--espacio-md) var(--espacio-xs);
+  font-size: var(--titulo-tarjeta);
+  font-weight: 700;
+}
+
+.tarjeta-tablero__medidas {
+  margin: 0 var(--espacio-md);
+}
+
+.tarjeta-tablero__precio {
+  margin:
+    var(--espacio-lg);
+  color: var(--color-teja);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.tarjeta-tablero__estado {
+  margin:
+      0 var(--espacio-md) var(--espacio-md);
+  color: var(--color-oliva);
+  font-weight: 600;
+}
+
+.tarjeta-tablero__estado--sin-stock {
+  color: var(--color-teja);
+}
+
+.tarjeta-tablero .boton--primario {
+  flex: 1;
+}
+
+.tarjeta-tablero__acciones {
+  gap: var(--espacio-xs);
+  align-items: stretch;
+  margin:
+      var(--espacio-sm) var(--espacio-sm);
+}
+
+/* ==========================================================
+    PAGINACIÓN
+   ========================================================== */
+
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-xs);
+  margin-top: var(--espacio-lg);
+  padding-top: var(--espacio-md);
+  border-top: 1px solid var(--oliva-20);
+}
+
+.paginacion__boton {
+  min-width: 3rem;
+}
+
+.paginacion__numero--actual {
+  background: var(--color-oliva);
+  border-color: var(--color-oliva);
+  color: var(--color-blanco);
+  font-weight: 700;
+}
+
+/* ==========================================================
+    RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 992px) {
+
+  .productos__contenido {
+    grid-template-columns: 1fr;
+  }
+
+  .filtros__formulario {
+    display: grid;
+    grid-template-columns:
+      repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--espacio-sm);
+    align-items: end;
+  }
+
+  .catalogo__lista {
+    grid-template-columns:
+      repeat(auto-fill, minmax(240px, 1fr));
+  }
+
+}
+
+@media (max-width: 576px) {
+
+  .filtros__formulario {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogo__lista {
+    grid-template-columns: 1fr;
+  }
+
+  .tarjeta-tablero__acciones {
+    flex-direction: column;
+  }
+
+  .boton--icono {
+    width: 100%;
+  }
+
+}

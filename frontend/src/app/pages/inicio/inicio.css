@@ -1,0 +1,142 @@
+/* ==========================================================
+    PORTADA
+   ========================================================== */
+
+.portada__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-lg);
+  max-width: 40rem;
+  position: relative;
+  z-index: 1;
+}
+.portada {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding: 5rem 4rem;
+  background:
+    radial-gradient(
+      circle at 80% 50%,
+      rgba(0,0,0,.03) 0%,
+      rgba(0,0,0,.015) 40%,
+      transparent 70%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #fafafa 100%
+    );
+}
+
+.portada__titulo{
+  font-size: 3rem;
+  line-height: var(--linea-titulo);
+  font-weight: 700;
+}
+
+.portada__imagen {
+  position: absolute;
+  inset:0;
+  height: 100%;
+  background-image: url('/images/portada/hero-3vetas.webp');
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: min(65vw, 1100px);
+  pointer-events: none;
+  opacity: .95;
+}
+
+.portada__titulo span{
+  color: var(--color-mostaza);
+}
+
+.portada__titulo,
+.portada__texto,
+.portada__acciones {
+  position: relative;
+  z-index: 1;
+  }
+
+/* ==========================================================
+    PASOS
+   ========================================================== */
+
+.pasos {
+  padding: var(--espacio-lg) var(--espacio-xl);
+}
+
+.pasos__paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-md);
+}
+
+.pasos__lista {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: var(--espacio-lg);
+}
+
+.pasos__numero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: var(--espacio-lg);
+  width: var(--espacio-xl);
+  height: var(--espacio-xl);
+  background-color:var(--color-blanco);
+  border: 2px solid var(--mostaza-50);
+  border-radius: 0.35rem;
+  font-family: var(--fuente-tecnica);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--color-mostaza);
+}
+
+.pasos__paso:nth-child(even) {
+  background-color: var(--gris-10);
+}
+
+/* ==========================================================
+    MATERIALES
+   ========================================================== */
+
+
+.materiales__introduccion {
+  max-width: 60rem;
+  margin-bottom: var(--espacio-lg);
+}
+
+.materiales__tipo .tarjeta__imagen {
+  aspect-ratio: 4/3;
+  width: 100%;
+  margin-bottom: var(--espacio-sm);
+  border-radius: var(--radio-sm);
+  overflow: hidden;
+}
+
+.materiales__tipo .tarjeta__imagen img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.materiales__tipo .tarjeta__titulo {
+  color: var(--color-texto);
+  font-size: 1.5rem;
+  text-align: center;
+  font-family: var(--fuente-principal);
+  line-height: var(--linea-subtitulo);
+}
+
+.materiales__catalogo,
+.materiales__tipo {
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
