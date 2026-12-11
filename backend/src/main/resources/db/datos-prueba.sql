@@ -209,12 +209,12 @@ INSERT INTO DISTRIBUCION_PIEZAS (ID, ID_unidad_tablero, ID_pieza, numero_unidad,
   (75, 13, 27, 1, 1, 0, 0, 1500, 400, FALSE),
   (76, 13, 28, 1, 2, 0, 404, 1500, 300, FALSE);
 
-INSERT INTO PEDIDOS (ID, ID_persona, ID_proyecto, ID_direccion_envio, ID_direccion_facturacion, estado, base_imponible, descuento, importe_iva, importe_final, fecha_pedido, fecha_actualizacion) VALUES
-  (2, 1, 102, 11, 12, 'entregado', 127.00, 0.00, 26.67, 153.67, '2026-09-15 12:00:00', '2026-09-20 11:00:00'),
-  (4, 1, 104, 11, 12, 'en_produccion', 87.00, 0.00, 18.27, 105.27, '2026-10-20 10:15:00', '2026-10-27 08:30:00'),
-  (7, 1, 107, 11, 12, 'rechazado', 44.00, 0.00, 9.24, 53.24, '2026-10-29 18:40:00', '2026-10-30 09:05:00'),
-  (8, 2, 108, 21, 22, 'pendiente', 99.00, 0.00, 20.79, 119.79, '2026-11-01 17:25:00', '2026-11-01 17:25:00'),
-  (9, 1, 109, 11, 12, 'pendiente', 99.00, 0.00, 20.79, 119.79, '2026-11-02 20:10:00', '2026-11-02 20:10:00');
+INSERT INTO PEDIDOS (ID, ID_persona, ID_proyecto, ID_direccion_envio, ID_direccion_facturacion, estado, coste_corte, base_imponible, descuento, importe_iva, importe_final, fecha_pedido, fecha_actualizacion) VALUES
+  (2, 1, 102, 11, 12, 'entregado', 10.00, 127.00, 0.00, 26.67, 153.67, '2026-09-15 12:00:00', '2026-09-20 11:00:00'),
+  (4, 1, 104, 11, 12, 'en_produccion', 10.00, 87.00, 0.00, 18.27, 105.27, '2026-10-20 10:15:00', '2026-10-27 08:30:00'),
+  (7, 1, 107, 11, 12, 'rechazado', 10.00, 44.00, 0.00, 9.24, 53.24, '2026-10-29 18:40:00', '2026-10-30 09:05:00'),
+  (8, 2, 108, 21, 22, 'pendiente', 10.00, 99.00, 0.00, 20.79, 119.79, '2026-11-01 17:25:00', '2026-11-01 17:25:00'),
+  (9, 1, 109, 11, 12, 'pendiente', 10.00, 99.00, 0.00, 20.79, 119.79, '2026-11-02 20:10:00', '2026-11-02 20:10:00');
 
 INSERT INTO LINEAS_PEDIDO (ID, ID_pedido, ID_optimizacion, importe) VALUES
   (21, 2, 25, 117.00),
