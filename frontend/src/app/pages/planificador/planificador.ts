@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -26,6 +27,15 @@ import { MaterialCompleto, Optimizacion, Pieza } from '../../models/planificador
 import { Catalogo } from '../../services/catalogo';
 import { cabe, GROSOR_SIERRA_MM } from './colocacion';
 import { calcularOpciones, FormatoDescartado } from './opciones';
+
+const CLAVE_GUARDADO = 'planificador';
+
+interface Guardado {
+  nombre: string;
+  descripcion: string;
+  materiales: Material[];
+  activo: number;
+}
 
 // Un material del proyecto con sus piezas. Sus optimizaciones se calculan a partir de ellas.
 interface Material extends MaterialCompleto {
@@ -191,6 +201,20 @@ export class Planificador implements OnInit {
     },
   );
 
+  constructor() {
+    this.recuperar();
+
+    effect(() => {
+      const guardado: Guardado = {
+        nombre: this.proyecto().nombre,
+        descripcion: this.proyecto().descripcion,
+        materiales: this.materiales(),
+        activo: this.activo(),
+      };
+      sessionStorage.setItem(CLAVE_GUARDADO, JSON.stringify(guardado));
+    });
+  }
+
   ngOnInit(): void {
     const id = Number(this.tablero());
     if (!id) {
@@ -304,6 +328,33 @@ export class Planificador implements OnInit {
       total = total + pieza.cantidad;
     }
     return total;
+  }
+
+  private recuperar(): void {
+    const texto = sessionStorage.getItem(CLAVE_GUARDADO);
+    if (!texto) {
+      return;
+    }
+
+    let guardado: Guardado;
+    try {
+      guardado = JSON.parse(texto);
+    } catch {
+      sessionStorage.removeItem(CLAVE_GUARDADO);
+      return;
+    }
+
+    this.proyecto.set({ nombre: guardado.nombre, descripcion: guardado.descripcion });
+    this.materiales.set(guardado.materiales);
+    this.activo.set(guardado.activo);
+
+    for (const material of guardado.materiales) {
+      for (const pieza of material.piezas) {
+        if (pieza.id <= this.idProvisional) {
+          this.idProvisional = pieza.id - 1;
+        }
+      }
+    }
   }
 
   private anadirMaterial(tablero: TableroCompleto): void {
