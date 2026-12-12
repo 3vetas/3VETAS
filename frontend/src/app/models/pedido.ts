@@ -27,6 +27,9 @@ export const NOMBRES_ESTADO: Record<EstadoPedido, string> = {
   rechazado: 'Rechazado',
 };
 
+export const COSTE_CORTE = 10;
+export const IVA = 0.21;
+
 export interface Proyecto {
   id: number;
   usuarioId: number;
@@ -45,7 +48,7 @@ export interface PedidoEstado {
   estado: EstadoPedido;
   comentario: string;
   // Usuario que hizo el cambio.
-  usuarioId: number;
+  usuarioId: number | null;
   fechaEstado: string;
 }
 
@@ -65,6 +68,7 @@ export interface Pedido {
   direccionEnvioId: number;
   direccionFacturacionId: number;
   estado: EstadoPedido;
+  costeCorte: number;
   baseImponible: number;
   descuento: number;
   importeIva: number;

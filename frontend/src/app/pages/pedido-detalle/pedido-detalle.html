@@ -40,6 +40,14 @@
           <dd class="datos__valor">{{ totalPiezas() }} · {{ totalTableros() }}</dd>
         </div>
         <div class="datos__fila">
+          <dt class="datos__nombre">Material</dt>
+          <dd class="datos__valor">{{ euros.format(pedido.baseImponible - pedido.costeCorte) }}</dd>
+        </div>
+        <div class="datos__fila">
+          <dt class="datos__nombre">Corte</dt>
+          <dd class="datos__valor">{{ euros.format(pedido.costeCorte) }}</dd>
+        </div>
+        <div class="datos__fila">
           <dt class="datos__nombre">Base imponible</dt>
           <dd class="datos__valor">{{ euros.format(pedido.baseImponible) }}</dd>
         </div>

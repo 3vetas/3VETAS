@@ -61,14 +61,21 @@
         <dt class="datos__nombre">Material</dt>
         <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
       </div>
-      <!-- Pendiente: el coste del corte todavía no está en la base de datos. -->
       <div class="datos__fila">
         <dt class="datos__nombre">Corte</dt>
-        <dd class="datos__valor">Por definir</dd>
+        <dd class="datos__valor">{{ euros.format(costeCorte()) }}</dd>
+      </div>
+      <div class="datos__fila">
+        <dt class="datos__nombre">Base imponible</dt>
+        <dd class="datos__valor">{{ euros.format(baseImponible()) }}</dd>
+      </div>
+      <div class="datos__fila">
+        <dt class="datos__nombre">IVA (21 %)</dt>
+        <dd class="datos__valor">{{ euros.format(importeIva()) }}</dd>
       </div>
       <div class="datos__fila datos__fila--total">
         <dt class="datos__nombre">Total estimado</dt>
-        <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
+        <dd class="datos__valor">{{ euros.format(total()) }}</dd>
       </div>
     </dl>
   </section>

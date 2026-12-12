@@ -1,11 +1,17 @@
-import { completarPedido, Pedido, PedidoCompleto, PedidoEstado, Proyecto } from '../models/pedido';
+import {
+  completarPedido,
+  COSTE_CORTE,
+  IVA,
+  Pedido,
+  PedidoCompleto,
+  PedidoEstado,
+  Proyecto,
+} from '../models/pedido';
 import { Optimizacion, Pieza, TableroProyecto } from '../models/planificador';
 import { Persona } from '../models/usuario';
 import { calcularOpciones } from '../pages/planificador/opciones';
 import { completarTableros } from '../services/catalogo';
 import { ACABADOS, FORMATOS, GROSORES, TABLEROS, TIPOS_TABLERO } from './catalogo';
-
-const IVA = 0.21;
 
 // Usuario del taller con la sesión iniciada mientras no haya login.
 export const ID_USUARIO_TALLER = 3;
@@ -94,7 +100,8 @@ function pedido(
   const optimizaciones = materiales.flatMap((m) => m.optimizaciones);
   // El cliente compra la opción elegida de cada material.
   const compradas = optimizaciones.filter((o) => o.seleccionada);
-  const baseImponible = compradas.reduce((total, o) => total + o.costeEstimado, 0);
+  const precioMateriales = compradas.reduce((total, o) => total + o.costeEstimado, 0);
+  const baseImponible = precioMateriales + COSTE_CORTE;
   const importeIva = Math.round(baseImponible * IVA * 100) / 100;
   const fechaPedido = historial[0].fechaEstado;
   const ultimoCambio = historial[historial.length - 1];
@@ -116,6 +123,7 @@ function pedido(
     direccionEnvioId: persona.id * 10 + 1,
     direccionFacturacionId: persona.id * 10 + 2,
     estado: ultimoCambio.estado,
+    costeCorte: COSTE_CORTE,
     baseImponible,
     descuento: 0,
     importeIva,

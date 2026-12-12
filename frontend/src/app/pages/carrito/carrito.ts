@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { LineaCarrito } from '../../models/carrito';
+import { COSTE_CORTE, IVA } from '../../models/pedido';
 import { CarritoService } from '../../services/carrito';
 
 @Component({
@@ -19,6 +20,21 @@ export class Carrito implements OnInit {
   protected readonly totalMaterial = computed(() =>
     this.lineas().reduce((total, linea) => total + linea.precioEstimado, 0),
   );
+
+  protected readonly costeCorte = computed(() => {
+    if (this.lineas().length === 0) {
+      return 0;
+    }
+    return COSTE_CORTE;
+  });
+
+  protected readonly baseImponible = computed(() => this.totalMaterial() + this.costeCorte());
+
+  protected readonly importeIva = computed(
+    () => Math.round(this.baseImponible() * IVA * 100) / 100,
+  );
+
+  protected readonly total = computed(() => this.baseImponible() + this.importeIva());
 
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
