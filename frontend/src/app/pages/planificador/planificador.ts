@@ -3,7 +3,9 @@ import {
   computed,
   ElementRef,
   inject,
+  input,
   linkedSignal,
+  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
@@ -39,8 +41,13 @@ interface Material extends MaterialCompleto {
   styleUrl: './planificador.css',
   templateUrl: './planificador.html',
 })
-export class Planificador {
-  private readonly catalogo = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
+export class Planificador implements OnInit {
+  private readonly catalogoService = inject(Catalogo);
+  private readonly catalogo = toSignal(this.catalogoService.obtenerTableros(), {
+    initialValue: [],
+  });
+
+  readonly tablero = input<string>();
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));
 
   private readonly proyecto = signal({ nombre: '', descripcion: '' });
@@ -183,6 +190,20 @@ export class Planificador {
       },
     },
   );
+
+  ngOnInit(): void {
+    const id = Number(this.tablero());
+    if (!id) {
+      return;
+    }
+    this.catalogoService.obtenerTableros().subscribe((tableros) => {
+      for (const tablero of tableros) {
+        if (tablero.id === id && tablero.activo) {
+          this.anadirMaterial(tablero);
+        }
+      }
+    });
+  }
 
   protected verPestana(indice: number): void {
     this.activo.set(indice);
