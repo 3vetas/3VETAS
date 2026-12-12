@@ -144,7 +144,25 @@ function pedido(
   return { pedido, proyecto, optimizaciones };
 }
 
+function haceMinutos(minutos: number): string {
+  return new Date(Date.now() - minutos * 60 * 1000).toISOString();
+}
+
 const datos = [
+  pedido(
+    10,
+    CLIENTE,
+    'Zapatero del recibidor',
+    'Zapatero blanco con tres baldas.',
+    [material(1, [pieza('Costado', 900, 300, 2), pieza('Balda', 568, 300, 3)])],
+    [
+      {
+        estado: 'aceptado',
+        comentario: 'Validación automática satisfactoria',
+        fechaEstado: haceMinutos(40),
+      },
+    ],
+  ),
   pedido(
     4,
     CLIENTE,
