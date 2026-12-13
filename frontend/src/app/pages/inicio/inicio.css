@@ -37,6 +37,10 @@
   font-weight: 700;
 }
 
+.portada__texto{
+  font-size: var(--texto-lg);
+}
+
 .portada__imagen {
   position: absolute;
   inset:0;

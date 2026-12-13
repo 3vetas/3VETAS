@@ -72,6 +72,7 @@
 
   --teja-10: rgb(122 46 24 / 10%);
   --teja-20: rgb(122 46 24 / 20%);
+  --teja-50: rgb(122 46 24 / 50%);
 
   --gris-10: rgb(110 110 103 / 10%);
   --gris-20: rgb(110 110 103 / 20%);
@@ -300,7 +301,6 @@ dialog {
   font-size: var(--titulo-seccion);
   line-height: var(--linea-titulo);
   font-weight: 700;
-
   margin-bottom: var(--espacio-lg);
 }
 
@@ -308,7 +308,6 @@ dialog {
   font-size: var(--titulo-subseccion);
   line-height: var(--linea-titulo);
   font-weight: 600;
-
   margin-bottom: var(--espacio-md);
 }
 
@@ -432,8 +431,8 @@ dialog {
 }
 
 .boton--secundario {
-  background-color: var(--oliva-10);
-  border-color: var(--oliva-20);
+  background-color: var(--mostaza-10);
+  border-color: var(--mostaza-20);
   color: var(--color-texto);
 }
 
@@ -501,6 +500,7 @@ dialog {
 
 .acciones--derecha {
   justify-content: flex-end;
+  align-items: center;
 }
 
 .acciones--centro {
@@ -981,3 +981,19 @@ dialog {
   }
 }
 }
+
+/* ==========================================================
+    BANNER DESTACADO
+   ========================================================== */
+
+  .destacado {
+    position: relative;
+    overflow: hidden;
+    width: 100vw;
+    min-height: 450px;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    background: var(--color-oliva);
+    color: var(--color-texto-contraste);
+    align-content: center;
+  }
