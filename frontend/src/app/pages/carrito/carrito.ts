@@ -3,7 +3,9 @@ import { RouterLink } from '@angular/router';
 
 import { LineaCarrito } from '../../models/carrito';
 import { COSTE_CORTE, IVA } from '../../models/pedido';
+import { Direccion } from '../../models/usuario';
 import { CarritoService } from '../../services/carrito';
+import { UsuariosService } from '../../services/usuarios';
 
 @Component({
   imports: [RouterLink],
@@ -13,9 +15,15 @@ import { CarritoService } from '../../services/carrito';
 })
 export class Carrito implements OnInit {
   private readonly carritoService = inject(CarritoService);
+  private readonly usuariosService = inject(UsuariosService);
 
   protected readonly lineas = signal<LineaCarrito[]>([]);
   protected readonly comentario = signal('');
+
+  protected readonly direccionesEnvio = signal<Direccion[]>([]);
+  protected readonly direccionesFacturacion = signal<Direccion[]>([]);
+  protected readonly direccionEnvioId = signal<number | null>(null);
+  protected readonly direccionFacturacionId = signal<number | null>(null);
 
   protected readonly totalMaterial = computed(() =>
     this.lineas().reduce((total, linea) => total + linea.precioEstimado, 0),
@@ -42,6 +50,40 @@ export class Carrito implements OnInit {
     this.carritoService.obtenerLineas().subscribe((lineas) => {
       this.lineas.set(lineas);
     });
+
+    this.usuariosService.obtenerMisDirecciones().subscribe((direcciones) => {
+      const envio: Direccion[] = [];
+      const facturacion: Direccion[] = [];
+      for (const direccion of direcciones) {
+        if (direccion.tipo === 'envio') {
+          envio.push(direccion);
+        } else {
+          facturacion.push(direccion);
+        }
+      }
+      this.direccionesEnvio.set(envio);
+      this.direccionesFacturacion.set(facturacion);
+
+      if (envio.length > 0) {
+        this.direccionEnvioId.set(envio[0].id);
+      }
+      if (facturacion.length > 0) {
+        this.direccionFacturacionId.set(facturacion[0].id);
+      }
+    });
+  }
+
+  protected textoDireccion(direccion: Direccion): string {
+    return (
+      direccion.direccion +
+      ', ' +
+      direccion.cp +
+      ' ' +
+      direccion.municipio +
+      ' (' +
+      direccion.provincia +
+      ')'
+    );
   }
 
   protected quitar(indice: number): void {
