@@ -146,61 +146,51 @@
                 <dt class="datos__nombre">Total</dt>
                 <dd class="datos__valor">{{ euros.format(pedido.importeFinal) }}</dd>
               </div>
+              <div class="datos__fila">
+                <dt class="datos__nombre">Estado</dt>
+                <dd class="datos__valor">
+                  <span [class]="'estado estado--' + pedido.estado">
+                    {{ nombresEstado[pedido.estado] }}
+                  </span>
+                </dd>
+              </div>
             </dl>
-            <div class="campo">
-              <label class="campo__etiqueta" for="revision-estado">Estado</label>
-              <select
-                class="campo__control"
-                id="revision-estado"
-                #nuevoSelect
-                (change)="estadoNuevo.set($any(nuevoSelect.value))"
-              >
-                @for (estado of estados; track estado) {
-                  <option [value]="estado" [selected]="estado === estadoNuevo()">
-                    {{ nombresEstado[estado] }}
-                  </option>
-                }
-              </select>
-            </div>
-            <div class="campo">
-              <label class="campo__etiqueta" for="revision-motivo">Motivo de rechazo</label>
-              <textarea
-                class="campo__control"
-                id="revision-motivo"
-                rows="3"
-                [value]="motivo()"
-                (input)="motivo.set($any($event.target).value)"
-              ></textarea>
-            </div>
+            @if (pedido.estado === 'pendiente') {
+              <div class="campo">
+                <label class="campo__etiqueta" for="revision-motivo">Motivo de rechazo</label>
+                <textarea
+                  class="campo__control"
+                  id="revision-motivo"
+                  rows="3"
+                  [value]="motivo()"
+                  (input)="motivo.set($any($event.target).value)"
+                ></textarea>
+              </div>
+            }
           </div>
         </div>
 
         <div class="acciones">
-          <button
-            class="boton boton--primario"
-            type="button"
-            [disabled]="pedido.estado !== 'pendiente'"
-            (click)="cambiarEstado('aceptado')"
-          >
-            Aceptar
-          </button>
-          <button
-            class="boton boton--secundario"
-            type="button"
-            [disabled]="pedido.estado !== 'pendiente' || !motivo().trim()"
-            title="Escribe antes el motivo del rechazo"
-            (click)="cambiarEstado('rechazado')"
-          >
-            Rechazar
-          </button>
-          <button
-            class="boton boton--secundario"
-            type="button"
-            [disabled]="estadoNuevo() === pedido.estado"
-            (click)="cambiarEstado(estadoNuevo())"
-          >
-            Guardar estado
-          </button>
+          @if (pedido.estado === 'pendiente') {
+            <button class="boton boton--primario" type="button" (click)="cambiarEstado('aceptado')">
+              Aceptar
+            </button>
+            <button
+              class="boton boton--secundario"
+              type="button"
+              [disabled]="!motivo().trim()"
+              title="Escribe antes el motivo del rechazo"
+              (click)="cambiarEstado('rechazado')"
+            >
+              Rechazar
+            </button>
+          }
+          @let siguiente = siguienteEstado(pedido.estado);
+          @if (siguiente) {
+            <button class="boton boton--primario" type="button" (click)="cambiarEstado(siguiente)">
+              Pasar a «{{ nombresEstado[siguiente] }}»
+            </button>
+          }
           <button class="boton boton--secundario" type="button" (click)="imprimir()">
             Imprimir ficha
           </button>

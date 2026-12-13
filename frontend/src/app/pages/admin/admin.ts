@@ -57,10 +57,7 @@ export class Admin implements OnInit {
     ),
   );
 
-  // Al cambiar de pedido, el desplegable vuelve a su estado y el motivo se vacía.
-  protected readonly estadoNuevo = linkedSignal<EstadoPedido>(
-    () => this.seleccionado()?.estado ?? 'pendiente',
-  );
+  // Al cambiar de pedido, el motivo se vacía.
   protected readonly motivo = linkedSignal({ source: this.seleccionadoId, computation: () => '' });
 
   ngOnInit(): void {
@@ -93,6 +90,17 @@ export class Admin implements OnInit {
 
   protected cambiarFiltroEstado(valor: string): void {
     this.filtroEstado.set(valor as EstadoPedido | '');
+  }
+
+  protected siguienteEstado(estado: EstadoPedido): EstadoPedido | null {
+    if (estado === 'aceptado') {
+      return 'en_produccion';
+    } else if (estado === 'en_produccion') {
+      return 'finalizado';
+    } else if (estado === 'finalizado') {
+      return 'entregado';
+    }
+    return null;
   }
 
   protected cambiarEstado(estado: EstadoPedido): void {
