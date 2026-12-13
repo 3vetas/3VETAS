@@ -12,6 +12,7 @@
     display: grid;
     grid-template-columns: 280px 1fr;
     gap: var(--espacio-lg);
+    margin-left: var(--espacio-lg);
     align-items: start;
 }
 
