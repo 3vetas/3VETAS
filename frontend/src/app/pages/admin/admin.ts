@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { ID_USUARIO_TALLER } from '../../mocks/pedidos';
 import { EstadoPedido, NOMBRES_ESTADO, numeroPedido, PedidoCompleto } from '../../models/pedido';
+import { NOMBRES_ROL, Rol, Usuario } from '../../models/usuario';
 import { Catalogo } from '../../services/catalogo';
 import { PedidosService } from '../../services/pedidos';
 import { UsuariosService } from '../../services/usuarios';
@@ -17,13 +18,14 @@ import { UsuariosService } from '../../services/usuarios';
 })
 export class Admin implements OnInit {
   private readonly pedidosService = inject(PedidosService);
+  private readonly usuariosService = inject(UsuariosService);
 
   // Los cambios de estado solo se guardan en la página hasta que exista
   // PATCH /api/pedidos/{id}/estado.
   protected readonly pedidos = signal<PedidoCompleto[]>([]);
-  protected readonly usuarios = toSignal(inject(UsuariosService).obtenerUsuarios(), {
-    initialValue: [],
-  });
+  protected readonly usuarios = signal<Usuario[]>([]);
+  protected readonly roles = signal<Rol[]>([]);
+  protected readonly nombresRol = NOMBRES_ROL;
   protected readonly tableros = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
 
   protected readonly estados = Object.keys(NOMBRES_ESTADO) as EstadoPedido[];
@@ -61,6 +63,13 @@ export class Admin implements OnInit {
   protected readonly motivo = linkedSignal({ source: this.seleccionadoId, computation: () => '' });
 
   ngOnInit(): void {
+    this.usuariosService.obtenerUsuarios().subscribe((usuarios) => {
+      this.usuarios.set(usuarios);
+    });
+    this.usuariosService.obtenerRoles().subscribe((roles) => {
+      this.roles.set(roles);
+    });
+
     this.pedidosService.obtenerPedidos().subscribe((pedidos) => {
       this.pedidos.set(pedidos);
 
@@ -127,6 +136,23 @@ export class Admin implements OnInit {
           : p,
       ),
     );
+  }
+
+  protected cambiarRol(usuario: Usuario, rolId: string): void {
+    this.usuariosService.cambiarRol(usuario.id, Number(rolId)).subscribe((cambiado) => {
+      if (!cambiado) {
+        return;
+      }
+      const usuarios: Usuario[] = [];
+      for (const u of this.usuarios()) {
+        if (u.id === cambiado.id) {
+          usuarios.push(cambiado);
+        } else {
+          usuarios.push(u);
+        }
+      }
+      this.usuarios.set(usuarios);
+    });
   }
 
   protected imprimir(): void {

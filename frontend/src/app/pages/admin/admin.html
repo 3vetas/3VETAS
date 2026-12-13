@@ -237,10 +237,6 @@
 
     <section class="seccion" id="usuarios">
       <h2 class="seccion__titulo">Usuarios y roles</h2>
-      <!-- Pendiente: el formulario de usuario. -->
-      <div class="acciones">
-        <button class="boton boton--secundario" type="button" disabled>+ Nuevo usuario</button>
-      </div>
       <table class="tabla">
         <thead>
           <tr>
@@ -248,19 +244,28 @@
             <th scope="col">Correo</th>
             <th scope="col">Rol</th>
             <th scope="col">Activo</th>
-            <th scope="col"><span class="oculto">Acción</span></th>
           </tr>
         </thead>
         <tbody>
-          @for (usuario of usuarios(); track usuario.email) {
+          @for (usuario of usuarios(); track usuario.id) {
             <tr>
               <td>{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</td>
               <td>{{ usuario.email }}</td>
-              <td>{{ usuario.rol.nombre }}</td>
-              <td>{{ usuario.activo ? 'Sí' : 'No' }}</td>
-              <td class="tabla__accion">
-                <button class="boton boton--secundario" type="button" disabled>Editar</button>
+              <td>
+                <select
+                  class="campo__control"
+                  #rolSelect
+                  [attr.aria-label]="'Rol de ' + usuario.email"
+                  (change)="cambiarRol(usuario, rolSelect.value)"
+                >
+                  @for (rol of roles(); track rol.id) {
+                    <option [value]="rol.id" [selected]="rol.id === usuario.rol.id">
+                      {{ nombresRol[rol.nombre] }}
+                    </option>
+                  }
+                </select>
               </td>
+              <td>{{ usuario.activo ? 'Sí' : 'No' }}</td>
             </tr>
           }
         </tbody>
