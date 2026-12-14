@@ -102,7 +102,15 @@
           </article>
         </li>
       } @empty {
-        <li class="seccion__vacio">No hay tableros con estos filtros.</li>
+        @if (cargando()) {
+          <li class="seccion__vacio">Cargando el catálogo…</li>
+        } @else if (sinSesion()) {
+          <li class="aviso">
+            <a routerLink="/login">Inicia sesión</a> para ver los tableros del catálogo.
+          </li>
+        } @else {
+          <li class="seccion__vacio">No hay tableros con estos filtros.</li>
+        }
       }
     </ul>
 

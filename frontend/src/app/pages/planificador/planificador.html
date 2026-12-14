@@ -4,6 +4,12 @@
   proyecto, cada uno con sus piezas.
 </p>
 
+@if (sinSesion()) {
+  <p class="aviso">
+    <a routerLink="/login">Inicia sesión</a> para elegir los tableros del catálogo.
+  </p>
+}
+
 <section class="seccion proyecto">
   <h2 class="seccion__titulo">Proyecto</h2>
   <div class="campo">

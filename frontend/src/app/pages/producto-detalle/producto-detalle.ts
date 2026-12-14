@@ -21,7 +21,18 @@ import {
 export class ProductoDetalle {
   readonly id = input.required<string>();
 
-  private readonly tableros = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
+  private readonly catalogo = inject(Catalogo);
+  private readonly tablerosCargados = toSignal(this.catalogo.obtenerTableros());
+  protected readonly cargando = computed(() => this.tablerosCargados() === undefined);
+  protected readonly sinSesion = this.catalogo.sinSesion;
+
+  private readonly tableros = computed(() => {
+    const tableros = this.tablerosCargados();
+    if (tableros === undefined) {
+      return [];
+    }
+    return tableros;
+  });
 
   protected readonly tablero = computed(() => buscarTablero(this.tableros(), Number(this.id())));
 

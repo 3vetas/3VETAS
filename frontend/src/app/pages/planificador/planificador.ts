@@ -20,6 +20,7 @@ import {
   SchemaPath,
   validate,
 } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCompleto } from '../../models/catalogo';
@@ -46,7 +47,7 @@ interface Material extends MaterialCompleto {
 }
 
 @Component({
-  imports: [FormField, FormRoot, PlanoCorte],
+  imports: [FormField, FormRoot, PlanoCorte, RouterLink],
   selector: 'app-planificador',
   styleUrl: './planificador.css',
   templateUrl: './planificador.html',
@@ -56,6 +57,8 @@ export class Planificador implements OnInit {
   private readonly catalogo = toSignal(this.catalogoService.obtenerTableros(), {
     initialValue: [],
   });
+
+  protected readonly sinSesion = this.catalogoService.sinSesion;
 
   readonly tablero = input<string>();
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));

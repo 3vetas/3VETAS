@@ -16,8 +16,18 @@ const TABLEROS_POR_PAGINA = 8;
   templateUrl: './productos.html',
 })
 export class Productos {
-  private readonly tableros = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
-  private readonly activos = computed(() => this.tableros().filter((t) => t.activo));
+  private readonly catalogo = inject(Catalogo);
+  private readonly tableros = toSignal(this.catalogo.obtenerTableros());
+  protected readonly cargando = computed(() => this.tableros() === undefined);
+  protected readonly sinSesion = this.catalogo.sinSesion;
+
+  private readonly activos = computed(() => {
+    const tableros = this.tableros();
+    if (tableros === undefined) {
+      return [];
+    }
+    return tableros.filter((t) => t.activo);
+  });
 
   // Opciones de los desplegables, sacadas del propio catálogo. 0 significa «todos».
   protected readonly tipos = computed(() => sinRepetir(this.activos().map((t) => t.tipoTablero)));
