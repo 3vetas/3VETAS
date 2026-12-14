@@ -19,6 +19,10 @@ export interface Persona {
   dni: string;
 }
 
+export interface LoginResponse {
+  requiereVerificacion: boolean;
+}
+
 export interface Direccion {
   id: number;
   tipo: 'envio' | 'facturacion';

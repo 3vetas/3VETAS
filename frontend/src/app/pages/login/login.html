@@ -1,37 +1,83 @@
 <section class="seccion acceso">
   <h1 class="seccion__titulo">Iniciar sesión</h1>
   <article class="tarjeta acceso__tarjeta">
-    <form class="formulario" [formRoot]="loginForm">
-      <div class="campo">
-        <label class="campo__etiqueta" for="login-correo">Correo electrónico</label>
-        <input
-          class="campo__control"
-          id="login-correo"
-          type="email"
-          autocomplete="email"
-          [formField]="loginForm.correo"
-        />
-        @if (loginForm.correo().touched() && loginForm.correo().invalid()) {
-          <small class="campo__error">{{ loginForm.correo().errors()[0].message }}</small>
+    @if (paso() === 'credenciales') {
+      <form class="formulario" [formRoot]="loginForm">
+        <div class="campo">
+          <label class="campo__etiqueta" for="login-correo">Correo electrónico</label>
+          <input
+            class="campo__control"
+            id="login-correo"
+            type="email"
+            autocomplete="email"
+            [formField]="loginForm.correo"
+          />
+          @if (loginForm.correo().touched() && loginForm.correo().invalid()) {
+            <small class="campo__error">{{ loginForm.correo().errors()[0].message }}</small>
+          }
+        </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="login-contrasena">Contraseña</label>
+          <input
+            class="campo__control"
+            id="login-contrasena"
+            type="password"
+            autocomplete="current-password"
+            [formField]="loginForm.contrasena"
+          />
+          @if (loginForm.contrasena().touched() && loginForm.contrasena().invalid()) {
+            <small class="campo__error">{{ loginForm.contrasena().errors()[0].message }}</small>
+          }
+        </div>
+        @if (errorApi()) {
+          <p class="aviso aviso--error">{{ errorApi() }}</p>
         }
-      </div>
-      <div class="campo">
-        <label class="campo__etiqueta" for="login-contrasena">Contraseña</label>
-        <input
-          class="campo__control"
-          id="login-contrasena"
-          type="password"
-          autocomplete="current-password"
-          [formField]="loginForm.contrasena"
-        />
-        @if (loginForm.contrasena().touched() && loginForm.contrasena().invalid()) {
-          <small class="campo__error">{{ loginForm.contrasena().errors()[0].message }}</small>
+        <button
+          class="boton boton--primario boton--bloque"
+          type="submit"
+          [disabled]="loginForm().submitting()"
+        >
+          Entrar
+        </button>
+      </form>
+      <!-- Pendiente: recuperar la contraseña. -->
+      <p class="acceso__enlace"><a routerLink="/login">¿Olvidaste tu contraseña?</a></p>
+      <p class="acceso__enlace">¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
+    } @else {
+      <form class="formulario" [formRoot]="codigoForm">
+        <p class="acceso__aviso">
+          Te hemos enviado un código de 6 números a
+          <strong>{{ loginForm.correo().value() }}</strong
+          >. Caduca en 5 minutos.
+        </p>
+        <div class="campo">
+          <label class="campo__etiqueta" for="login-codigo">Código de verificación</label>
+          <input
+            class="campo__control acceso__codigo"
+            id="login-codigo"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            placeholder="______"
+            [formField]="codigoForm.codigo"
+          />
+          @if (codigoForm.codigo().touched() && codigoForm.codigo().invalid()) {
+            <small class="campo__error">{{ codigoForm.codigo().errors()[0].message }}</small>
+          }
+        </div>
+        @if (errorApi()) {
+          <p class="aviso aviso--error">{{ errorApi() }}</p>
         }
-      </div>
-      <button class="boton boton--primario boton--bloque" type="submit">Entrar</button>
-    </form>
-    <!-- Pendiente: recuperar la contraseña. -->
-    <p class="acceso__enlace"><a routerLink="/login">¿Olvidaste tu contraseña?</a></p>
-    <p class="acceso__enlace">¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
+        <button
+          class="boton boton--primario boton--bloque"
+          type="submit"
+          [disabled]="codigoForm().submitting()"
+        >
+          Entrar
+        </button>
+        <button class="boton boton--secundario boton--bloque" type="button" (click)="volver()">
+          Volver
+        </button>
+      </form>
+    }
   </article>
 </section>
