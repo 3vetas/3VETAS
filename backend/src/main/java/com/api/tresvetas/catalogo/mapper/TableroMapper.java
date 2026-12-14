@@ -12,6 +12,8 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 /**
+ * Representa mapper de conversión entre modelos TableroMapper del dominio catalogo. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @Mapper(componentModel = "spring")
@@ -23,6 +25,7 @@ public interface TableroMapper {
     @Mapping(target = "formato", ignore = true)
     @Mapping(target = "grosor", ignore = true)
     @Mapping(target = "stockActual", ignore = true)
+    @Mapping(target = "activo", defaultValue = "true")
     Tablero toEntity(TableroRequestDTO dto);
 
     @Mapping(target = "tipoTableroId", source = "tipoTablero.id")

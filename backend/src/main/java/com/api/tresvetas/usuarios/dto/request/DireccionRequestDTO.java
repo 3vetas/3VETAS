@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Representa DTO de entrada para solicitudes DireccionRequestDTO del dominio usuarios. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @Getter

@@ -12,6 +12,8 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 /**
+ * Representa mapper de conversión entre modelos ProyectoMapper del dominio proyectos. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @Mapper(componentModel = "spring", uses = TableroProyectoMapper.class)
@@ -19,6 +21,7 @@ public interface ProyectoMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "usuario", ignore = true)
+    @Mapping(target = "estado", ignore = true)
     @Mapping(target = "fechaCreacion", ignore = true)
     @Mapping(target = "fechaModificacion", ignore = true)
     @Mapping(target = "tableros", ignore = true)
@@ -29,6 +32,7 @@ public interface ProyectoMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "usuario", ignore = true)
+    @Mapping(target = "estado", ignore = true)
     @Mapping(target = "fechaCreacion", ignore = true)
     @Mapping(target = "fechaModificacion", ignore = true)
     @Mapping(target = "tableros", ignore = true)
@@ -43,6 +47,7 @@ public interface ProyectoMapper {
     )
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "usuario", ignore = true)
+    @Mapping(target = "estado", ignore = true)
     @Mapping(target = "fechaCreacion", ignore = true)
     @Mapping(target = "fechaModificacion", ignore = true)
     @Mapping(target = "tableros", ignore = true)

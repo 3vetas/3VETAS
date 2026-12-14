@@ -12,6 +12,8 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 /**
+ * Representa mapper de conversión entre modelos PedidoMapper del dominio pedidos. Su comportamiento se define por sus operaciones y relaciones declaradas en esta clase.
+ *
  * @author Jabier Zurro Aduriz
  */
 @Mapper(
@@ -29,6 +31,7 @@ public interface PedidoMapper {
     @Mapping(target = "direccionEnvio", ignore = true)
     @Mapping(target = "direccionFacturacion", ignore = true)
     @Mapping(target = "estado", ignore = true)
+    @Mapping(target = "costeCorte", ignore = true)
     @Mapping(target = "baseImponible", ignore = true)
     @Mapping(target = "descuento", ignore = true)
     @Mapping(target = "importeIva", ignore = true)
@@ -51,6 +54,7 @@ public interface PedidoMapper {
     @Mapping(target = "direccionEnvio", ignore = true)
     @Mapping(target = "direccionFacturacion", ignore = true)
     @Mapping(target = "estado", ignore = true)
+    @Mapping(target = "costeCorte", ignore = true)
     @Mapping(target = "baseImponible", ignore = true)
     @Mapping(target = "descuento", ignore = true)
     @Mapping(target = "importeIva", ignore = true)
@@ -70,6 +74,7 @@ public interface PedidoMapper {
     @Mapping(target = "direccionEnvio", ignore = true)
     @Mapping(target = "direccionFacturacion", ignore = true)
     @Mapping(target = "estado", ignore = true)
+    @Mapping(target = "costeCorte", ignore = true)
     @Mapping(target = "baseImponible", ignore = true)
     @Mapping(target = "descuento", ignore = true)
     @Mapping(target = "importeIva", ignore = true)

@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Describe el DTO de actualización completa DocumentoUpdateDTO del dominio documentos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -52,6 +53,10 @@ public class DocumentoUpdateDTO {
     private String rutaArchivo;
 
     @AssertTrue(message = "El documento debe pertenecer a una optimización o a un pedido, pero no a ambos")
+    /**
+     * Ejecuta la operación isReferenciaValida definida por este componente.
+     * @return resultado de la operación
+     */
     public boolean isReferenciaValida() {
         return (optimizacionId != null) != (pedidoId != null);
     }

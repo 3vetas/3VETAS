@@ -1,10 +1,8 @@
-
 package com.api.tresvetas.proyectos.dto.request;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -12,8 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 /**
+ * Describe el DTO de solicitud ProyectoRequestDTO del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -23,20 +21,12 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ProyectoRequestDTO {
 
-    @NotNull
-    @Positive
-    private Integer usuarioId;
-
     @NotBlank
     @Size(max = 150)
     private String nombre;
 
     private String descripcion;
 
-    @NotBlank
-    @Size(max = 40)
-    private String estado;
-
     @Valid
-    private List<TableroProyectoRequestDTO> tableros;
+    private List<@NotNull TableroProyectoRequestDTO> tableros;
 }

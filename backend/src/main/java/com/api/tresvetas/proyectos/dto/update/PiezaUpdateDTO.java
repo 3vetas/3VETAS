@@ -1,4 +1,3 @@
-
 package com.api.tresvetas.proyectos.dto.update;
 
 import jakarta.validation.constraints.DecimalMin;
@@ -12,8 +11,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 /**
+ * Describe el DTO de actualización completa PiezaUpdateDTO del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
@@ -22,10 +21,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PiezaUpdateDTO {
-
-    @NotNull
-    @Positive
-    private Integer id;
 
     @Size(max = 255)
     private String descripcion;

@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Describe el entidad persistente Grosor del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

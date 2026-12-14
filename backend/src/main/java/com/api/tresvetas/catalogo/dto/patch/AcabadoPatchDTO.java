@@ -9,6 +9,7 @@ import lombok.Setter;
 
 
 /**
+ * Describe el DTO de actualización parcial AcabadoPatchDTO del dominio catalogo y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

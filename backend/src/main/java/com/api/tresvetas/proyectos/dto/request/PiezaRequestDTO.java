@@ -1,4 +1,3 @@
-
 package com.api.tresvetas.proyectos.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
@@ -14,6 +13,7 @@ import lombok.Setter;
 
 
 /**
+ * Describe el DTO de solicitud PiezaRequestDTO del dominio proyectos y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */

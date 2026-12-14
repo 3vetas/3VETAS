@@ -17,6 +17,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
+ * Describe el entidad persistente DistribucionPieza del dominio optimizaciones y su papel en la API.
  *
  * @author Jabier Zurro Aduriz
  */
