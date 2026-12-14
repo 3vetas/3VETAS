@@ -4,12 +4,18 @@
 # Parar:     docker compose down
 # Borrar tambien la base de datos (para que Flyway la cree de cero): docker compose down -v
 #
+# Datos de prueba (solo la primera vez, cuando la API ya ha arrancado y Flyway ha creado las tablas):
+#   docker exec -i tresvetas-mysql mysql -utresvetas -ptresvetas 3vetas < backend/src/main/resources/db/datos-prueba.sql
+#
 # Cuando arranque:
-#   - Swagger:     http://localhost:8080/api/swagger-ui/index.html  (usuario admin / admin)
+#   - Swagger:     http://localhost:8080/api/swagger-ui/index.html
 #   - Health:      http://localhost:8080/api/system/health
 #   - phpMyAdmin:  http://localhost:8081
 #
-# Las contraseñas son solo para probar en local, no son las de produccion.
+# El login manda el codigo del doble factor con Gmail. Las credenciales van en un fichero .env
+# en la raiz (no se sube a git), copiando .env.example. Sin ellas la API arranca, pero el login falla.
+#
+# Las contraseñas y la clave JWT son solo para probar en local, no son las de produccion.
 
 services:
 
@@ -47,10 +53,12 @@ services:
       DB_PASSWORD: tresvetas
       # El frontend de Angular va en el puerto 4200
       CORS_ALLOWED_ORIGINS: http://localhost:4200
-      FRONTEND_URL: http://localhost:4200
-      # Usuario para entrar en Swagger mientras no este hecho el login con JWT
-      SPRING_SECURITY_USER_NAME: admin
-      SPRING_SECURITY_USER_PASSWORD: admin
+      # La API pide una clave en Base64 de al menos 32 bytes
+      JWT_SECRET: dizIdwwMJS4VSdDHqva3CvaLry0ClVEq/7G9Syd7IMAdRNDti8mT+wMLZdsxGd6e
+      GMAIL_SENDER: ${GMAIL_SENDER:-}
+      GMAIL_CLIENT_ID: ${GMAIL_CLIENT_ID:-}
+      GMAIL_CLIENT_SECRET: ${GMAIL_CLIENT_SECRET:-}
+      GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:-}
     ports:
       - "8080:8080"
     depends_on:
