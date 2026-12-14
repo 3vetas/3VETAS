@@ -19,6 +19,17 @@ export interface Persona {
   dni: string;
 }
 
+export interface RegistroRequest {
+  email: string;
+  password: string;
+  persona: {
+    nombre: string;
+    apellidos: string;
+    telefono: string | null;
+    dni: string | null;
+  };
+}
+
 export interface LoginResponse {
   requiereVerificacion: boolean;
 }

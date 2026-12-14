@@ -3,7 +3,7 @@ import { inject, Service, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../models/api';
-import { LoginResponse, Usuario } from '../models/usuario';
+import { LoginResponse, RegistroRequest, Usuario } from '../models/usuario';
 
 @Service()
 export class AuthService {
@@ -14,6 +14,10 @@ export class AuthService {
   // Cualquier respuesta de la API deja la cookie XSRF-TOKEN, y sin ella los POST dan 403.
   pedirCookieCsrf(): Observable<ApiResponse<unknown>> {
     return this.http.get<ApiResponse<unknown>>('/api/system/health');
+  }
+
+  registrar(datos: RegistroRequest): Observable<ApiResponse<Usuario>> {
+    return this.http.post<ApiResponse<Usuario>>('/api/auth/register', datos);
   }
 
   login(email: string, password: string): Observable<ApiResponse<LoginResponse>> {
