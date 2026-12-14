@@ -1,6 +1,9 @@
 <section class="seccion acceso">
   <h1 class="seccion__titulo">Iniciar sesión</h1>
   <article class="tarjeta acceso__tarjeta">
+    @if (aviso()) {
+      <p class="aviso">{{ aviso() }}</p>
+    }
     @if (paso() === 'credenciales') {
       <form class="formulario" [formRoot]="loginForm">
         <div class="campo">
@@ -64,6 +67,9 @@
             <small class="campo__error">{{ codigoForm.codigo().errors()[0].message }}</small>
           }
         </div>
+        @if (avisoReenvio()) {
+          <p class="aviso">{{ avisoReenvio() }}</p>
+        }
         @if (errorApi()) {
           <p class="aviso aviso--error">{{ errorApi() }}</p>
         }
@@ -73,6 +79,13 @@
           [disabled]="codigoForm().submitting()"
         >
           Entrar
+        </button>
+        <button
+          class="boton boton--secundario boton--bloque"
+          type="button"
+          (click)="reenviarCodigo()"
+        >
+          Reenviar código
         </button>
         <button class="boton boton--secundario boton--bloque" type="button" (click)="volver()">
           Volver

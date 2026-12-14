@@ -15,6 +15,6 @@ export class App implements OnInit {
   private readonly authService = inject(AuthService);
 
   ngOnInit(): void {
-    this.authService.cargarUsuario();
+    this.authService.comprobarSesion().subscribe();
   }
 }

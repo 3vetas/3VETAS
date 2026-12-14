@@ -18,6 +18,8 @@ export class Login implements OnInit {
 
   protected readonly paso = signal<'credenciales' | 'codigo'>('credenciales');
   protected readonly errorApi = signal('');
+  protected readonly avisoReenvio = signal('');
+  protected readonly aviso = this.authService.aviso;
 
   private readonly credenciales = signal({ correo: '', contrasena: '' });
   protected readonly loginForm = form(
@@ -36,6 +38,7 @@ export class Login implements OnInit {
               this.authService.login(this.credenciales().correo, this.credenciales().contrasena),
             );
             this.codigoForm().reset({ codigo: '' });
+            this.avisoReenvio.set('');
             this.paso.set('codigo');
           } catch (error) {
             this.errorApi.set(mensajeDeError(error));
@@ -62,6 +65,7 @@ export class Login implements OnInit {
             );
             const usuario = respuesta.data;
             this.authService.usuario.set(usuario);
+            this.authService.aviso.set('');
 
             if (usuario.rol.nombre === 'USUARIO') {
               this.router.navigateByUrl('/');
@@ -80,6 +84,19 @@ export class Login implements OnInit {
     this.authService.pedirCookieCsrf().subscribe({
       error: () => {
         this.errorApi.set('No se ha podido conectar con el servidor. Inténtalo más tarde.');
+      },
+    });
+  }
+
+  protected reenviarCodigo(): void {
+    this.errorApi.set('');
+    this.avisoReenvio.set('');
+    this.authService.login(this.credenciales().correo, this.credenciales().contrasena).subscribe({
+      next: () => {
+        this.avisoReenvio.set('Te hemos enviado un código nuevo.');
+      },
+      error: (error) => {
+        this.errorApi.set(mensajeDeError(error));
       },
     });
   }

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 
 import { ApiResponse } from '../models/api';
 import { LoginResponse, RegistroRequest, Usuario } from '../models/usuario';
@@ -10,6 +10,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
 
   readonly usuario = signal<Usuario | null>(null);
+  readonly aviso = signal('');
 
   // Cualquier respuesta de la API deja la cookie XSRF-TOKEN, y sin ella los POST dan 403.
   pedirCookieCsrf(): Observable<ApiResponse<unknown>> {
@@ -34,16 +35,28 @@ export class AuthService {
     });
   }
 
-  // Si la cookie de la sesión sigue valiendo, la API devuelve el usuario. Si no, da 401.
-  cargarUsuario(): void {
-    this.http.get<ApiResponse<Usuario>>('/api/usuarios/me').subscribe({
-      next: (respuesta) => {
+  // Si ya sabemos quién es, no pregunta a la API. Si no, la API devuelve el usuario cuando la
+  // cookie de la sesión sigue valiendo, y da 401 cuando no.
+  comprobarSesion(): Observable<Usuario | null> {
+    const usuario = this.usuario();
+    if (usuario) {
+      return of(usuario);
+    }
+    return this.http.get<ApiResponse<Usuario>>('/api/usuarios/me').pipe(
+      map((respuesta) => {
         this.usuario.set(respuesta.data);
-      },
-      error: () => {
+        return respuesta.data;
+      }),
+      catchError(() => {
         this.usuario.set(null);
-      },
-    });
+        return of(null);
+      }),
+    );
+  }
+
+  sesionCaducada(): void {
+    this.usuario.set(null);
+    this.aviso.set('Tu sesión ha caducado. Vuelve a iniciar sesión.');
   }
 
   logout(): Observable<ApiResponse<void>> {
