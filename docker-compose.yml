@@ -12,8 +12,9 @@
 #   - Health:      http://localhost:8080/api/system/health
 #   - phpMyAdmin:  http://localhost:8081
 #
-# El login manda el codigo del doble factor con Gmail. Las credenciales van en un fichero .env
-# en la raiz (no se sube a git), copiando .env.example. Sin ellas la API arranca, pero el login falla.
+# El login manda el codigo del doble factor por correo. En local los correos no se envian: los
+# recoge un Gmail falso y salen en su log. Para ver el codigo:
+#   docker logs -f tresvetas-gmail-falso
 #
 # Las contraseñas y la clave JWT son solo para probar en local, no son las de produccion.
 
@@ -55,15 +56,28 @@ services:
       CORS_ALLOWED_ORIGINS: http://localhost:4200
       # La API pide una clave en Base64 de al menos 32 bytes
       JWT_SECRET: dizIdwwMJS4VSdDHqva3CvaLry0ClVEq/7G9Syd7IMAdRNDti8mT+wMLZdsxGd6e
-      GMAIL_SENDER: ${GMAIL_SENDER:-}
-      GMAIL_CLIENT_ID: ${GMAIL_CLIENT_ID:-}
-      GMAIL_CLIENT_SECRET: ${GMAIL_CLIENT_SECRET:-}
-      GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:-}
+      # Los correos van al Gmail falso (ver el servicio gmail-falso)
+      GMAIL_SENDER: no-responder@3vetas.local
+      GMAIL_CLIENT_ID: falso
+      GMAIL_CLIENT_SECRET: falso
+      GMAIL_REFRESH_TOKEN: falso
+      APP_MAIL_GMAIL_TOKENURI: http://gmail-falso:8025/token
+      APP_MAIL_GMAIL_APIBASEURL: http://gmail-falso:8025/gmail/v1
     ports:
       - "8080:8080"
     depends_on:
       mysql:
         condition: service_healthy
+      gmail-falso:
+        condition: service_started
+
+  # Gmail falso: escribe en su log los correos que manda la API (docker/gmail-falso/servidor.py)
+  gmail-falso:
+    image: python:3.13-alpine
+    container_name: tresvetas-gmail-falso
+    command: python -u /app/servidor.py
+    volumes:
+      - ./docker/gmail-falso:/app:ro
 
   # Para ver las tablas que crea Flyway
   phpmyadmin:
