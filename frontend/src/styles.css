@@ -947,7 +947,7 @@ background-color: var(--color-blanco);
   .panel__menu {
     position: static;
   }
-
+}
 @media (max-width: 768px) {
   .rejilla--2,
   .rejilla--3,
@@ -987,6 +987,8 @@ background-color: var(--color-blanco);
     text-align: left;
   }
 }
+<<<<<<< HEAD
+=======
 }
 
 /* ==========================================================
@@ -1004,3 +1006,4 @@ background-color: var(--color-blanco);
     color: var(--color-texto-contraste);
     align-content: center;
   }
+>>>>>>> 8c04c781de84a8045cca6d77f542dbef7c822b93
