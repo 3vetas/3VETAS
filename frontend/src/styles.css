@@ -898,7 +898,7 @@ dialog {
   .panel__menu {
     position: static;
   }
-
+}
 @media (max-width: 768px) {
   .rejilla--2,
   .rejilla--3,
@@ -937,5 +937,4 @@ dialog {
   .datos__valor {
     text-align: left;
   }
-}
 }

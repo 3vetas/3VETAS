@@ -1,4 +1,4 @@
-<h1>Planificador de cortes</h1>
+<h1 class="seccion__titulo">Planificador de cortes</h1>
 <p class="planificador__intro">
   Añade las piezas que necesitas. Cada material tiene su propia distribución, con los formatos de
   tablero en los que se pueden cortar y lo que cuesta cada uno.
@@ -7,7 +7,7 @@
 <div class="planificador">
   <div class="planificador__lateral">
     <section class="seccion piezas">
-      <h2 class="seccion__titulo">Piezas (mm)</h2>
+      <h2 class="seccion__subtitulo">Piezas (mm)</h2>
       <button class="boton boton--primario boton--bloque" type="button" (click)="abrirModal()">
         + Añadir pieza
       </button>
@@ -66,8 +66,8 @@
   <div class="planificador__principal">
     @for (bloque of bloques(); track $index; let i = $index) {
       @let material = bloque.material;
-      <section class="seccion material">
-        <h2 class="seccion__titulo">
+      <section class="seccion material panel">
+        <h2 class="seccion__subtitulo">
           {{ material.tipoTablero.nombre }} · {{ material.acabado.nombre }} ·
           {{ material.grosor.espesorMm }} mm
         </h2>
@@ -160,7 +160,7 @@
     }
 
     <section class="seccion resumen">
-      <h2 class="seccion__titulo">Resumen del proyecto</h2>
+      <h2 class="seccion__subtitulo">Resumen del proyecto</h2>
       @let total = totales();
       <dl class="datos">
         <div class="datos__fila">
