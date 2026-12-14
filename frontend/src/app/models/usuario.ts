@@ -5,6 +5,12 @@ export interface Rol {
   nombre: string;
 }
 
+export const NOMBRES_ROL: Record<string, string> = {
+  USUARIO: 'Cliente',
+  PRODUCCION: 'Producción',
+  ADMIN: 'Administración',
+};
+
 export interface Persona {
   id: number;
   nombre: string;
@@ -13,7 +19,18 @@ export interface Persona {
   dni: string;
 }
 
+export interface Direccion {
+  id: number;
+  tipo: 'envio' | 'facturacion';
+  direccion: string;
+  cp: string;
+  municipio: string;
+  provincia: string;
+  pais: string;
+}
+
 export interface Usuario {
+  id: number;
   email: string;
   rol: Rol;
   activo: boolean;

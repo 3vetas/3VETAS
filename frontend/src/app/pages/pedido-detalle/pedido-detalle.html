@@ -40,6 +40,14 @@
           <dd class="datos__valor">{{ totalPiezas() }} · {{ totalTableros() }}</dd>
         </div>
         <div class="datos__fila">
+          <dt class="datos__nombre">Material</dt>
+          <dd class="datos__valor">{{ euros.format(pedido.baseImponible - pedido.costeCorte) }}</dd>
+        </div>
+        <div class="datos__fila">
+          <dt class="datos__nombre">Corte</dt>
+          <dd class="datos__valor">{{ euros.format(pedido.costeCorte) }}</dd>
+        </div>
+        <div class="datos__fila">
           <dt class="datos__nombre">Base imponible</dt>
           <dd class="datos__valor">{{ euros.format(pedido.baseImponible) }}</dd>
         </div>
@@ -54,6 +62,14 @@
       </dl>
       @if (pedido.estado === 'rechazado' && motivo()) {
         <p class="aviso aviso--error">Motivo del rechazo: {{ motivo() }}</p>
+      }
+      @if (sePuedeCancelar(pedido)) {
+        <div class="pedido__cancelar">
+          <p class="aviso">Puedes cancelar el pedido hasta las {{ horaLimite(pedido) }}.</p>
+          <button class="boton boton--secundario" type="button" (click)="cancelar()">
+            Cancelar pedido
+          </button>
+        </div>
       }
     </section>
 

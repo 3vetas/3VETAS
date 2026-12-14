@@ -94,7 +94,11 @@
             {{ euros.format(tablero.precioTablero) }}
             <span class="ficha-tablero__unidad">/ tablero</span>
           </p>
-          <a class="boton boton--primario boton--bloque" routerLink="/planificador">
+          <a
+            class="boton boton--primario boton--bloque"
+            routerLink="/planificador"
+            [queryParams]="{ tablero: tablero.id }"
+          >
             Configurar piezas y cortes a medida
           </a>
         </div>

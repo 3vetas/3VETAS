@@ -1,7 +1,7 @@
-<h1>Carrito</h1>
+<h1 class="seccion__titulo">Carrito</h1>
 
 <section class="seccion carrito">
-  <h2 class="seccion__titulo">Configuraciones</h2>
+  <h2 class="seccion__subtitulo">Configuraciones</h2>
   @if (lineas().length > 0) {
     <table class="tabla carrito__tabla">
       <thead>
@@ -41,7 +41,7 @@
 
 <div class="carrito__detalles">
   <section class="seccion comentarios">
-    <h2 class="seccion__titulo">
+    <h2 class="seccion__subtitulo">
       <label for="comentario">Comentarios para el taller</label>
     </h2>
     <textarea
@@ -55,20 +55,27 @@
   </section>
 
   <section class="seccion resumen">
-    <h2 class="seccion__titulo">Resumen económico</h2>
+    <h2 class="seccion__subtitulo">Resumen económico</h2>
     <dl class="datos">
       <div class="datos__fila">
         <dt class="datos__nombre">Material</dt>
         <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
       </div>
-      <!-- Pendiente: el coste del corte todavía no está en la base de datos. -->
       <div class="datos__fila">
         <dt class="datos__nombre">Corte</dt>
-        <dd class="datos__valor">Por definir</dd>
+        <dd class="datos__valor">{{ euros.format(costeCorte()) }}</dd>
+      </div>
+      <div class="datos__fila">
+        <dt class="datos__nombre">Base imponible</dt>
+        <dd class="datos__valor">{{ euros.format(baseImponible()) }}</dd>
+      </div>
+      <div class="datos__fila">
+        <dt class="datos__nombre">IVA (21 %)</dt>
+        <dd class="datos__valor">{{ euros.format(importeIva()) }}</dd>
       </div>
       <div class="datos__fila datos__fila--total">
         <dt class="datos__nombre">Total estimado</dt>
-        <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
+        <dd class="datos__valor">{{ euros.format(total()) }}</dd>
       </div>
     </dl>
   </section>
@@ -76,6 +83,46 @@
 
 <section class="seccion envio">
   <h2 class="seccion__titulo">Enviar solicitud</h2>
+  <div class="formulario__fila envio__direcciones">
+    <div class="campo">
+      <label class="campo__etiqueta" for="direccion-envio">Dirección de envío</label>
+      @if (direccionesEnvio().length > 0) {
+        <select
+          class="campo__control"
+          id="direccion-envio"
+          #envioSelect
+          (change)="direccionEnvioId.set(+envioSelect.value)"
+        >
+          @for (direccion of direccionesEnvio(); track direccion.id) {
+            <option [value]="direccion.id" [selected]="direccion.id === direccionEnvioId()">
+              {{ textoDireccion(direccion) }}
+            </option>
+          }
+        </select>
+      } @else {
+        <small class="campo__error">No tienes ninguna dirección de envío.</small>
+      }
+    </div>
+    <div class="campo">
+      <label class="campo__etiqueta" for="direccion-facturacion">Dirección de facturación</label>
+      @if (direccionesFacturacion().length > 0) {
+        <select
+          class="campo__control"
+          id="direccion-facturacion"
+          #facturacionSelect
+          (change)="direccionFacturacionId.set(+facturacionSelect.value)"
+        >
+          @for (direccion of direccionesFacturacion(); track direccion.id) {
+            <option [value]="direccion.id" [selected]="direccion.id === direccionFacturacionId()">
+              {{ textoDireccion(direccion) }}
+            </option>
+          }
+        </select>
+      } @else {
+        <small class="campo__error">No tienes ninguna dirección de facturación.</small>
+      }
+    </div>
+  </div>
   <p class="aviso">
     Es una solicitud, no un pedido confirmado. El taller comprobará las medidas y el material antes
     de aceptarla.

@@ -37,6 +37,10 @@
   font-weight: 700;
 }
 
+.portada__texto{
+  font-size: var(--texto-lg);
+}
+
 .portada__imagen {
   position: absolute;
   inset:0;
@@ -79,6 +83,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  margin-top: var(--espacio-lg);
   gap: var(--espacio-lg);
 }
 
@@ -108,7 +113,7 @@
 
 
 .materiales__introduccion {
-  max-width: 60rem;
+
   margin-bottom: var(--espacio-lg);
 }
 

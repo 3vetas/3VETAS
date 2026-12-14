@@ -1,3 +1,4 @@
+import { provideHttpClient, withXsrfConfiguration } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
@@ -11,6 +12,9 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       // Hace scroll a los fragmentos, como en el menú lateral del panel (/admin#pedidos).
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
+    ),
+    provideHttpClient(
+      withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ),
   ],
 };

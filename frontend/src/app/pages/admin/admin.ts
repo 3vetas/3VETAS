@@ -1,12 +1,14 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
-import { ID_USUARIO_TALLER, PEDIDOS } from '../../mocks/pedidos';
-import { USUARIOS } from '../../mocks/usuarios';
+import { ID_USUARIO_TALLER } from '../../mocks/pedidos';
 import { EstadoPedido, NOMBRES_ESTADO, numeroPedido, PedidoCompleto } from '../../models/pedido';
+import { NOMBRES_ROL, Rol, Usuario } from '../../models/usuario';
 import { Catalogo } from '../../services/catalogo';
+import { PedidosService } from '../../services/pedidos';
+import { UsuariosService } from '../../services/usuarios';
 
 @Component({
   imports: [PlanoCorte, RouterLink],
@@ -14,11 +16,16 @@ import { Catalogo } from '../../services/catalogo';
   styleUrl: './admin.css',
   templateUrl: './admin.html',
 })
-export class Admin {
-  // Datos de prueba hasta que existan GET /api/pedidos y PATCH /api/pedidos/{id}/estado.
-  // Los cambios de estado solo se guardan en la página.
-  protected readonly pedidos = signal(PEDIDOS);
-  protected readonly usuarios = USUARIOS;
+export class Admin implements OnInit {
+  private readonly pedidosService = inject(PedidosService);
+  private readonly usuariosService = inject(UsuariosService);
+
+  // Los cambios de estado solo se guardan en la página hasta que exista
+  // PATCH /api/pedidos/{id}/estado.
+  protected readonly pedidos = signal<PedidoCompleto[]>([]);
+  protected readonly usuarios = signal<Usuario[]>([]);
+  protected readonly roles = signal<Rol[]>([]);
+  protected readonly nombresRol = NOMBRES_ROL;
   protected readonly tableros = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
 
   protected readonly estados = Object.keys(NOMBRES_ESTADO) as EstadoPedido[];
@@ -39,8 +46,8 @@ export class Admin {
     );
   });
 
-  // Pedido en revisión: al principio, el primero pendiente.
-  protected readonly seleccionadoId = signal(PEDIDOS.find((p) => p.estado === 'pendiente')?.id);
+  // Pedido en revisión: al cargar la página, el primero pendiente.
+  protected readonly seleccionadoId = signal<number | undefined>(undefined);
   protected readonly seleccionado = computed(() =>
     this.pedidos().find((p) => p.id === this.seleccionadoId()),
   );
@@ -52,11 +59,29 @@ export class Admin {
     ),
   );
 
-  // Al cambiar de pedido, el desplegable vuelve a su estado y el motivo se vacía.
-  protected readonly estadoNuevo = linkedSignal<EstadoPedido>(
-    () => this.seleccionado()?.estado ?? 'pendiente',
-  );
+  // Al cambiar de pedido, el motivo se vacía.
   protected readonly motivo = linkedSignal({ source: this.seleccionadoId, computation: () => '' });
+
+  ngOnInit(): void {
+    this.usuariosService.obtenerUsuarios().subscribe((usuarios) => {
+      this.usuarios.set(usuarios);
+    });
+    this.usuariosService.obtenerRoles().subscribe((roles) => {
+      this.roles.set(roles);
+    });
+
+    this.pedidosService.obtenerPedidos().subscribe((pedidos) => {
+      this.pedidos.set(pedidos);
+
+      // Selecciona el primer pedido pendiente.
+      for (const pedido of pedidos) {
+        if (pedido.estado === 'pendiente') {
+          this.seleccionadoId.set(pedido.id);
+          break;
+        }
+      }
+    });
+  }
 
   protected materiales(pedido: PedidoCompleto): string {
     return pedido.materiales
@@ -74,6 +99,17 @@ export class Admin {
 
   protected cambiarFiltroEstado(valor: string): void {
     this.filtroEstado.set(valor as EstadoPedido | '');
+  }
+
+  protected siguienteEstado(estado: EstadoPedido): EstadoPedido | null {
+    if (estado === 'aceptado') {
+      return 'en_produccion';
+    } else if (estado === 'en_produccion') {
+      return 'finalizado';
+    } else if (estado === 'finalizado') {
+      return 'entregado';
+    }
+    return null;
   }
 
   protected cambiarEstado(estado: EstadoPedido): void {
@@ -100,6 +136,23 @@ export class Admin {
           : p,
       ),
     );
+  }
+
+  protected cambiarRol(usuario: Usuario, rolId: string): void {
+    this.usuariosService.cambiarRol(usuario.id, Number(rolId)).subscribe((cambiado) => {
+      if (!cambiado) {
+        return;
+      }
+      const usuarios: Usuario[] = [];
+      for (const u of this.usuarios()) {
+        if (u.id === cambiado.id) {
+          usuarios.push(cambiado);
+        } else {
+          usuarios.push(u);
+        }
+      }
+      this.usuarios.set(usuarios);
+    });
   }
 
   protected imprimir(): void {

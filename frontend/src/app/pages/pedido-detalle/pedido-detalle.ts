@@ -1,9 +1,14 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
-import { PEDIDOS } from '../../mocks/pedidos';
-import { NOMBRES_ESTADO, numeroPedido } from '../../models/pedido';
+import {
+  NOMBRES_ESTADO,
+  numeroPedido,
+  PedidoCompleto,
+  PLAZO_MODIFICACION_HORAS,
+} from '../../models/pedido';
+import { PedidosService } from '../../services/pedidos';
 import { NoEncontrada } from '../no-encontrada/no-encontrada';
 
 @Component({
@@ -12,12 +17,20 @@ import { NoEncontrada } from '../no-encontrada/no-encontrada';
   styleUrl: './pedido-detalle.css',
   templateUrl: './pedido-detalle.html',
 })
-export class PedidoDetalle {
+export class PedidoDetalle implements OnInit {
+  private readonly pedidosService = inject(PedidosService);
+
   // El :id de la ruta.
   readonly id = input.required<string>();
 
-  // Datos de prueba hasta que exista GET /api/pedidos/{id}.
-  protected readonly pedido = computed(() => PEDIDOS.find((p) => p.id === Number(this.id())));
+  // Se queda vacío si no existe ningún pedido con ese id.
+  protected readonly pedido = signal<PedidoCompleto | undefined>(undefined);
+
+  ngOnInit(): void {
+    this.pedidosService.obtenerPedido(Number(this.id())).subscribe((pedido) => {
+      this.pedido.set(pedido);
+    });
+  }
 
   // Cada material del proyecto con los tableros de la optimización que compró el cliente.
   protected readonly materiales = computed(() => this.pedido()?.materiales ?? []);
@@ -43,9 +56,38 @@ export class PedidoDetalle {
     dateStyle: 'short',
     timeStyle: 'short',
   });
+  private readonly formatoHora = new Intl.DateTimeFormat('es-ES', { timeStyle: 'short' });
 
   protected fecha(iso: string): string {
     return this.formatoFecha.format(new Date(iso));
+  }
+
+  protected fechaLimite(pedido: PedidoCompleto): Date {
+    const fechaPedido = new Date(pedido.fechaPedido);
+    return new Date(fechaPedido.getTime() + PLAZO_MODIFICACION_HORAS * 60 * 60 * 1000);
+  }
+
+  protected horaLimite(pedido: PedidoCompleto): string {
+    return this.formatoHora.format(this.fechaLimite(pedido));
+  }
+
+  protected sePuedeCancelar(pedido: PedidoCompleto): boolean {
+    if (pedido.estado !== 'pendiente' && pedido.estado !== 'aceptado') {
+      return false;
+    }
+    return new Date() < this.fechaLimite(pedido);
+  }
+
+  protected cancelar(): void {
+    const pedido = this.pedido();
+    if (!pedido) {
+      return;
+    }
+    this.pedidosService.cancelarPedido(pedido.id).subscribe((cancelado) => {
+      if (cancelado) {
+        this.pedido.set(cancelado);
+      }
+    });
   }
 
   protected imprimir(): void {

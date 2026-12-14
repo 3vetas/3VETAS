@@ -76,7 +76,8 @@
             <div class="acciones tarjeta-tablero__acciones">
               <a
                 class="boton boton--primario boton--bloque"
-                routerLink="/planificador">
+                routerLink="/planificador"
+                [queryParams]="{ tablero: tablero.id }">
                 Usar en planificador
               </a>
               <a
