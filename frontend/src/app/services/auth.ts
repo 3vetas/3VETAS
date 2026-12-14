@@ -29,4 +29,20 @@ export class AuthService {
       codigo: codigo,
     });
   }
+
+  // Si la cookie de la sesión sigue valiendo, la API devuelve el usuario. Si no, da 401.
+  cargarUsuario(): void {
+    this.http.get<ApiResponse<Usuario>>('/api/usuarios/me').subscribe({
+      next: (respuesta) => {
+        this.usuario.set(respuesta.data);
+      },
+      error: () => {
+        this.usuario.set(null);
+      },
+    });
+  }
+
+  logout(): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>('/api/auth/logout', {});
+  }
 }

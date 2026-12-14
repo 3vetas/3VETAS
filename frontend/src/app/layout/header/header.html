@@ -14,7 +14,23 @@
           </a>
         </li>
       }
+      @if (usuario() && usuario()!.rol.nombre !== 'USUARIO') {
+        <li class="menu__item">
+          <a class="menu__enlace" routerLink="/admin" routerLinkActive="menu__enlace--activo">
+            Panel
+          </a>
+        </li>
+      }
     </ul>
   </nav>
-  <a class="boton boton--contorno cabecera__acceso" routerLink="/login">Acceder</a>
+  @if (usuario(); as usuario) {
+    <div class="cabecera__usuario">
+      <span class="cabecera__nombre">Hola, {{ usuario.persona.nombre }}</span>
+      <button class="boton boton--contorno cabecera__salir" type="button" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  } @else {
+    <a class="boton boton--contorno cabecera__acceso" routerLink="/login">Acceder</a>
+  }
 </header>

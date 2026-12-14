@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { Footer } from './layout/footer/footer';
 import { Header } from './layout/header/header';
+import { AuthService } from './services/auth';
 
 @Component({
   imports: [RouterOutlet, Header, Footer],
@@ -10,4 +11,10 @@ import { Header } from './layout/header/header';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {}
+export class App implements OnInit {
+  private readonly authService = inject(AuthService);
+
+  ngOnInit(): void {
+    this.authService.cargarUsuario();
+  }
+}
