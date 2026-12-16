@@ -2,7 +2,7 @@ export interface TipoTablero {
   id: number;
   nombre: string;
   descripcion: string;
-  imagen: string;
+  imagen: string | null;
 }
 
 export interface Acabado {

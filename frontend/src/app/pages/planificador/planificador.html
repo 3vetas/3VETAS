@@ -4,6 +4,15 @@
   proyecto, cada uno con sus piezas.
 </p>
 
+<<<<<<< HEAD
+=======
+@if (sinSesion()) {
+  <p class="aviso">
+    <a routerLink="/login">Inicia sesión</a> para elegir los tableros del catálogo.
+  </p>
+}
+
+>>>>>>> 06b1694660b9dc648b933052082c4b734b56a589
 <section class="seccion proyecto">
   <h2 class="seccion__subtitulo">Proyecto</h2>
   <div class="campo">
@@ -229,7 +238,7 @@
       }
 
       <section class="seccion resumen">
-        <h2 class="seccion__titulo">Resumen del proyecto</h2>
+        <h2 class="seccion__subtitulo">Resumen del proyecto</h2>
         @let total = totales();
         <dl class="datos">
           <div class="datos__fila">

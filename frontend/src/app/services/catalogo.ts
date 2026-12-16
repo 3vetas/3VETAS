@@ -1,7 +1,8 @@
-import { Service } from '@angular/core';
-import { forkJoin, map, Observable, of } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { inject, Service, signal } from '@angular/core';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 
-import { ACABADOS, FORMATOS, GROSORES, TABLEROS, TIPOS_TABLERO } from '../mocks/catalogo';
+import { ApiResponse } from '../models/api';
 import {
   Acabado,
   Formato,
@@ -21,16 +22,38 @@ interface ListasCatalogo {
 
 @Service()
 export class Catalogo {
-  // Datos de prueba hasta que existan los GET del catálogo. El backend devuelve cada tablero solo
-  // con los id de sus características, así que hay que pedir también esas cuatro listas.
+  private readonly http = inject(HttpClient);
+
+  // La API pide la sesión iniciada para ver el catálogo (pendiente de confirmar con Jabi).
+  readonly sinSesion = signal(false);
+
+  // El backend devuelve cada tablero solo con los id de sus características, así que hay que
+  // pedir también esas cuatro listas. Si algo falla, devuelve la lista vacía.
   obtenerTableros(): Observable<TableroCompleto[]> {
     return forkJoin({
-      tableros: of(TABLEROS),
-      tipos: of(TIPOS_TABLERO),
-      acabados: of(ACABADOS),
-      formatos: of(FORMATOS),
-      grosores: of(GROSORES),
-    }).pipe(map(completarTableros));
+      tableros: this.http.get<ApiResponse<Tablero[]>>('/api/tableros'),
+      tipos: this.http.get<ApiResponse<TipoTablero[]>>('/api/tipos-tablero'),
+      acabados: this.http.get<ApiResponse<Acabado[]>>('/api/acabados'),
+      formatos: this.http.get<ApiResponse<Formato[]>>('/api/formatos'),
+      grosores: this.http.get<ApiResponse<Grosor[]>>('/api/grosores'),
+    }).pipe(
+      map((respuestas) => {
+        this.sinSesion.set(false);
+        return completarTableros({
+          tableros: respuestas.tableros.data,
+          tipos: respuestas.tipos.data,
+          acabados: respuestas.acabados.data,
+          formatos: respuestas.formatos.data,
+          grosores: respuestas.grosores.data,
+        });
+      }),
+      catchError((error) => {
+        if (error instanceof HttpErrorResponse && error.status === 401) {
+          this.sinSesion.set(true);
+        }
+        return of([]);
+      }),
+    );
   }
 }
 

@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+
+import { AuthService } from '../../services/auth';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -8,6 +10,11 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './header.html',
 })
 export class Header {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected readonly usuario = this.authService.usuario;
+
   protected readonly enlaces = [
     { ruta: '/', texto: 'Inicio' },
     { ruta: '/productos', texto: 'Catálogo' },
@@ -15,4 +22,20 @@ export class Header {
     { ruta: '/carrito', texto: 'Carrito' },
     { ruta: '/pedidos', texto: 'Mis pedidos' },
   ];
+
+  protected cerrarSesion(): void {
+    this.authService.logout().subscribe({
+      next: () => {
+        this.salir();
+      },
+      error: () => {
+        this.salir();
+      },
+    });
+  }
+
+  private salir(): void {
+    this.authService.usuario.set(null);
+    this.router.navigateByUrl('/');
+  }
 }
