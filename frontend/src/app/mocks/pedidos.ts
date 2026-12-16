@@ -9,9 +9,9 @@ import {
 } from '../models/pedido';
 import { Optimizacion, Pieza, TableroProyecto } from '../models/planificador';
 import { Persona } from '../models/usuario';
-import { calcularOpciones } from '../pages/planificador/opciones';
 import { completarTableros } from '../services/catalogo';
 import { ACABADOS, FORMATOS, GROSORES, TABLEROS, TIPOS_TABLERO } from './catalogo';
+import { OPTIMIZACIONES_PRUEBA } from './optimizaciones';
 
 // Usuario del taller con la sesión iniciada mientras no haya login.
 export const ID_USUARIO_TALLER = 3;
@@ -52,16 +52,10 @@ export const PERSONAS: Persona[] = [
 export const CLIENTE = PERSONAS[0];
 const otroCliente = PERSONAS[1];
 
-// Las optimizaciones se calculan con el mismo algoritmo que el planificador, como si el
-// cliente hubiera dejado la opción recomendada.
+// Las optimizaciones salen de los datos fijos de optimizaciones.ts, como si el cliente hubiera
+// dejado la opción recomendada.
 function material(idTablero: number, piezas: Pieza[]): MaterialConOpciones {
   const base = tableros.find((t) => t.id === idTablero)!;
-  const candidatos = tableros.filter(
-    (t) =>
-      t.tipoTableroId === base.tipoTableroId &&
-      t.acabadoId === base.acabadoId &&
-      t.grosorId === base.grosorId,
-  );
   const id = nuevoId();
   return {
     material: {
@@ -71,8 +65,8 @@ function material(idTablero: number, piezas: Pieza[]): MaterialConOpciones {
       grosorId: base.grosorId,
       piezas,
     },
-    optimizaciones: calcularOpciones(piezas, candidatos, null).propuestas.map((p) => ({
-      ...p.optimizacion,
+    optimizaciones: OPTIMIZACIONES_PRUEBA[id].map((optimizacion) => ({
+      ...optimizacion,
       id: nuevoId(),
       tableroProyectoId: id,
     })),
