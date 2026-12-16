@@ -31,6 +31,22 @@ export interface Pieza {
   rotacionPermitida: boolean;
 }
 
+// Lo que pide la API al crear un proyecto: lo mismo que arriba, pero sin los id.
+export interface TableroProyectoRequest {
+  tipoTableroId: number;
+  acabadoId: number;
+  grosorId: number;
+  piezas: PiezaRequest[];
+}
+
+export interface PiezaRequest {
+  descripcion: string;
+  anchoMm: number;
+  altoMm: number;
+  cantidad: number;
+  rotacionPermitida: boolean;
+}
+
 // Una opción para cortar las piezas de un material. Solo una por material está seleccionada.
 export interface Optimizacion {
   id?: number;

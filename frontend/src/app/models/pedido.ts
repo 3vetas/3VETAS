@@ -3,6 +3,7 @@ import {
   MaterialCompleto,
   Optimizacion,
   TableroProyecto,
+  TableroProyectoRequest,
   UnidadTableroOptimizacion,
 } from './planificador';
 import { Persona } from './usuario';
@@ -36,11 +37,18 @@ export interface Proyecto {
   usuarioId: number;
   nombre: string;
   descripcion: string;
-  // Sus valores todavía no están definidos en el backend.
+  // borrador, optimizado o pedido.
   estado: string;
   fechaCreacion: string;
   fechaModificacion: string;
   tableros: TableroProyecto[];
+}
+
+// Lo que pide POST /api/proyectos (ProyectoRequestDTO).
+export interface ProyectoRequest {
+  nombre: string;
+  descripcion: string;
+  tableros: TableroProyectoRequest[];
 }
 
 // Una fila de PEDIDO_ESTADOS: cada cambio de estado queda en el historial.
