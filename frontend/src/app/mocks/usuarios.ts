@@ -1,52 +1,5 @@
-import { Direccion, Rol, Usuario } from '../models/usuario';
+import { Rol, Usuario } from '../models/usuario';
 import { CLIENTE } from './pedidos';
-
-export interface DireccionDePersona extends Direccion {
-  personaId: number;
-}
-
-export const DIRECCIONES: DireccionDePersona[] = [
-  {
-    id: 11,
-    personaId: 1,
-    tipo: 'envio',
-    direccion: 'Calle Mayor 12, 3.º B',
-    cp: '48001',
-    municipio: 'Bilbao',
-    provincia: 'Bizkaia',
-    pais: 'España',
-  },
-  {
-    id: 12,
-    personaId: 1,
-    tipo: 'facturacion',
-    direccion: 'Calle Mayor 12, 3.º B',
-    cp: '48001',
-    municipio: 'Bilbao',
-    provincia: 'Bizkaia',
-    pais: 'España',
-  },
-  {
-    id: 21,
-    personaId: 2,
-    tipo: 'envio',
-    direccion: 'Avenida de la Libertad 5, 1.º A',
-    cp: '20004',
-    municipio: 'Donostia',
-    provincia: 'Gipuzkoa',
-    pais: 'España',
-  },
-  {
-    id: 22,
-    personaId: 2,
-    tipo: 'facturacion',
-    direccion: 'Avenida de la Libertad 5, 1.º A',
-    cp: '20004',
-    municipio: 'Donostia',
-    provincia: 'Gipuzkoa',
-    pais: 'España',
-  },
-];
 
 const cliente: Rol = { id: 1, nombre: 'USUARIO' };
 const produccion: Rol = { id: 2, nombre: 'PRODUCCION' };

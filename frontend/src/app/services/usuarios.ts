@@ -1,37 +1,36 @@
-import { Service } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { catchError, map, Observable, of } from 'rxjs';
 
-import { CLIENTE } from '../mocks/pedidos';
-import { DIRECCIONES, ROLES, USUARIOS } from '../mocks/usuarios';
+import { ROLES, USUARIOS } from '../mocks/usuarios';
+import { ApiResponse } from '../models/api';
 import { Direccion, Rol, Usuario } from '../models/usuario';
+import { AuthService } from './auth';
 
-// De momento devuelve los datos de prueba. Cuando el backend tenga el endpoint,
-// solo habrá que cambiar este método por una llamada con HttpClient.
+// Las direcciones ya vienen de la API. Los usuarios y el cambio de rol todavía devuelven los
+// datos de prueba.
 @Service()
 export class UsuariosService {
+  private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
+
   // GET /api/usuarios (panel de administración)
   obtenerUsuarios(): Observable<Usuario[]> {
     return of(USUARIOS);
   }
 
-  // GET /api/personas/{personaId}/direcciones, con la persona de GET /api/usuarios/me.
-  // Mientras no haya login, la persona con la sesión iniciada es siempre CLIENTE.
+  // Las direcciones de la persona del usuario con la sesión iniciada. Si falla, lista vacía.
   obtenerMisDirecciones(): Observable<Direccion[]> {
-    const direcciones: Direccion[] = [];
-    for (const d of DIRECCIONES) {
-      if (d.personaId === CLIENTE.id) {
-        direcciones.push({
-          id: d.id,
-          tipo: d.tipo,
-          direccion: d.direccion,
-          cp: d.cp,
-          municipio: d.municipio,
-          provincia: d.provincia,
-          pais: d.pais,
-        });
-      }
+    const usuario = this.authService.usuario();
+    if (!usuario) {
+      return of([]);
     }
-    return of(direcciones);
+    return this.http
+      .get<ApiResponse<Direccion[]>>('/api/personas/' + usuario.persona.id + '/direcciones')
+      .pipe(
+        map((respuesta) => respuesta.data),
+        catchError(() => of([])),
+      );
   }
 
   // Los roles son fijos en la BBDD y la API no tiene un endpoint para pedirlos.
