@@ -68,6 +68,15 @@ export interface LineaPedido {
   importe: number;
 }
 
+// Lo que pide POST /api/pedidos (PedidoRequestDTO): un proyecto y la propuesta elegida de cada
+// uno de sus tableros. La persona sale del token.
+export interface PedidoRequest {
+  proyectoId: number;
+  direccionEnvioId: number;
+  direccionFacturacionId: number;
+  optimizacionesIds: number[];
+}
+
 // El backend devuelve el pedido solo con los id de su cliente, su proyecto, sus direcciones
 // y sus optimizaciones.
 export interface Pedido {

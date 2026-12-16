@@ -54,20 +54,6 @@
 </section>
 
 <div class="carrito__detalles">
-  <section class="seccion comentarios">
-    <h2 class="seccion__subtitulo">
-      <label for="comentario">Comentarios para el taller</label>
-    </h2>
-    <textarea
-      class="campo__control comentarios__texto"
-      id="comentario"
-      rows="6"
-      placeholder="Por ejemplo, si quieres recoger el pedido o cantear alguna pieza."
-      [value]="comentario()"
-      (input)="comentario.set($any($event.target).value)"
-    ></textarea>
-  </section>
-
   <section class="seccion resumen">
     <h2 class="seccion__subtitulo">Resumen económico</h2>
     <dl class="datos">
@@ -141,16 +127,26 @@
     Es una solicitud, no un pedido confirmado. El taller comprobará las medidas y el material antes
     de aceptarla.
   </p>
+  @if (pedidosCreados().length > 0) {
+    <p class="aviso">
+      Solicitud enviada.
+      {{ pedidosCreados().length === 1 ? 'Tu pedido es el' : 'Tus pedidos son los' }}
+      {{ pedidosCreados().join(', ') }}. Puedes seguirlo en
+      <a routerLink="/pedidos">Mis pedidos</a>.
+    </p>
+  }
+  @if (errorEnvio()) {
+    <p class="aviso aviso--error">{{ errorEnvio() }}</p>
+  }
   <div class="acciones">
     <a class="boton boton--secundario" routerLink="/planificador">Seguir configurando</a>
-    <!-- Pendiente: POST /api/pedidos. -->
     <button
       class="boton boton--primario"
       type="button"
-      disabled
-      title="El envío de solicitudes todavía no está disponible"
+      [disabled]="!puedeEnviar()"
+      (click)="enviar()"
     >
-      Enviar solicitud
+      {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
     </button>
   </div>
 </section>

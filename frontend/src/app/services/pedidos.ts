@@ -1,13 +1,20 @@
-import { Service } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import { CLIENTE, PEDIDOS } from '../mocks/pedidos';
-import { PedidoCompleto, PedidoEstado } from '../models/pedido';
+import { ApiResponse } from '../models/api';
+import { Pedido, PedidoCompleto, PedidoEstado, PedidoRequest } from '../models/pedido';
 
-// De momento devuelve los datos de prueba. Cuando el backend tenga los endpoints,
-// solo habrá que cambiar estos métodos por llamadas con HttpClient.
+// Crear el pedido ya va a la API. Las listas y el detalle todavía devuelven los datos de prueba.
 @Service()
 export class PedidosService {
+  private readonly http = inject(HttpClient);
+
+  crear(pedido: PedidoRequest): Observable<ApiResponse<Pedido>> {
+    return this.http.post<ApiResponse<Pedido>>('/api/pedidos', pedido);
+  }
+
   // GET /api/pedidos (panel de administración)
   obtenerPedidos(): Observable<PedidoCompleto[]> {
     return of(PEDIDOS);

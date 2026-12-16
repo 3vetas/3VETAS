@@ -1,9 +1,12 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
-import { COSTE_CORTE, IVA } from '../../models/pedido';
+import { COSTE_CORTE, IVA, numeroPedido } from '../../models/pedido';
 import { Direccion } from '../../models/usuario';
 import { CarritoService } from '../../services/carrito';
+import { PedidosService } from '../../services/pedidos';
 import { UsuariosService } from '../../services/usuarios';
 
 @Component({
@@ -15,9 +18,14 @@ import { UsuariosService } from '../../services/usuarios';
 export class Carrito implements OnInit {
   private readonly carritoService = inject(CarritoService);
   private readonly usuariosService = inject(UsuariosService);
+  private readonly pedidosService = inject(PedidosService);
 
   protected readonly lineas = this.carritoService.lineas;
-  protected readonly comentario = signal('');
+
+  protected readonly enviando = signal(false);
+  protected readonly errorEnvio = signal('');
+  // Números de los pedidos creados en el último envío, por ejemplo «#0012».
+  protected readonly pedidosCreados = signal<string[]>([]);
 
   protected readonly direccionesEnvio = signal<Direccion[]>([]);
   protected readonly direccionesFacturacion = signal<Direccion[]>([]);
@@ -82,4 +90,57 @@ export class Carrito implements OnInit {
   protected quitar(proyectoId: number): void {
     this.carritoService.quitar(proyectoId);
   }
+
+  protected puedeEnviar(): boolean {
+    return (
+      this.lineas().length > 0 &&
+      this.direccionEnvioId() !== null &&
+      this.direccionFacturacionId() !== null &&
+      !this.enviando()
+    );
+  }
+
+  // Un pedido por proyecto (la tabla PEDIDOS tiene un solo ID_proyecto). Cada proyecto enviado
+  // sale del carrito; si uno falla, se para y los que quedan siguen en el carrito.
+  protected async enviar(): Promise<void> {
+    const direccionEnvioId = this.direccionEnvioId();
+    const direccionFacturacionId = this.direccionFacturacionId();
+    if (direccionEnvioId === null || direccionFacturacionId === null) {
+      return;
+    }
+
+    this.enviando.set(true);
+    this.errorEnvio.set('');
+    this.pedidosCreados.set([]);
+
+    const lineas = this.lineas();
+    for (const linea of lineas) {
+      try {
+        const respuesta = await firstValueFrom(
+          this.pedidosService.crear({
+            proyectoId: linea.proyectoId,
+            direccionEnvioId: direccionEnvioId,
+            direccionFacturacionId: direccionFacturacionId,
+            optimizacionesIds: linea.optimizacionesIds,
+          }),
+        );
+        this.pedidosCreados.set([...this.pedidosCreados(), numeroPedido(respuesta.data)]);
+        this.carritoService.quitar(linea.proyectoId);
+      } catch (error) {
+        this.errorEnvio.set(
+          'No se ha podido enviar «' + linea.nombre + '»: ' + mensajeDeError(error),
+        );
+        break;
+      }
+    }
+
+    this.enviando.set(false);
+  }
+}
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
+    return error.error.message;
+  }
+  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }
