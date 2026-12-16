@@ -1,49 +1,133 @@
 import {
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
+  input,
   linkedSignal,
+  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField, FormRoot, required, SchemaPath, validate } from '@angular/forms/signals';
+import {
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  required,
+  SchemaPath,
+  validate,
+} from '@angular/forms/signals';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
-import { Tablero } from '../../models/catalogo';
-import { DistribucionPieza, Optimizacion, Pieza, TableroProyecto } from '../../models/planificador';
+import { PlanoCorte } from '../../components/plano-corte/plano-corte';
+import { Formato, TableroCompleto } from '../../models/catalogo';
+import { Proyecto, ProyectoRequest } from '../../models/pedido';
+import {
+  MaterialCompleto,
+  Optimizacion,
+  Pieza,
+  PiezaRequest,
+  TableroProyectoRequest,
+  UnidadTableroOptimizacion,
+} from '../../models/planificador';
+import { AuthService } from '../../services/auth';
+import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
-import { cabe, GROSOR_SIERRA_MM } from './colocacion';
-import { calcularOpciones } from './opciones';
+import { OptimizacionesService } from '../../services/optimizaciones';
+import { ProyectosService } from '../../services/proyectos';
 
-// Un material del proyecto con sus piezas. Sus optimizaciones se calculan a partir de ellas.
-interface Material extends Omit<TableroProyecto, 'optimizaciones'> {
-  // Opción que eligió el cliente, o null para usar la recomendada.
-  opcionElegida: string | null;
+const CLAVE_GUARDADO = 'planificador';
+
+interface Guardado {
+  nombre: string;
+  descripcion: string;
+  materiales: Material[];
+  activo: number;
+  proyectoId: number | null;
+}
+
+// Un material del proyecto con sus piezas y las propuestas que ha calculado la API.
+interface Material extends MaterialCompleto {
+  optimizaciones: Optimizacion[];
+  // Mensaje de la API si no ha podido calcular las propuestas.
+  errorCalculo: string;
+  // Posición del tablero que se está viendo en la distribución.
+  tableroVisible: number;
+}
+
+interface TableroDibujado {
+  formato: Formato;
+  unidad: UnidadTableroOptimizacion;
 }
 
 @Component({
-  imports: [FormField, FormRoot],
+  imports: [FormField, FormRoot, PlanoCorte, RouterLink],
   selector: 'app-planificador',
   styleUrl: './planificador.css',
   templateUrl: './planificador.html',
 })
-export class Planificador {
-  private readonly catalogo = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
+export class Planificador implements OnInit {
+  private readonly catalogoService = inject(Catalogo);
+  private readonly catalogo = toSignal(this.catalogoService.obtenerTableros(), {
+    initialValue: [],
+  });
+
+  protected readonly sinSesion = this.catalogoService.sinSesion;
+
+  private readonly proyectosService = inject(ProyectosService);
+  private readonly optimizacionesService = inject(OptimizacionesService);
+  private readonly carritoService = inject(CarritoService);
+  private readonly router = inject(Router);
+  protected readonly usuario = inject(AuthService).usuario;
+
+  // El id que puso la API al guardar el proyecto, o null si todavía no se ha guardado.
+  protected readonly proyectoId = signal<number | null>(null);
+  // Mientras hay una petición en marcha, los botones se desactivan para no mezclar cambios.
+  protected readonly ocupado = signal(false);
+  protected readonly errorApi = signal('');
+
+  readonly tablero = input<string>();
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));
 
-  protected readonly materiales = signal<Material[]>([]);
+  private readonly proyecto = signal({ nombre: '', descripcion: '' });
+  protected readonly proyectoForm = form(this.proyecto, (p) => {
+    required(p.nombre, { message: 'Ponle un nombre al proyecto.' });
+    maxLength(p.nombre, 150, { message: 'El nombre no puede tener más de 150 caracteres.' });
+  });
 
-  // Cada material con las opciones de tablero calculadas para sus piezas.
+  protected readonly materiales = signal<Material[]>([]);
+  protected readonly activo = signal(0);
+
+  // Cada material con la propuesta elegida y sus tableros físicos, uno detrás de otro.
   protected readonly bloques = computed(() =>
-    this.materiales().map((material) => ({
-      material,
-      ...calcularOpciones(
-        material.piezas,
-        this.tableros().filter((t) => esDelMaterial(t, material)),
-        material.opcionElegida,
-      ),
-    })),
+    this.materiales().map((material) => {
+      let elegida: Optimizacion | undefined = undefined;
+      for (const opcion of material.optimizaciones) {
+        if (opcion.seleccionada) {
+          elegida = opcion;
+        }
+      }
+
+      const tableros: TableroDibujado[] = [];
+      if (elegida) {
+        for (const detalle of elegida.detalles) {
+          const formato = this.formatoDelTablero(detalle.tableroId);
+          for (const unidad of detalle.unidades) {
+            if (formato) {
+              tableros.push({ formato: formato, unidad: unidad });
+            }
+          }
+        }
+      }
+
+      const visible = Math.max(0, Math.min(material.tableroVisible, tableros.length - 1));
+      return { material, elegida, tableros, visible };
+    }),
   );
 
   protected readonly totalPiezas = computed(() =>
@@ -53,9 +137,9 @@ export class Planificador {
     ),
   );
 
-  // Totales del proyecto, o null si algún material no tiene ninguna opción posible.
+  // Totales del proyecto, o null si algún material todavía no tiene propuesta elegida.
   protected readonly totales = computed(() => {
-    const bloques = this.bloques();
+    const bloques = this.bloques().filter((b) => b.material.piezas.length > 0);
     const elegidas = bloques.map((b) => b.elegida).filter((o) => o !== undefined);
     if (bloques.length === 0 || elegidas.length < bloques.length) {
       return null;
@@ -78,16 +162,14 @@ export class Planificador {
     maximumFractionDigits: 2,
   });
 
-  protected readonly grosorSierraMm = GROSOR_SIERRA_MM;
-
   // Desplegables encadenados del modal: al cambiar uno, los siguientes vuelven a su primera opción.
-  protected readonly tipos = computed(() => sinRepetir(this.tableros().map((t) => t.tipo)));
+  protected readonly tipos = computed(() => sinRepetir(this.tableros().map((t) => t.tipoTablero)));
   protected readonly tipoId = linkedSignal(() => this.tipos()[0]?.id);
 
   protected readonly acabados = computed(() =>
     sinRepetir(
       this.tableros()
-        .filter((t) => t.tipo.id === this.tipoId())
+        .filter((t) => t.tipoTableroId === this.tipoId())
         .map((t) => t.acabado),
     ),
   );
@@ -96,102 +178,537 @@ export class Planificador {
   protected readonly grosores = computed(() =>
     sinRepetir(
       this.tableros()
-        .filter((t) => t.tipo.id === this.tipoId() && t.acabado.id === this.acabadoId())
+        .filter((t) => t.tipoTableroId === this.tipoId() && t.acabadoId === this.acabadoId())
         .map((t) => t.grosor),
     ),
   );
   protected readonly grosorId = linkedSignal(() => this.grosores()[0]?.id);
 
-  // Tableros del material elegido en el modal, uno por formato.
   private readonly candidatos = computed(() =>
     this.tableros().filter(
       (t) =>
-        t.tipo.id === this.tipoId() &&
-        t.acabado.id === this.acabadoId() &&
-        t.grosor.id === this.grosorId(),
+        t.tipoTableroId === this.tipoId() &&
+        t.acabadoId === this.acabadoId() &&
+        t.grosorId === this.grosorId(),
     ),
   );
 
-  private readonly modal = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
+  // Las piezas que aún no están en la API llevan un id provisional negativo.
+  private idProvisional = -1;
+
+  protected readonly piezaEditada = signal(-1);
+
+  private readonly modalTablero = viewChild.required<ElementRef<HTMLDialogElement>>('modalTablero');
+  private readonly modalPieza = viewChild.required<ElementRef<HTMLDialogElement>>('modalPieza');
   private readonly piezaNueva = signal(piezaVacia());
   protected readonly piezaForm = form(
     this.piezaNueva,
     (p) => {
       required(p.descripcion, { message: 'Escribe una descripción.' });
-      enteroPositivo(p.anchoMm, 'El ancho');
-      enteroPositivo(p.altoMm, 'El alto');
+      enteroPositivo(p.anchoMm, 'El largo');
+      enteroPositivo(p.altoMm, 'El ancho');
       enteroPositivo(p.cantidad, 'La cantidad');
-      validate(p, ({ value }) => {
-        const pieza = value();
-        const conMedidas = pieza.anchoMm > 0 && pieza.altoMm > 0;
-        return !conMedidas || this.candidatos().some((t) => cabe(pieza, t.formato))
-          ? undefined
-          : {
-              kind: 'noCabe',
-              message: 'La pieza es más grande que todos los formatos del material.',
-            };
-      });
     },
     {
       submission: {
         action: async () => {
-          this.anadirPieza(this.piezaNueva());
-          this.modal().nativeElement.close();
+          this.modalPieza().nativeElement.close();
+          if (this.piezaEditada() === -1) {
+            await this.anadirPieza();
+          } else {
+            await this.guardarPiezaEditada();
+          }
         },
       },
     },
   );
 
-  // El modal conserva el último material elegido.
-  protected abrirModal(): void {
+  constructor() {
+    this.recuperar();
+
+    effect(() => {
+      const guardado: Guardado = {
+        nombre: this.proyecto().nombre,
+        descripcion: this.proyecto().descripcion,
+        materiales: this.materiales(),
+        activo: this.activo(),
+        proyectoId: this.proyectoId(),
+      };
+      sessionStorage.setItem(CLAVE_GUARDADO, JSON.stringify(guardado));
+    });
+  }
+
+  ngOnInit(): void {
+    const id = Number(this.tablero());
+    if (!id) {
+      return;
+    }
+    this.catalogoService.obtenerTableros().subscribe((tableros) => {
+      for (const tablero of tableros) {
+        if (tablero.id === id && tablero.activo) {
+          this.anadirMaterial(tablero);
+        }
+      }
+    });
+  }
+
+  // La API solo calcula proyectos guardados, y para guardarlos hace falta sesión y nombre.
+  protected puedeCalcular(): boolean {
+    if (!this.usuario()) {
+      return false;
+    }
+    if (this.proyectoId() !== null) {
+      return true;
+    }
+    return this.proyectoForm.nombre().valid();
+  }
+
+  // La API solo acepta el pedido con una propuesta elegida por cada tablero del proyecto.
+  protected puedeIrAlCarrito(): boolean {
+    if (this.proyectoId() === null || this.materiales().length === 0) {
+      return false;
+    }
+    for (const bloque of this.bloques()) {
+      if (!bloque.material.id || !bloque.elegida) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Pasa el proyecto al carrito y deja el planificador listo para otro proyecto. El proyecto no
+  // se borra de la API: el pedido lo necesita.
+  protected anadirAlCarrito(): void {
+    const proyectoId = this.proyectoId();
+    if (proyectoId === null || !this.puedeIrAlCarrito()) {
+      return;
+    }
+
+    const materiales: string[] = [];
+    const optimizacionesIds: number[] = [];
+    let tableros = 0;
+    let precio = 0;
+    for (const bloque of this.bloques()) {
+      const material = bloque.material;
+      materiales.push(
+        material.tipoTablero.nombre +
+          ' · ' +
+          material.acabado.nombre +
+          ' · ' +
+          material.grosor.espesorMm +
+          ' mm',
+      );
+      if (bloque.elegida) {
+        optimizacionesIds.push(bloque.elegida.id!);
+        tableros = tableros + this.contarTableros(bloque.elegida);
+        precio = precio + bloque.elegida.costeEstimado;
+      }
+    }
+
+    this.carritoService.anadir({
+      proyectoId: proyectoId,
+      nombre: this.proyecto().nombre,
+      materiales: materiales,
+      piezas: this.totalPiezas(),
+      tableros: tableros,
+      optimizacionesIds: optimizacionesIds,
+      precioEstimado: precio,
+    });
+
+    // Se borra a mano porque el effect que lo guarda no llega a ejecutarse antes de salir.
+    this.proyectoForm().reset({ nombre: '', descripcion: '' });
+    this.materiales.set([]);
+    this.activo.set(0);
+    this.proyectoId.set(null);
+    sessionStorage.removeItem(CLAVE_GUARDADO);
+    this.router.navigateByUrl('/carrito');
+  }
+
+  protected verPestana(indice: number): void {
+    this.activo.set(indice);
+  }
+
+  protected abrirModalTablero(): void {
+    this.modalTablero().nativeElement.showModal();
+  }
+
+  protected anadirTablero(): void {
+    const tablero = this.candidatos()[0];
+    if (tablero) {
+      this.anadirMaterial(tablero);
+    }
+    this.modalTablero().nativeElement.close();
+  }
+
+  protected async quitarTablero(indice: number): Promise<void> {
+    const material = this.materiales()[indice];
+    this.empezar();
+    try {
+      if (material.id) {
+        await firstValueFrom(this.proyectosService.borrarTablero(material.id));
+      }
+
+      const materiales: Material[] = [];
+      for (let i = 0; i < this.materiales().length; i++) {
+        if (i !== indice) {
+          materiales.push(this.materiales()[i]);
+        }
+      }
+      this.materiales.set(materiales);
+
+      if (indice > 0) {
+        this.activo.set(indice - 1);
+      } else {
+        this.activo.set(0);
+      }
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
+  }
+
+  // Borra el borrador de la API y empieza un proyecto nuevo.
+  protected async limpiar(): Promise<void> {
+    const proyectoId = this.proyectoId();
+    this.empezar();
+    try {
+      if (proyectoId !== null) {
+        await firstValueFrom(this.proyectosService.borrar(proyectoId));
+      }
+    } catch {
+      // Si no se puede borrar (por ejemplo, porque ya no existe), se empieza igual.
+    }
+    this.proyectoForm().reset({ nombre: '', descripcion: '' });
+    this.materiales.set([]);
+    this.activo.set(0);
+    this.proyectoId.set(null);
+    this.ocupado.set(false);
+  }
+
+  // Se llama al salir del campo del nombre o de la descripción.
+  protected async guardarNombre(): Promise<void> {
+    if (!this.puedeCalcular()) {
+      return;
+    }
+    this.empezar();
+    try {
+      const proyectoId = this.proyectoId();
+      if (proyectoId === null) {
+        await this.crearProyectoEnLaApi();
+      } else if (this.proyectoForm.nombre().valid()) {
+        await firstValueFrom(
+          this.proyectosService.actualizar(
+            proyectoId,
+            this.proyecto().nombre,
+            this.proyecto().descripcion,
+          ),
+        );
+      }
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
+  }
+
+  protected abrirModalPieza(): void {
+    this.piezaEditada.set(-1);
     this.piezaForm().reset(piezaVacia());
-    this.modal().nativeElement.showModal();
+    this.modalPieza().nativeElement.showModal();
   }
 
-  protected quitarPieza(indiceMaterial: number, indicePieza: number): void {
-    this.cambiarMaterial(indiceMaterial, (m) => ({
-      ...m,
-      piezas: m.piezas.filter((_, i) => i !== indicePieza),
-    }));
-    // Un material sin piezas desaparece del proyecto.
-    this.materiales.update((materiales) => materiales.filter((m) => m.piezas.length > 0));
+  protected editarPieza(indicePieza: number): void {
+    const pieza = this.materiales()[this.activo()].piezas[indicePieza];
+
+    this.piezaEditada.set(indicePieza);
+    this.piezaForm().reset({
+      descripcion: pieza.descripcion,
+      anchoMm: pieza.anchoMm,
+      altoMm: pieza.altoMm,
+      cantidad: pieza.cantidad,
+      rotacionPermitida: pieza.rotacionPermitida,
+    });
+    this.modalPieza().nativeElement.showModal();
   }
 
-  protected elegirOpcion(indiceMaterial: number, opcion: Optimizacion): void {
-    this.cambiarMaterial(indiceMaterial, (m) => ({ ...m, opcionElegida: opcion.nombreOpcion }));
+  protected async quitarPieza(indicePieza: number): Promise<void> {
+    const indice = this.activo();
+    const material = this.materiales()[indice];
+    const pieza = material.piezas[indicePieza];
+    this.empezar();
+    try {
+      if (material.id && pieza.id > 0) {
+        await firstValueFrom(this.proyectosService.borrarPieza(pieza.id));
+      }
+      this.cambiarMaterial(indice, (m) => ({
+        ...m,
+        piezas: m.piezas.filter((_, i) => i !== indicePieza),
+      }));
+      await this.despuesDeCambiarPiezas(indice);
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
+  }
+
+  protected async elegirOpcion(indiceMaterial: number, opcion: Optimizacion): Promise<void> {
+    this.empezar();
+    try {
+      await firstValueFrom(this.optimizacionesService.elegir(opcion.id!));
+      this.cambiarMaterial(indiceMaterial, (m) => {
+        const optimizaciones: Optimizacion[] = [];
+        for (const otra of m.optimizaciones) {
+          optimizaciones.push({ ...otra, seleccionada: otra.id === opcion.id });
+        }
+        return { ...m, optimizaciones: optimizaciones, tableroVisible: 0 };
+      });
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
+  }
+
+  protected verTablero(indiceMaterial: number, indiceTablero: number): void {
+    this.cambiarMaterial(indiceMaterial, (m) => ({ ...m, tableroVisible: indiceTablero }));
   }
 
   protected contarTableros(opcion: Optimizacion): number {
     return sumar(opcion.detalles, (d) => d.cantidad);
   }
 
-  // Letra en mm para que la descripción y las medidas quepan dentro de la pieza dibujada.
-  protected tamanoLetra(colocada: DistribucionPieza, pieza: Pieza): number {
-    const caracteres = Math.max(
-      pieza.descripcion.length,
-      `${pieza.anchoMm} × ${pieza.altoMm} ↻`.length,
-    );
-    return Math.min(70, colocada.altoFinalMm / 3, colocada.anchoFinalMm / (0.6 * caracteres));
+  // nombreOpcion trae las etiquetas detrás de la referencia, separadas por « - ».
+  // Por ejemplo: «MEL-U-100-16-2750 - Recomendada - Mayor aprovechamiento».
+  protected etiquetasDe(opcion: Optimizacion): string[] {
+    const partes = opcion.nombreOpcion.split(' - ');
+    const etiquetas: string[] = [];
+    for (let i = 1; i < partes.length; i++) {
+      etiquetas.push(partes[i]);
+    }
+    return etiquetas;
   }
 
-  // La pieza va a la tabla de su material. Si el proyecto aún no tiene ese material, se crea su tabla.
-  private anadirPieza(pieza: Pieza): void {
-    const [tablero] = this.candidatos();
-    const indice = this.materiales().findIndex((m) => esDelMaterial(tablero, m));
-    if (indice === -1) {
-      this.materiales.update((materiales) => [
-        ...materiales,
-        {
-          tipoTablero: tablero.tipo,
-          acabado: tablero.acabado,
-          grosor: tablero.grosor,
-          piezas: [pieza],
-          opcionElegida: null,
-        },
-      ]);
-    } else {
-      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [...m.piezas, pieza] }));
+  // Las medidas de los formatos que usa la propuesta. Si combina varios, van unidos con «+».
+  protected textoFormatos(opcion: Optimizacion): string {
+    let texto = '';
+    for (const detalle of opcion.detalles) {
+      const formato = this.formatoDelTablero(detalle.tableroId);
+      if (texto !== '') {
+        texto = texto + ' + ';
+      }
+      if (formato) {
+        texto = texto + formato.anchoMm + ' × ' + formato.altoMm;
+      }
     }
+    return texto + ' mm';
+  }
+
+  protected contarPiezas(piezas: Pieza[]): number {
+    let total = 0;
+    for (const pieza of piezas) {
+      total = total + pieza.cantidad;
+    }
+    return total;
+  }
+
+  private empezar(): void {
+    this.ocupado.set(true);
+    this.errorApi.set('');
+  }
+
+  private async anadirPieza(): Promise<void> {
+    const indice = this.activo();
+    const material = this.materiales()[indice];
+    this.empezar();
+    try {
+      let pieza: Pieza = { ...this.piezaNueva(), id: this.idProvisional-- };
+      if (this.proyectoId() !== null && material.id) {
+        const respuesta = await firstValueFrom(
+          this.proyectosService.crearPieza(material.id, peticionPieza(pieza)),
+        );
+        pieza = respuesta.data;
+      }
+      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [...m.piezas, pieza] }));
+      await this.despuesDeCambiarPiezas(indice);
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
+  }
+
+  private async guardarPiezaEditada(): Promise<void> {
+    const indice = this.activo();
+    const indicePieza = this.piezaEditada();
+    const material = this.materiales()[indice];
+    const pieza: Pieza = { ...this.piezaNueva(), id: material.piezas[indicePieza].id };
+    this.empezar();
+    try {
+      if (material.id && pieza.id > 0) {
+        await firstValueFrom(this.proyectosService.editarPieza(pieza.id, peticionPieza(pieza)));
+      }
+      this.cambiarMaterial(indice, (m) => {
+        const piezas = [...m.piezas];
+        piezas[indicePieza] = pieza;
+        return { ...m, piezas: piezas };
+      });
+      await this.despuesDeCambiarPiezas(indice);
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
+  }
+
+  // Guarda en la API lo que falte del proyecto o del tablero y vuelve a pedir sus propuestas.
+  private async despuesDeCambiarPiezas(indice: number): Promise<void> {
+    if (!this.puedeCalcular()) {
+      return;
+    }
+
+    const proyectoId = this.proyectoId();
+    if (proyectoId === null) {
+      await this.crearProyectoEnLaApi();
+      return;
+    }
+
+    const material = this.materiales()[indice];
+    if (!material.id && material.piezas.length > 0) {
+      const respuesta = await firstValueFrom(
+        this.proyectosService.crearTablero(proyectoId, peticionTablero(material)),
+      );
+      this.cambiarMaterial(indice, (m) => ({
+        ...m,
+        id: respuesta.data.id,
+        piezas: respuesta.data.piezas,
+      }));
+    }
+
+    await this.calcular(indice);
+  }
+
+  // Crea el proyecto con todos sus tableros y pide las propuestas de los que tienen piezas.
+  private async crearProyectoEnLaApi(): Promise<void> {
+    let hayPiezas = false;
+    for (const material of this.materiales()) {
+      if (material.piezas.length > 0) {
+        hayPiezas = true;
+      }
+    }
+    if (!hayPiezas) {
+      return;
+    }
+
+    const respuesta = await firstValueFrom(this.proyectosService.crear(this.crearPeticion()));
+    this.ponerIdsDeLaApi(respuesta.data);
+
+    for (let i = 0; i < this.materiales().length; i++) {
+      await this.calcular(i);
+    }
+  }
+
+  // Pide a la API las propuestas del tablero y deja elegida la recomendada.
+  private async calcular(indice: number): Promise<void> {
+    const material = this.materiales()[indice];
+    if (!material.id) {
+      return;
+    }
+    if (material.piezas.length === 0) {
+      this.cambiarMaterial(indice, (m) => ({ ...m, optimizaciones: [], errorCalculo: '' }));
+      return;
+    }
+
+    try {
+      const respuesta = await firstValueFrom(this.optimizacionesService.calcular(material.id));
+      const optimizaciones = respuesta.data;
+
+      for (const opcion of optimizaciones) {
+        if (this.etiquetasDe(opcion).includes('Recomendada')) {
+          await firstValueFrom(this.optimizacionesService.elegir(opcion.id!));
+          opcion.seleccionada = true;
+        }
+      }
+
+      this.cambiarMaterial(indice, (m) => ({
+        ...m,
+        optimizaciones: optimizaciones,
+        errorCalculo: '',
+        tableroVisible: 0,
+      }));
+    } catch (error) {
+      this.cambiarMaterial(indice, (m) => ({
+        ...m,
+        optimizaciones: [],
+        errorCalculo: mensajeDeError(error),
+      }));
+    }
+  }
+
+  private formatoDelTablero(tableroId: number): Formato | undefined {
+    for (const tablero of this.catalogo()) {
+      if (tablero.id === tableroId) {
+        return tablero.formato;
+      }
+    }
+    return undefined;
+  }
+
+  private recuperar(): void {
+    const texto = sessionStorage.getItem(CLAVE_GUARDADO);
+    if (!texto) {
+      return;
+    }
+
+    let guardado: Guardado;
+    try {
+      guardado = JSON.parse(texto);
+    } catch {
+      sessionStorage.removeItem(CLAVE_GUARDADO);
+      return;
+    }
+
+    // Lo guardado con versiones anteriores del planificador no tiene propuestas de la API.
+    for (const material of guardado.materiales) {
+      if (!material.optimizaciones) {
+        material.optimizaciones = [];
+        material.errorCalculo = '';
+      }
+    }
+
+    this.proyecto.set({ nombre: guardado.nombre, descripcion: guardado.descripcion });
+    this.materiales.set(guardado.materiales);
+    this.activo.set(guardado.activo);
+    if (guardado.proyectoId) {
+      this.proyectoId.set(guardado.proyectoId);
+    }
+
+    for (const material of guardado.materiales) {
+      for (const pieza of material.piezas) {
+        if (pieza.id <= this.idProvisional) {
+          this.idProvisional = pieza.id - 1;
+        }
+      }
+    }
+  }
+
+  private anadirMaterial(tablero: TableroCompleto): void {
+    for (let i = 0; i < this.materiales().length; i++) {
+      if (esDelMaterial(tablero, this.materiales()[i])) {
+        this.activo.set(i);
+        return;
+      }
+    }
+
+    const nuevo: Material = {
+      tipoTableroId: tablero.tipoTableroId,
+      acabadoId: tablero.acabadoId,
+      grosorId: tablero.grosorId,
+      tipoTablero: tablero.tipoTablero,
+      acabado: tablero.acabado,
+      grosor: tablero.grosor,
+      piezas: [],
+      optimizaciones: [],
+      errorCalculo: '',
+      tableroVisible: 0,
+    };
+    this.materiales.set([...this.materiales(), nuevo]);
+    this.activo.set(this.materiales().length - 1);
   }
 
   private cambiarMaterial(indice: number, cambio: (material: Material) => Material): void {
@@ -199,13 +716,78 @@ export class Planificador {
       materiales.map((m, i) => (i === indice ? cambio(m) : m)),
     );
   }
+
+  private crearPeticion(): ProyectoRequest {
+    const tableros: TableroProyectoRequest[] = [];
+    for (const material of this.materiales()) {
+      tableros.push(peticionTablero(material));
+    }
+
+    return {
+      nombre: this.proyecto().nombre,
+      descripcion: this.proyecto().descripcion,
+      tableros: tableros,
+    };
+  }
+
+  // La API devuelve los tableros y las piezas con sus id. Se guardan en el planificador para
+  // poder pedir después el cálculo de cada tablero.
+  private ponerIdsDeLaApi(proyecto: Proyecto): void {
+    this.proyectoId.set(proyecto.id);
+
+    const materiales: Material[] = [];
+    for (const material of this.materiales()) {
+      let actualizado = material;
+      for (const tablero of proyecto.tableros) {
+        if (
+          tablero.tipoTableroId === material.tipoTableroId &&
+          tablero.acabadoId === material.acabadoId &&
+          tablero.grosorId === material.grosorId
+        ) {
+          actualizado = { ...material, id: tablero.id, piezas: tablero.piezas };
+        }
+      }
+      materiales.push(actualizado);
+    }
+    this.materiales.set(materiales);
+  }
 }
 
-function esDelMaterial(tablero: Tablero, material: Material): boolean {
+function peticionTablero(material: Material): TableroProyectoRequest {
+  const piezas: PiezaRequest[] = [];
+  for (const pieza of material.piezas) {
+    piezas.push(peticionPieza(pieza));
+  }
+  return {
+    tipoTableroId: material.tipoTableroId,
+    acabadoId: material.acabadoId,
+    grosorId: material.grosorId,
+    piezas: piezas,
+  };
+}
+
+function peticionPieza(pieza: Pieza): PiezaRequest {
+  return {
+    descripcion: pieza.descripcion,
+    anchoMm: pieza.anchoMm,
+    altoMm: pieza.altoMm,
+    cantidad: pieza.cantidad,
+    rotacionPermitida: pieza.rotacionPermitida,
+  };
+}
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
+    return error.error.message;
+  }
+  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
+}
+
+function esDelMaterial(tablero: TableroCompleto, material: Material): boolean {
   return (
-    tablero.tipo.id === material.tipoTablero.id &&
-    tablero.acabado.id === material.acabado.id &&
-    tablero.grosor.id === material.grosor.id
+    tablero.tipoTableroId === material.tipoTableroId &&
+    tablero.acabadoId === material.acabadoId &&
+    tablero.grosorId === material.grosorId
   );
 }
 
@@ -230,6 +812,6 @@ function enteroPositivo(campo: SchemaPath<number>, nombre: string): void {
 }
 
 // NaN deja vacíos los campos numéricos del formulario.
-function piezaVacia(): Pieza {
+function piezaVacia(): Omit<Pieza, 'id'> {
   return { descripcion: '', anchoMm: NaN, altoMm: NaN, cantidad: 1, rotacionPermitida: true };
 }

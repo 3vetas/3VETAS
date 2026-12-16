@@ -1,1 +1,152 @@
-<p>Aquí están las configuraciones que ha añadido el cliente con el resumen del precio. Puede dejar un comentario para el taller y enviar la solicitud.</p>
+<h1 class="seccion__titulo">Carrito</h1>
+
+<section class="seccion carrito">
+  <h2 class="seccion__subtitulo">Proyectos</h2>
+  @if (lineas().length > 0) {
+    <div class="tabla__contenedor">
+      <table class="tabla carrito__tabla">
+        <thead>
+          <tr>
+            <th scope="col">Proyecto</th>
+            <th scope="col">Material</th>
+            <th scope="col">Piezas</th>
+            <th scope="col">Tableros</th>
+            <th scope="col">Precio est.</th>
+            <th scope="col"><span class="oculto">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linea of lineas(); track linea.proyectoId) {
+            <tr>
+              <td>{{ linea.nombre }}</td>
+              <td>
+                @for (material of linea.materiales; track $index) {
+                  {{ material }}<br />
+                }
+              </td>
+              <td>{{ linea.piezas }}</td>
+              <td>{{ linea.tableros }}</td>
+              <td>{{ euros.format(linea.precioEstimado) }}</td>
+              <td class="tabla__accion">
+                <button
+                  class="boton boton--secundario"
+                  type="button"
+                  (click)="quitar(linea.proyectoId)"
+                >
+                  Quitar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="aviso">
+      Cada proyecto se envía como un pedido aparte, con un corte de
+      {{ euros.format(costeCortePorProyecto) }}.
+    </p>
+  } @else {
+    <p class="seccion__vacio">
+      El carrito está vacío. Configura un proyecto en el
+      <a routerLink="/planificador">planificador</a> y añádelo.
+    </p>
+  }
+</section>
+
+<div class="carrito__detalles">
+  <section class="seccion resumen">
+    <h2 class="seccion__subtitulo">Resumen económico</h2>
+    <dl class="datos">
+      <div class="datos__fila">
+        <dt class="datos__nombre">Material</dt>
+        <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
+      </div>
+      <div class="datos__fila">
+        <dt class="datos__nombre">Corte</dt>
+        <dd class="datos__valor">{{ euros.format(costeCorte()) }}</dd>
+      </div>
+      <div class="datos__fila">
+        <dt class="datos__nombre">Base imponible</dt>
+        <dd class="datos__valor">{{ euros.format(baseImponible()) }}</dd>
+      </div>
+      <div class="datos__fila">
+        <dt class="datos__nombre">IVA (21 %)</dt>
+        <dd class="datos__valor">{{ euros.format(importeIva()) }}</dd>
+      </div>
+      <div class="datos__fila datos__fila--total">
+        <dt class="datos__nombre">Total estimado</dt>
+        <dd class="datos__valor">{{ euros.format(total()) }}</dd>
+      </div>
+    </dl>
+  </section>
+</div>
+
+<section class="seccion envio">
+  <h2 class="seccion__subtitulo">Enviar solicitud</h2>
+  <div class="formulario__fila envio__direcciones">
+    <div class="campo">
+      <label class="campo__etiqueta" for="direccion-envio">Dirección de envío</label>
+      @if (direccionesEnvio().length > 0) {
+        <select
+          class="campo__control"
+          id="direccion-envio"
+          #envioSelect
+          (change)="direccionEnvioId.set(+envioSelect.value)"
+        >
+          @for (direccion of direccionesEnvio(); track direccion.id) {
+            <option [value]="direccion.id" [selected]="direccion.id === direccionEnvioId()">
+              {{ textoDireccion(direccion) }}
+            </option>
+          }
+        </select>
+      } @else {
+        <small class="campo__error">No tienes ninguna dirección de envío.</small>
+      }
+    </div>
+    <div class="campo">
+      <label class="campo__etiqueta" for="direccion-facturacion">Dirección de facturación</label>
+      @if (direccionesFacturacion().length > 0) {
+        <select
+          class="campo__control"
+          id="direccion-facturacion"
+          #facturacionSelect
+          (change)="direccionFacturacionId.set(+facturacionSelect.value)"
+        >
+          @for (direccion of direccionesFacturacion(); track direccion.id) {
+            <option [value]="direccion.id" [selected]="direccion.id === direccionFacturacionId()">
+              {{ textoDireccion(direccion) }}
+            </option>
+          }
+        </select>
+      } @else {
+        <small class="campo__error">No tienes ninguna dirección de facturación.</small>
+      }
+    </div>
+  </div>
+  <p class="aviso">
+    Es una solicitud, no un pedido confirmado. El taller comprobará las medidas y el material antes
+    de aceptarla.
+  </p>
+  @if (pedidosCreados().length > 0) {
+    <p class="aviso">
+      Solicitud enviada.
+      {{ pedidosCreados().length === 1 ? 'Tu pedido es el' : 'Tus pedidos son los' }}
+      {{ pedidosCreados().join(', ') }}. Puedes seguirlo en
+      <a routerLink="/pedidos">Mis pedidos</a>.
+    </p>
+  }
+  @if (errorEnvio()) {
+    <p class="aviso aviso--error">{{ errorEnvio() }}</p>
+  }
+  <div class="acciones">
+    <a class="boton boton--secundario" routerLink="/planificador">Seguir configurando</a>
+    <button
+      class="boton boton--primario"
+      type="button"
+      [disabled]="!puedeEnviar()"
+      (click)="enviar()"
+    >
+      {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+    </button>
+  </div>
+</section>

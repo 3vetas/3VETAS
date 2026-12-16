@@ -1,0 +1,48 @@
+import { Service, signal } from '@angular/core';
+
+import { LineaCarrito } from '../models/carrito';
+
+const CLAVE_CARRITO = 'carrito';
+
+// El carrito vive en el navegador (sessionStorage), como acordó el equipo el 1 de diciembre.
+@Service()
+export class CarritoService {
+  readonly lineas = signal<LineaCarrito[]>(leerCarrito());
+
+  anadir(linea: LineaCarrito): void {
+    this.lineas.set([...this.lineas(), linea]);
+    this.guardar();
+  }
+
+  quitar(proyectoId: number): void {
+    const lineas: LineaCarrito[] = [];
+    for (const linea of this.lineas()) {
+      if (linea.proyectoId !== proyectoId) {
+        lineas.push(linea);
+      }
+    }
+    this.lineas.set(lineas);
+    this.guardar();
+  }
+
+  vaciar(): void {
+    this.lineas.set([]);
+    this.guardar();
+  }
+
+  private guardar(): void {
+    sessionStorage.setItem(CLAVE_CARRITO, JSON.stringify(this.lineas()));
+  }
+}
+
+function leerCarrito(): LineaCarrito[] {
+  const texto = sessionStorage.getItem(CLAVE_CARRITO);
+  if (!texto) {
+    return [];
+  }
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return [];
+  }
+}

@@ -1,18 +1,36 @@
-<header class="header">
-  <a class="logo" routerLink="/">3Vetas</a>
-  <nav>
-    <ul>
+<header class="cabecera">
+  <a class="cabecera__logo" routerLink="/"><img src="/logos/logo-3vetas-blanco.svg" alt="3VETAS" class="logo"/></a>
+  <nav class="cabecera__nav" aria-label="Principal">
+    <ul class="menu">
       @for (enlace of enlaces; track enlace.ruta) {
-        <li>
+        <li class="menu__item">
           <a
+            class="menu__enlace"
             [routerLink]="enlace.ruta"
-            routerLinkActive="activo"
+            routerLinkActive="menu__enlace--activo"
             [routerLinkActiveOptions]="{ exact: enlace.ruta === '/' }"
           >
             {{ enlace.texto }}
           </a>
         </li>
       }
+      @if (usuario() && usuario()!.rol.nombre !== 'USUARIO') {
+        <li class="menu__item">
+          <a class="menu__enlace" routerLink="/admin" routerLinkActive="menu__enlace--activo">
+            Panel
+          </a>
+        </li>
+      }
     </ul>
   </nav>
+  @if (usuario(); as usuario) {
+    <div class="cabecera__usuario">
+      <span class="cabecera__nombre">Hola, {{ usuario.persona.nombre }}</span>
+      <button class="boton boton--contorno cabecera__salir" type="button" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  } @else {
+    <a class="boton boton--contorno cabecera__acceso" routerLink="/login">Acceder</a>
+  }
 </header>

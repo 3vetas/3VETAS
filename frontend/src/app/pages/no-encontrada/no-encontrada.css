@@ -1,0 +1,16 @@
+.no-encontrada {
+  text-align: center;
+  justify-content: space-between;
+  min-height: 500px;
+}
+
+.no-encontrada__imagen {
+  position: absolute;
+  inset:0;
+  height: 80%;
+  background-image: url('/logos/logo-3vetas-isotopo-fondo.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  opacity: .50;
+}
