@@ -301,7 +301,13 @@
             [disabled]="!usuario() || totalPiezas() === 0 || guardando()"
             (click)="guardarProyecto()"
           >
-            {{ guardando() ? 'Guardando…' : 'Guardar proyecto' }}
+            @if (guardando()) {
+              Guardando…
+            } @else if (proyectoId() === null) {
+              Guardar proyecto
+            } @else {
+              Guardar cambios
+            }
           </button>
           <button
             class="boton boton--primario"

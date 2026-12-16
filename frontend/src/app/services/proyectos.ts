@@ -13,4 +13,9 @@ export class ProyectosService {
   crear(proyecto: ProyectoRequest): Observable<ApiResponse<Proyecto>> {
     return this.http.post<ApiResponse<Proyecto>>('/api/proyectos', proyecto);
   }
+
+  // La API no deja borrar un proyecto que ya está en un pedido.
+  borrar(id: number): Observable<void> {
+    return this.http.delete<void>('/api/proyectos/' + id);
+  }
 }

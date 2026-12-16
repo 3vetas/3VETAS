@@ -75,7 +75,7 @@ export class Planificador implements OnInit {
   protected readonly usuario = inject(AuthService).usuario;
 
   // El id que puso la API al guardar el proyecto, o null si todavía no se ha guardado.
-  private readonly proyectoId = signal<number | null>(null);
+  protected readonly proyectoId = signal<number | null>(null);
   protected readonly guardando = signal(false);
   protected readonly mensajeGuardado = signal('');
   protected readonly errorGuardado = signal('');
@@ -305,6 +305,31 @@ export class Planificador implements OnInit {
     }
 
     this.guardando.set(true);
+
+    // PUT /api/proyectos/{id} solo cambia el nombre y la descripción. Para guardar también los
+    // tableros y las piezas, se borra el proyecto guardado y se crea otra vez.
+    const proyectoId = this.proyectoId();
+    if (proyectoId === null) {
+      this.crearProyecto();
+      return;
+    }
+    this.proyectosService.borrar(proyectoId).subscribe({
+      next: () => {
+        this.crearProyecto();
+      },
+      error: (error) => {
+        // Si el proyecto ya no existe, la API responde 403 porque no encuentra al dueño.
+        if (error instanceof HttpErrorResponse && error.status === 403) {
+          this.crearProyecto();
+          return;
+        }
+        this.guardando.set(false);
+        this.errorGuardado.set(mensajeDeError(error));
+      },
+    });
+  }
+
+  private crearProyecto(): void {
     this.proyectosService.crear(this.crearPeticion()).subscribe({
       next: (respuesta) => {
         this.guardando.set(false);
