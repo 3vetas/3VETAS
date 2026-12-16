@@ -1,9 +1,9 @@
 @if (pedido(); as pedido) {
-  <h1>Pedido {{ numeroPedido(pedido) }} · {{ pedido.proyecto.nombre }}</h1>
+  <h1 class="seccion__titulo">Pedido {{ numeroPedido(pedido) }} · {{ pedido.proyecto.nombre }}</h1>
 
   <div class="pedido">
     <section class="seccion pedido__datos">
-      <h2 class="seccion__titulo">Datos del pedido</h2>
+      <h2 class="seccion__subtitulo">Datos del pedido</h2>
       <dl class="datos">
         <div class="datos__fila">
           <dt class="datos__nombre">Número</dt>
@@ -74,7 +74,7 @@
     </section>
 
     <section class="seccion pedido__historial">
-      <h2 class="seccion__titulo">Historial de estados</h2>
+      <h2 class="seccion__subtitulo">Historial de estados</h2>
       <ol class="historial-estados">
         @for (cambio of pedido.historialEstados; track $index) {
           <li class="historial-estados__cambio">
@@ -95,7 +95,7 @@
 
   @for (material of materiales(); track $index) {
     <section class="seccion despiece">
-      <h2 class="seccion__titulo">
+      <h2 class="seccion__subtitulo">
         {{ material.tipoTablero.nombre }} · {{ material.acabado.nombre }} ·
         {{ material.grosor.espesorMm }} mm
       </h2>
@@ -148,7 +148,7 @@
   }
 
   <section class="seccion documentos">
-    <h2 class="seccion__titulo">Documentos</h2>
+    <h2 class="seccion__subtitulo">Documentos</h2>
     <div class="acciones">
       <button class="boton boton--primario" type="button" (click)="imprimir()">
         Imprimir hoja de pedido
