@@ -277,6 +277,15 @@
           </p>
         }
         <p class="aviso">El precio es aproximado y no es un pedido confirmado.</p>
+        @if (!usuario()) {
+          <p class="aviso"><a routerLink="/login">Inicia sesión</a> para guardar el proyecto.</p>
+        }
+        @if (mensajeGuardado()) {
+          <p class="aviso">{{ mensajeGuardado() }}</p>
+        }
+        @if (errorGuardado()) {
+          <p class="aviso aviso--error">{{ errorGuardado() }}</p>
+        }
         <div class="acciones acciones--derecha modal__acciones">
           <button
             class="boton boton--secundario"
@@ -285,6 +294,14 @@
             (click)="limpiar()"
           >
             Limpiar
+          </button>
+          <button
+            class="boton boton--secundario"
+            type="button"
+            [disabled]="!usuario() || totalPiezas() === 0 || guardando()"
+            (click)="guardarProyecto()"
+          >
+            {{ guardando() ? 'Guardando…' : 'Guardar proyecto' }}
           </button>
           <button
             class="boton boton--primario"

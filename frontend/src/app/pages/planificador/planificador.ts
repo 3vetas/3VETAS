@@ -20,12 +20,22 @@ import {
   SchemaPath,
   validate,
 } from '@angular/forms/signals';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCompleto } from '../../models/catalogo';
-import { MaterialCompleto, Optimizacion, Pieza } from '../../models/planificador';
+import { Proyecto, ProyectoRequest } from '../../models/pedido';
+import {
+  MaterialCompleto,
+  Optimizacion,
+  Pieza,
+  PiezaRequest,
+  TableroProyectoRequest,
+} from '../../models/planificador';
+import { AuthService } from '../../services/auth';
 import { Catalogo } from '../../services/catalogo';
+import { ProyectosService } from '../../services/proyectos';
 import { cabe, GROSOR_SIERRA_MM } from './colocacion';
 import { calcularOpciones, FormatoDescartado } from './opciones';
 
@@ -36,6 +46,7 @@ interface Guardado {
   descripcion: string;
   materiales: Material[];
   activo: number;
+  proyectoId: number | null;
 }
 
 // Un material del proyecto con sus piezas. Sus optimizaciones se calculan a partir de ellas.
@@ -59,6 +70,15 @@ export class Planificador implements OnInit {
   });
 
   protected readonly sinSesion = this.catalogoService.sinSesion;
+
+  private readonly proyectosService = inject(ProyectosService);
+  protected readonly usuario = inject(AuthService).usuario;
+
+  // El id que puso la API al guardar el proyecto, o null si todavía no se ha guardado.
+  private readonly proyectoId = signal<number | null>(null);
+  protected readonly guardando = signal(false);
+  protected readonly mensajeGuardado = signal('');
+  protected readonly errorGuardado = signal('');
 
   readonly tablero = input<string>();
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));
@@ -213,6 +233,7 @@ export class Planificador implements OnInit {
         descripcion: this.proyecto().descripcion,
         materiales: this.materiales(),
         activo: this.activo(),
+        proyectoId: this.proyectoId(),
       };
       sessionStorage.setItem(CLAVE_GUARDADO, JSON.stringify(guardado));
     });
@@ -268,6 +289,33 @@ export class Planificador implements OnInit {
     this.proyectoForm().reset({ nombre: '', descripcion: '' });
     this.materiales.set([]);
     this.activo.set(0);
+    this.proyectoId.set(null);
+    this.mensajeGuardado.set('');
+    this.errorGuardado.set('');
+  }
+
+  protected guardarProyecto(): void {
+    this.mensajeGuardado.set('');
+    this.errorGuardado.set('');
+
+    if (this.proyectoForm.nombre().invalid()) {
+      this.proyectoForm.nombre().markAsTouched();
+      this.errorGuardado.set('Ponle un nombre al proyecto antes de guardarlo.');
+      return;
+    }
+
+    this.guardando.set(true);
+    this.proyectosService.crear(this.crearPeticion()).subscribe({
+      next: (respuesta) => {
+        this.guardando.set(false);
+        this.ponerIdsDeLaApi(respuesta.data);
+        this.mensajeGuardado.set('Proyecto guardado.');
+      },
+      error: (error) => {
+        this.guardando.set(false);
+        this.errorGuardado.set(mensajeDeError(error));
+      },
+    });
   }
 
   protected abrirModalPieza(): void {
@@ -350,6 +398,9 @@ export class Planificador implements OnInit {
     this.proyecto.set({ nombre: guardado.nombre, descripcion: guardado.descripcion });
     this.materiales.set(guardado.materiales);
     this.activo.set(guardado.activo);
+    if (guardado.proyectoId) {
+      this.proyectoId.set(guardado.proyectoId);
+    }
 
     for (const material of guardado.materiales) {
       for (const pieza of material.piezas) {
@@ -401,6 +452,63 @@ export class Planificador implements OnInit {
       materiales.map((m, i) => (i === indice ? cambio(m) : m)),
     );
   }
+
+  private crearPeticion(): ProyectoRequest {
+    const tableros: TableroProyectoRequest[] = [];
+    for (const material of this.materiales()) {
+      const piezas: PiezaRequest[] = [];
+      for (const pieza of material.piezas) {
+        piezas.push({
+          descripcion: pieza.descripcion,
+          anchoMm: pieza.anchoMm,
+          altoMm: pieza.altoMm,
+          cantidad: pieza.cantidad,
+          rotacionPermitida: pieza.rotacionPermitida,
+        });
+      }
+      tableros.push({
+        tipoTableroId: material.tipoTableroId,
+        acabadoId: material.acabadoId,
+        grosorId: material.grosorId,
+        piezas: piezas,
+      });
+    }
+
+    return {
+      nombre: this.proyecto().nombre,
+      descripcion: this.proyecto().descripcion,
+      tableros: tableros,
+    };
+  }
+
+  // La API devuelve los tableros y las piezas con sus id. Se guardan en el planificador para
+  // poder pedir después el cálculo de cada tablero.
+  private ponerIdsDeLaApi(proyecto: Proyecto): void {
+    this.proyectoId.set(proyecto.id);
+
+    const materiales: Material[] = [];
+    for (const material of this.materiales()) {
+      let actualizado = material;
+      for (const tablero of proyecto.tableros) {
+        if (
+          tablero.tipoTableroId === material.tipoTableroId &&
+          tablero.acabadoId === material.acabadoId &&
+          tablero.grosorId === material.grosorId
+        ) {
+          actualizado = { ...material, id: tablero.id, piezas: tablero.piezas };
+        }
+      }
+      materiales.push(actualizado);
+    }
+    this.materiales.set(materiales);
+  }
+}
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
+    return error.error.message;
+  }
+  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }
 
 function esDelMaterial(tablero: TableroCompleto, material: Material): boolean {
