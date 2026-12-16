@@ -595,7 +595,9 @@ background-color: var(--color-blanco);
   background: var(--color-blanco);
 }
 
+/* position: relative para que los textos .oculto de la tabla también se queden dentro. */
 .tabla__contenedor {
+  position: relative;
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -942,6 +944,10 @@ background-color: var(--color-blanco);
 
   .panel {
     grid-template-columns: 1fr;
+  }
+
+  .rejilla--4 {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .panel__menu {
