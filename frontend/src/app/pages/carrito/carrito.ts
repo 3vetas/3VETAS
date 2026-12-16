@@ -1,7 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { LineaCarrito } from '../../models/carrito';
 import { COSTE_CORTE, IVA } from '../../models/pedido';
 import { Direccion } from '../../models/usuario';
 import { CarritoService } from '../../services/carrito';
@@ -17,7 +16,7 @@ export class Carrito implements OnInit {
   private readonly carritoService = inject(CarritoService);
   private readonly usuariosService = inject(UsuariosService);
 
-  protected readonly lineas = signal<LineaCarrito[]>([]);
+  protected readonly lineas = this.carritoService.lineas;
   protected readonly comentario = signal('');
 
   protected readonly direccionesEnvio = signal<Direccion[]>([]);
@@ -29,12 +28,10 @@ export class Carrito implements OnInit {
     this.lineas().reduce((total, linea) => total + linea.precioEstimado, 0),
   );
 
-  protected readonly costeCorte = computed(() => {
-    if (this.lineas().length === 0) {
-      return 0;
-    }
-    return COSTE_CORTE;
-  });
+  // Cada proyecto se convierte en un pedido, y la API cobra el corte una vez por pedido.
+  protected readonly costeCorte = computed(() => COSTE_CORTE * this.lineas().length);
+
+  protected readonly costeCortePorProyecto = COSTE_CORTE;
 
   protected readonly baseImponible = computed(() => this.totalMaterial() + this.costeCorte());
 
@@ -47,10 +44,6 @@ export class Carrito implements OnInit {
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
   ngOnInit(): void {
-    this.carritoService.obtenerLineas().subscribe((lineas) => {
-      this.lineas.set(lineas);
-    });
-
     this.usuariosService.obtenerMisDirecciones().subscribe((direcciones) => {
       const envio: Direccion[] = [];
       const facturacion: Direccion[] = [];
@@ -86,7 +79,7 @@ export class Carrito implements OnInit {
     );
   }
 
-  protected quitar(indice: number): void {
-    this.lineas.update((lineas) => lineas.filter((_, i) => i !== indice));
+  protected quitar(proyectoId: number): void {
+    this.carritoService.quitar(proyectoId);
   }
 }

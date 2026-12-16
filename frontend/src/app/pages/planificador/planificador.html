@@ -294,6 +294,11 @@
         <p class="aviso">El precio es aproximado y no es un pedido confirmado.</p>
         @if (proyectoId() !== null) {
           <p class="aviso">El proyecto se guarda solo mientras lo cambias.</p>
+          @if (!puedeIrAlCarrito()) {
+            <p class="aviso">
+              Para añadirlo al carrito, todos los tableros necesitan piezas y una propuesta.
+            </p>
+          }
         }
         <div class="acciones acciones--derecha modal__acciones">
           <button
@@ -307,8 +312,8 @@
           <button
             class="boton boton--primario"
             type="button"
-            disabled
-            title="El carrito todavía no está disponible"
+            [disabled]="!puedeIrAlCarrito() || ocupado()"
+            (click)="anadirAlCarrito()"
           >
             Añadir al carrito
           </button>

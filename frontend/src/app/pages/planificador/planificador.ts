@@ -21,7 +21,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
@@ -36,6 +36,7 @@ import {
   UnidadTableroOptimizacion,
 } from '../../models/planificador';
 import { AuthService } from '../../services/auth';
+import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { ProyectosService } from '../../services/proyectos';
@@ -80,6 +81,8 @@ export class Planificador implements OnInit {
 
   private readonly proyectosService = inject(ProyectosService);
   private readonly optimizacionesService = inject(OptimizacionesService);
+  private readonly carritoService = inject(CarritoService);
+  private readonly router = inject(Router);
   protected readonly usuario = inject(AuthService).usuario;
 
   // El id que puso la API al guardar el proyecto, o null si todavía no se ha guardado.
@@ -258,6 +261,67 @@ export class Planificador implements OnInit {
       return true;
     }
     return this.proyectoForm.nombre().valid();
+  }
+
+  // La API solo acepta el pedido con una propuesta elegida por cada tablero del proyecto.
+  protected puedeIrAlCarrito(): boolean {
+    if (this.proyectoId() === null || this.materiales().length === 0) {
+      return false;
+    }
+    for (const bloque of this.bloques()) {
+      if (!bloque.material.id || !bloque.elegida) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Pasa el proyecto al carrito y deja el planificador listo para otro proyecto. El proyecto no
+  // se borra de la API: el pedido lo necesita.
+  protected anadirAlCarrito(): void {
+    const proyectoId = this.proyectoId();
+    if (proyectoId === null || !this.puedeIrAlCarrito()) {
+      return;
+    }
+
+    const materiales: string[] = [];
+    const optimizacionesIds: number[] = [];
+    let tableros = 0;
+    let precio = 0;
+    for (const bloque of this.bloques()) {
+      const material = bloque.material;
+      materiales.push(
+        material.tipoTablero.nombre +
+          ' · ' +
+          material.acabado.nombre +
+          ' · ' +
+          material.grosor.espesorMm +
+          ' mm',
+      );
+      if (bloque.elegida) {
+        optimizacionesIds.push(bloque.elegida.id!);
+        tableros = tableros + this.contarTableros(bloque.elegida);
+        precio = precio + bloque.elegida.costeEstimado;
+      }
+    }
+
+    this.carritoService.anadir({
+      proyectoId: proyectoId,
+      nombre: this.proyecto().nombre,
+      materiales: materiales,
+      piezas: this.totalPiezas(),
+      tableros: tableros,
+      optimizacionesIds: optimizacionesIds,
+      precioEstimado: precio,
+    });
+
+    // Se borra a mano porque el effect que lo guarda no llega a ejecutarse antes de salir.
+    this.proyectoForm().reset({ nombre: '', descripcion: '' });
+    this.materiales.set([]);
+    this.activo.set(0);
+    this.proyectoId.set(null);
+    sessionStorage.removeItem(CLAVE_GUARDADO);
+    this.router.navigateByUrl('/carrito');
   }
 
   protected verPestana(indice: number): void {

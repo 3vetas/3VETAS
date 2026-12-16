@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../services/auth';
+import { CarritoService } from '../../services/carrito';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -11,6 +12,7 @@ import { AuthService } from '../../services/auth';
 })
 export class Header {
   private readonly authService = inject(AuthService);
+  private readonly carritoService = inject(CarritoService);
   private readonly router = inject(Router);
 
   protected readonly usuario = this.authService.usuario;
@@ -34,8 +36,11 @@ export class Header {
     });
   }
 
+  // El carrito y el planificador son de este usuario: si entra otro, no puede pedir sus proyectos.
   private salir(): void {
     this.authService.usuario.set(null);
+    this.carritoService.vaciar();
+    sessionStorage.removeItem('planificador');
     this.router.navigateByUrl('/');
   }
 }
