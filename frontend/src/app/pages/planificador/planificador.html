@@ -280,8 +280,12 @@
         @if (!usuario()) {
           <p class="aviso"><a routerLink="/login">Inicia sesión</a> para guardar el proyecto.</p>
         }
-        @if (mensajeGuardado()) {
-          <p class="aviso">{{ mensajeGuardado() }}</p>
+        @if (proyectoId() !== null && !guardando()) {
+          @if (hayCambios()) {
+            <p class="aviso">Has cambiado el proyecto. Guarda los cambios para no perderlos.</p>
+          } @else {
+            <p class="aviso">Proyecto guardado.</p>
+          }
         }
         @if (errorGuardado()) {
           <p class="aviso aviso--error">{{ errorGuardado() }}</p>
@@ -298,7 +302,7 @@
           <button
             class="boton boton--secundario"
             type="button"
-            [disabled]="!usuario() || totalPiezas() === 0 || guardando()"
+            [disabled]="!usuario() || totalPiezas() === 0 || guardando() || !hayCambios()"
             (click)="guardarProyecto()"
           >
             @if (guardando()) {

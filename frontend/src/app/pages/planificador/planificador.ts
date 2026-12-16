@@ -47,6 +47,7 @@ interface Guardado {
   materiales: Material[];
   activo: number;
   proyectoId: number | null;
+  ultimaPeticion: string;
 }
 
 // Un material del proyecto con sus piezas. Sus optimizaciones se calculan a partir de ellas.
@@ -77,8 +78,13 @@ export class Planificador implements OnInit {
   // El id que puso la API al guardar el proyecto, o null si todavía no se ha guardado.
   protected readonly proyectoId = signal<number | null>(null);
   protected readonly guardando = signal(false);
-  protected readonly mensajeGuardado = signal('');
   protected readonly errorGuardado = signal('');
+
+  // Lo último que se mandó a la API, para saber si el proyecto ha cambiado desde entonces.
+  private readonly ultimaPeticion = signal('');
+  protected readonly hayCambios = computed(
+    () => JSON.stringify(this.crearPeticion()) !== this.ultimaPeticion(),
+  );
 
   readonly tablero = input<string>();
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));
@@ -234,6 +240,7 @@ export class Planificador implements OnInit {
         materiales: this.materiales(),
         activo: this.activo(),
         proyectoId: this.proyectoId(),
+        ultimaPeticion: this.ultimaPeticion(),
       };
       sessionStorage.setItem(CLAVE_GUARDADO, JSON.stringify(guardado));
     });
@@ -290,12 +297,11 @@ export class Planificador implements OnInit {
     this.materiales.set([]);
     this.activo.set(0);
     this.proyectoId.set(null);
-    this.mensajeGuardado.set('');
+    this.ultimaPeticion.set('');
     this.errorGuardado.set('');
   }
 
   protected guardarProyecto(): void {
-    this.mensajeGuardado.set('');
     this.errorGuardado.set('');
 
     if (this.proyectoForm.nombre().invalid()) {
@@ -330,11 +336,12 @@ export class Planificador implements OnInit {
   }
 
   private crearProyecto(): void {
-    this.proyectosService.crear(this.crearPeticion()).subscribe({
+    const peticion = this.crearPeticion();
+    this.proyectosService.crear(peticion).subscribe({
       next: (respuesta) => {
         this.guardando.set(false);
         this.ponerIdsDeLaApi(respuesta.data);
-        this.mensajeGuardado.set('Proyecto guardado.');
+        this.ultimaPeticion.set(JSON.stringify(peticion));
       },
       error: (error) => {
         this.guardando.set(false);
@@ -425,6 +432,9 @@ export class Planificador implements OnInit {
     this.activo.set(guardado.activo);
     if (guardado.proyectoId) {
       this.proyectoId.set(guardado.proyectoId);
+    }
+    if (guardado.ultimaPeticion) {
+      this.ultimaPeticion.set(guardado.ultimaPeticion);
     }
 
     for (const material of guardado.materiales) {
