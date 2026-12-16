@@ -19,6 +19,7 @@
       id="nombre-proyecto"
       placeholder="Ej.: armario del dormitorio"
       [formField]="proyectoForm.nombre"
+      (change)="guardarNombre()"
     />
     @if (proyectoForm.nombre().touched() && proyectoForm.nombre().invalid()) {
       <small class="campo__error">{{ proyectoForm.nombre().errors()[0].message }}</small>
@@ -31,9 +32,24 @@
       id="descripcion-proyecto"
       rows="2"
       [formField]="proyectoForm.descripcion"
+      (change)="guardarNombre()"
     ></textarea>
   </div>
 </section>
+
+@if (materiales().length > 0) {
+  @if (!usuario()) {
+    <p class="aviso"><a routerLink="/login">Inicia sesión</a> para ver las propuestas de corte.</p>
+  } @else if (!puedeCalcular()) {
+    <p class="aviso">Ponle un nombre al proyecto para ver las propuestas de corte.</p>
+  }
+}
+@if (ocupado()) {
+  <p class="aviso">Calculando…</p>
+}
+@if (errorApi()) {
+  <p class="aviso aviso--error">{{ errorApi() }}</p>
+}
 
 @if (materiales().length > 0) {
   <nav class="pestanas" aria-label="Tableros del proyecto">
@@ -65,6 +81,7 @@
     <button
       class="boton boton--primario pestanas__anadir"
       type="button"
+      [disabled]="ocupado()"
       (click)="abrirModalTablero()"
     >
       + Añadir tablero
@@ -82,6 +99,7 @@
     <button
       class="boton boton--secundario material__quitar"
       type="button"
+      [disabled]="ocupado()"
       (click)="quitarTablero(activo())"
     >
       Quitar tablero
@@ -95,6 +113,7 @@
         <button
           class="boton boton--primario boton--bloque piezas__anadir"
           type="button"
+          [disabled]="ocupado()"
           (click)="abrirModalPieza()"
         >
           + Añadir pieza
@@ -123,6 +142,7 @@
                       class="boton piezas__editar"
                       type="button"
                       [attr.aria-label]="'Editar ' + pieza.descripcion"
+                      [disabled]="ocupado()"
                       (click)="editarPieza($index)"
                     >
                       ✎
@@ -133,6 +153,7 @@
                       class="boton piezas__quitar"
                       type="button"
                       [attr.aria-label]="'Quitar ' + pieza.descripcion"
+                      [disabled]="ocupado()"
                       (click)="quitarPieza($index)"
                     >
                       ✕
@@ -186,20 +207,21 @@
                   [color]="material.acabado.colorBase"
                 />
                 <figcaption class="distribucion__leyenda">
-                  Gris: sobrante. ↻: pieza girada 90°. Entre corte y corte se pierden
-                  {{ grosorSierraMm }} mm de sierra.
+                  Gris: sobrante. ↻: pieza girada 90°. Entre corte y corte se pierden 4 mm de
+                  sierra.
                 </figcaption>
               </figure>
             </div>
+          } @else if (material.errorCalculo) {
+            <p class="aviso aviso--error">{{ material.errorCalculo }}</p>
           } @else {
-            <p class="aviso aviso--error">Ninguno de los formatos sirve para estas piezas.</p>
+            <p class="seccion__vacio">Todavía no hay propuestas para estas piezas.</p>
           }
 
           <h3 class="material__subtitulo">Propuestas</h3>
-          @if (bloque.propuestas.length > 0) {
+          @if (material.optimizaciones.length > 0) {
             <ul class="propuestas">
-              @for (propuesta of bloque.propuestas; track propuesta.optimizacion.nombreOpcion) {
-                @let opcion = propuesta.optimizacion;
+              @for (opcion of material.optimizaciones; track opcion.id) {
                 <li class="propuesta" [class.propuesta--elegida]="opcion.seleccionada">
                   <label class="propuesta__contenido">
                     <input
@@ -207,14 +229,15 @@
                       type="radio"
                       name="propuesta"
                       [checked]="opcion.seleccionada"
+                      [disabled]="ocupado()"
                       (change)="elegirOpcion(activo(), opcion)"
                     />
                     <span class="propuesta__etiquetas">
-                      @for (etiqueta of propuesta.etiquetas; track etiqueta) {
+                      @for (etiqueta of etiquetasDe(opcion); track etiqueta) {
                         <span class="propuesta__etiqueta">{{ etiqueta }}</span>
                       }
                     </span>
-                    <span class="propuesta__formato">{{ opcion.nombreOpcion }} mm</span>
+                    <span class="propuesta__formato">{{ textoFormatos(opcion) }}</span>
                     <span class="propuesta__datos">
                       {{ contarTableros(opcion) }}
                       {{ contarTableros(opcion) === 1 ? 'tablero' : 'tableros' }} · desperdicio
@@ -225,11 +248,6 @@
                 </li>
               }
             </ul>
-          }
-          @if (bloque.descartados.length > 0) {
-            <p class="propuestas__descartados">
-              No disponibles: {{ textoDescartados(bloque.descartados) }}
-            </p>
           }
         </section>
       }
@@ -271,47 +289,18 @@
             <dd class="datos__valor">{{ total ? euros.format(total.precio) : '—' }}</dd>
           </div>
         </dl>
-        @if (materiales().length > 0 && !total) {
-          <p class="aviso aviso--error">
-            Hay materiales en los que no sirve ningún formato. Revisa sus piezas.
-          </p>
-        }
         <p class="aviso">El precio es aproximado y no es un pedido confirmado.</p>
-        @if (!usuario()) {
-          <p class="aviso"><a routerLink="/login">Inicia sesión</a> para guardar el proyecto.</p>
-        }
-        @if (proyectoId() !== null && !guardando()) {
-          @if (hayCambios()) {
-            <p class="aviso">Has cambiado el proyecto. Guarda los cambios para no perderlos.</p>
-          } @else {
-            <p class="aviso">Proyecto guardado.</p>
-          }
-        }
-        @if (errorGuardado()) {
-          <p class="aviso aviso--error">{{ errorGuardado() }}</p>
+        @if (proyectoId() !== null) {
+          <p class="aviso">El proyecto se guarda solo mientras lo cambias.</p>
         }
         <div class="acciones acciones--derecha modal__acciones">
           <button
             class="boton boton--secundario"
             type="button"
-            [disabled]="materiales().length === 0"
+            [disabled]="materiales().length === 0 || ocupado()"
             (click)="limpiar()"
           >
             Limpiar
-          </button>
-          <button
-            class="boton boton--secundario"
-            type="button"
-            [disabled]="!usuario() || totalPiezas() === 0 || guardando() || !hayCambios()"
-            (click)="guardarProyecto()"
-          >
-            @if (guardando()) {
-              Guardando…
-            } @else if (proyectoId() === null) {
-              Guardar proyecto
-            } @else {
-              Guardar cambios
-            }
           </button>
           <button
             class="boton boton--primario"
@@ -328,7 +317,12 @@
 } @else {
   <section class="seccion planificador__vacio">
     <p class="seccion__vacio">Empieza eligiendo un tablero.</p>
-    <button class="boton boton--primario" type="button" (click)="abrirModalTablero()">
+    <button
+      class="boton boton--primario"
+      type="button"
+      [disabled]="ocupado()"
+      (click)="abrirModalTablero()"
+    >
       + Añadir tablero
     </button>
   </section>
