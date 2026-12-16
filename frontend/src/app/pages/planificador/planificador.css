@@ -1,12 +1,14 @@
 /* Mínimo para que la página se pueda usar mientras no estén los estilos definitivos. */
+/* La columna de las piezas toma el ancho de su tabla, hasta 42rem; si no, la tabla se mete
+   debajo de la columna de la derecha y sus botones no se pueden pulsar. */
 .planificador {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: fit-content(42rem) minmax(0, 1fr);
   gap: 2rem;
   align-items: start;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1200px) {
   .planificador {
     grid-template-columns: minmax(0, 1fr);
   }

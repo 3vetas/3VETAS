@@ -119,50 +119,52 @@
           + Añadir pieza
         </button>
         @if (material.piezas.length > 0) {
-          <table class="tabla piezas__tabla">
-            <thead>
-              <tr>
-                <th scope="col">Pieza</th>
-                <th scope="col">Largo × ancho</th>
-                <th scope="col">Cant.</th>
-                <th scope="col">Girar</th>
-                <th scope="col"><span class="oculto">Editar</span></th>
-                <th scope="col"><span class="oculto">Quitar</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (pieza of material.piezas; track $index) {
+          <div class="tabla__contenedor">
+            <table class="tabla piezas__tabla">
+              <thead>
                 <tr>
-                  <td>{{ pieza.descripcion }}</td>
-                  <td>{{ pieza.anchoMm }} × {{ pieza.altoMm }}</td>
-                  <td>{{ pieza.cantidad }}</td>
-                  <td>{{ pieza.rotacionPermitida ? 'Sí' : 'No' }}</td>
-                  <td class="tabla__accion">
-                    <button
-                      class="boton piezas__editar"
-                      type="button"
-                      [attr.aria-label]="'Editar ' + pieza.descripcion"
-                      [disabled]="ocupado()"
-                      (click)="editarPieza($index)"
-                    >
-                      ✎
-                    </button>
-                  </td>
-                  <td class="tabla__accion">
-                    <button
-                      class="boton piezas__quitar"
-                      type="button"
-                      [attr.aria-label]="'Quitar ' + pieza.descripcion"
-                      [disabled]="ocupado()"
-                      (click)="quitarPieza($index)"
-                    >
-                      ✕
-                    </button>
-                  </td>
+                  <th scope="col">Pieza</th>
+                  <th scope="col">Largo × ancho</th>
+                  <th scope="col">Cant.</th>
+                  <th scope="col">Girar</th>
+                  <th scope="col"><span class="oculto">Editar</span></th>
+                  <th scope="col"><span class="oculto">Quitar</span></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (pieza of material.piezas; track $index) {
+                  <tr>
+                    <td>{{ pieza.descripcion }}</td>
+                    <td>{{ pieza.anchoMm }} × {{ pieza.altoMm }}</td>
+                    <td>{{ pieza.cantidad }}</td>
+                    <td>{{ pieza.rotacionPermitida ? 'Sí' : 'No' }}</td>
+                    <td class="tabla__accion">
+                      <button
+                        class="boton piezas__editar"
+                        type="button"
+                        [attr.aria-label]="'Editar ' + pieza.descripcion"
+                        [disabled]="ocupado()"
+                        (click)="editarPieza($index)"
+                      >
+                        ✎
+                      </button>
+                    </td>
+                    <td class="tabla__accion">
+                      <button
+                        class="boton piezas__quitar"
+                        type="button"
+                        [attr.aria-label]="'Quitar ' + pieza.descripcion"
+                        [disabled]="ocupado()"
+                        (click)="quitarPieza($index)"
+                      >
+                        ✕
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         } @else {
           <p class="seccion__vacio">Añade las piezas de este tablero.</p>
         }
