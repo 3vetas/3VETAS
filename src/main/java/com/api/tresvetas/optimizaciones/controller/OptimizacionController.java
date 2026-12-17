@@ -67,16 +67,18 @@ public class OptimizacionController {
         );
     }
 
-    @Operation(summary = "Consultar optimizaciones por identificador", description = "Ruta: /optimizaciones/{id}. Requiere autenticación JWT y la autorización configurada por rol o titularidad para este recurso.", security = @SecurityRequirement(name = "JwtCookie"))
+    @Operation(summary = "Consultar optimizaciones por identificador", description = "Ruta: /optimizaciones/{id}. Requiere autenticación JWT. El acceso corresponde a ADMIN, al propietario o a PRODUCCION cuando la optimización forma parte de un pedido existente.", security = @SecurityRequirement(name = "JwtCookie"))
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Operación completada correctamente", useReturnTypeSchema = true), @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Recurso solicitado no encontrado", content = @Content(schema = @Schema(implementation = com.api.tresvetas.common.dto.ApiResponse.class))), @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Error inesperado", content = @Content(schema = @Schema(implementation = com.api.tresvetas.common.dto.ApiResponse.class)))})
     @GetMapping("/optimizaciones/{id}")
-    @PreAuthorize("hasRole('ADMIN') or "
-            + "@optimizacionServiceImpl.isOwner(#id, principal.subject)")
+    @PreAuthorize("hasRole('ADMIN') or " +
+            "@optimizacionServiceImpl.isOwner(#id, principal.subject) or " +
+            "(hasRole('PRODUCCION') and " +
+            "@pedidoServiceImpl.tienePedidoParaOptimizacion(#id))")
     /**
-     * Ejecuta la operación getOptimizacionById definida por este componente.
-     * @param id parámetro de la operación
-     * @param request parámetro de la operación
-     * @return resultado de la operación
+     * Devuelve la optimización a ADMIN, a su propietario o a PRODUCCION si forma parte de un pedido existente.
+     * @param id identificador de la optimización
+     * @param request solicitud HTTP
+     * @return respuesta con la optimización
      */
     public ResponseEntity<ApiResponse<OptimizacionResponseDTO>>
             getOptimizacionById(
