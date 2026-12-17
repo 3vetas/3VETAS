@@ -5,6 +5,13 @@ export interface Rol {
   nombre: string;
 }
 
+// Los roles son fijos en la BBDD y la API no tiene un endpoint para pedirlos.
+export const ROLES: Rol[] = [
+  { id: 1, nombre: 'USUARIO' },
+  { id: 2, nombre: 'PRODUCCION' },
+  { id: 3, nombre: 'ADMIN' },
+];
+
 export const NOMBRES_ROL: Record<string, string> = {
   USUARIO: 'Cliente',
   PRODUCCION: 'Producción',

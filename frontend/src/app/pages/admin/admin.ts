@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -5,7 +6,8 @@ import { RouterLink } from '@angular/router';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { ID_USUARIO_TALLER } from '../../mocks/pedidos';
 import { EstadoPedido, NOMBRES_ESTADO, numeroPedido, PedidoCompleto } from '../../models/pedido';
-import { NOMBRES_ROL, Rol, Usuario } from '../../models/usuario';
+import { NOMBRES_ROL, ROLES, Usuario } from '../../models/usuario';
+import { AuthService } from '../../services/auth';
 import { Catalogo } from '../../services/catalogo';
 import { PedidosService } from '../../services/pedidos';
 import { UsuariosService } from '../../services/usuarios';
@@ -19,12 +21,17 @@ import { UsuariosService } from '../../services/usuarios';
 export class Admin implements OnInit {
   private readonly pedidosService = inject(PedidosService);
   private readonly usuariosService = inject(UsuariosService);
+  private readonly authService = inject(AuthService);
 
   // Los cambios de estado solo se guardan en la página hasta que exista
   // PATCH /api/pedidos/{id}/estado.
   protected readonly pedidos = signal<PedidoCompleto[]>([]);
+
   protected readonly usuarios = signal<Usuario[]>([]);
-  protected readonly roles = signal<Rol[]>([]);
+  protected readonly cargandoUsuarios = signal(true);
+  protected readonly errorUsuarios = signal('');
+  protected readonly errorRol = signal('');
+  protected readonly roles = ROLES;
   protected readonly nombresRol = NOMBRES_ROL;
   protected readonly tableros = toSignal(inject(Catalogo).obtenerTableros(), { initialValue: [] });
 
@@ -32,6 +39,8 @@ export class Admin implements OnInit {
   protected readonly nombresEstado = NOMBRES_ESTADO;
   protected readonly numeroPedido = numeroPedido;
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+
+  protected readonly esAdmin = computed(() => this.authService.usuario()?.rol.nombre === 'ADMIN');
 
   // Filtros de la lista de pedidos. Un estado vacío significa «todos».
   protected readonly filtroEstado = signal<EstadoPedido | ''>('');
@@ -63,12 +72,18 @@ export class Admin implements OnInit {
   protected readonly motivo = linkedSignal({ source: this.seleccionadoId, computation: () => '' });
 
   ngOnInit(): void {
-    this.usuariosService.obtenerUsuarios().subscribe((usuarios) => {
-      this.usuarios.set(usuarios);
-    });
-    this.usuariosService.obtenerRoles().subscribe((roles) => {
-      this.roles.set(roles);
-    });
+    if (this.esAdmin()) {
+      this.usuariosService.obtenerUsuarios().subscribe({
+        next: (respuesta) => {
+          this.usuarios.set(respuesta.data);
+          this.cargandoUsuarios.set(false);
+        },
+        error: (error) => {
+          this.errorUsuarios.set('No se han podido cargar los usuarios: ' + mensajeDeError(error));
+          this.cargandoUsuarios.set(false);
+        },
+      });
+    }
 
     this.pedidosService.obtenerPedidos().subscribe((pedidos) => {
       this.pedidos.set(pedidos);
@@ -138,20 +153,27 @@ export class Admin implements OnInit {
     );
   }
 
-  protected cambiarRol(usuario: Usuario, rolId: string): void {
-    this.usuariosService.cambiarRol(usuario.id, Number(rolId)).subscribe((cambiado) => {
-      if (!cambiado) {
-        return;
-      }
-      const usuarios: Usuario[] = [];
-      for (const u of this.usuarios()) {
-        if (u.id === cambiado.id) {
-          usuarios.push(cambiado);
-        } else {
-          usuarios.push(u);
+  protected cambiarRol(usuario: Usuario, rolSelect: HTMLSelectElement): void {
+    this.errorRol.set('');
+    this.usuariosService.cambiarRol(usuario.id, Number(rolSelect.value)).subscribe({
+      next: (respuesta) => {
+        const cambiado = respuesta.data;
+        const usuarios: Usuario[] = [];
+        for (const u of this.usuarios()) {
+          if (u.id === cambiado.id) {
+            usuarios.push(cambiado);
+          } else {
+            usuarios.push(u);
+          }
         }
-      }
-      this.usuarios.set(usuarios);
+        this.usuarios.set(usuarios);
+      },
+      error: (error) => {
+        rolSelect.value = String(usuario.rol.id);
+        this.errorRol.set(
+          'No se ha podido cambiar el rol de ' + usuario.email + ': ' + mensajeDeError(error),
+        );
+      },
     });
   }
 
@@ -165,4 +187,11 @@ function textoBuscable(pedido: PedidoCompleto): string {
   return [numeroPedido(pedido), persona.nombre, persona.apellidos, proyecto.nombre]
     .join(' ')
     .toLowerCase();
+}
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
+    return error.error.message;
+  }
+  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

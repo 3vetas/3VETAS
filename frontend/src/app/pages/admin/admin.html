@@ -14,11 +14,13 @@
           Materiales e inventario
         </a>
       </li>
-      <li class="menu-lateral__item">
-        <a class="menu-lateral__enlace" routerLink="/admin" fragment="usuarios">
-          Usuarios y roles
-        </a>
-      </li>
+      @if (esAdmin()) {
+        <li class="menu-lateral__item">
+          <a class="menu-lateral__enlace" routerLink="/admin" fragment="usuarios">
+            Usuarios y roles
+          </a>
+        </li>
+      }
       <li class="menu-lateral__item">
         <a class="menu-lateral__enlace" routerLink="/admin" fragment="facturas">Facturas</a>
       </li>
@@ -235,42 +237,53 @@
       </table>
     </section>
 
-    <section class="seccion" id="usuarios">
-      <h2 class="seccion__titulo">Usuarios y roles</h2>
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th scope="col">Nombre</th>
-            <th scope="col">Correo</th>
-            <th scope="col">Rol</th>
-            <th scope="col">Activo</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (usuario of usuarios(); track usuario.id) {
-            <tr>
-              <td>{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</td>
-              <td>{{ usuario.email }}</td>
-              <td>
-                <select
-                  class="campo__control"
-                  #rolSelect
-                  [attr.aria-label]="'Rol de ' + usuario.email"
-                  (change)="cambiarRol(usuario, rolSelect.value)"
-                >
-                  @for (rol of roles(); track rol.id) {
-                    <option [value]="rol.id" [selected]="rol.id === usuario.rol.id">
-                      {{ nombresRol[rol.nombre] }}
-                    </option>
-                  }
-                </select>
-              </td>
-              <td>{{ usuario.activo ? 'Sí' : 'No' }}</td>
-            </tr>
+    @if (esAdmin()) {
+      <section class="seccion" id="usuarios">
+        <h2 class="seccion__titulo">Usuarios y roles</h2>
+        @if (cargandoUsuarios()) {
+          <p class="seccion__vacio">Cargando los usuarios…</p>
+        } @else if (errorUsuarios()) {
+          <p class="aviso aviso--error">{{ errorUsuarios() }}</p>
+        } @else {
+          @if (errorRol()) {
+            <p class="aviso aviso--error">{{ errorRol() }}</p>
           }
-        </tbody>
-      </table>
-    </section>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Activo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (usuario of usuarios(); track usuario.id) {
+                <tr>
+                  <td>{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</td>
+                  <td>{{ usuario.email }}</td>
+                  <td>
+                    <select
+                      class="campo__control"
+                      #rolSelect
+                      [attr.aria-label]="'Rol de ' + usuario.email"
+                      (change)="cambiarRol(usuario, rolSelect)"
+                    >
+                      @for (rol of roles; track rol.id) {
+                        <option [value]="rol.id" [selected]="rol.id === usuario.rol.id">
+                          {{ nombresRol[rol.nombre] }}
+                        </option>
+                      }
+                    </select>
+                  </td>
+                  <td>{{ usuario.activo ? 'Sí' : 'No' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    }
 
     <section class="seccion" id="facturas">
       <h2 class="seccion__titulo">Facturas</h2>
