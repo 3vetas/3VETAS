@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -37,6 +38,8 @@ export class PedidoDetalle implements OnInit {
   // Se queda vacío si no existe ningún pedido con ese id.
   protected readonly pedido = signal<PedidoCompleto | undefined>(undefined);
   protected readonly cargando = signal(true);
+  protected readonly cancelando = signal(false);
+  protected readonly errorCancelar = signal('');
 
   // El pedido solo trae ids, así que también hay que pedir su proyecto, las optimizaciones que
   // se compraron y el catálogo. El cliente es el usuario con la sesión iniciada.
@@ -131,14 +134,34 @@ export class PedidoDetalle implements OnInit {
     if (!pedido) {
       return;
     }
-    this.pedidosService.cancelarPedido(pedido.id).subscribe((cancelado) => {
-      if (cancelado) {
-        this.pedido.set(cancelado);
-      }
+    this.cancelando.set(true);
+    this.errorCancelar.set('');
+    this.pedidosService.cancelarPedido(pedido.id).subscribe({
+      next: (respuesta) => {
+        const cancelado = respuesta.data;
+        this.pedido.set({
+          ...pedido,
+          estado: cancelado.estado,
+          fechaActualizacion: cancelado.fechaActualizacion,
+          historialEstados: cancelado.historialEstados,
+        });
+        this.cancelando.set(false);
+      },
+      error: (error) => {
+        this.errorCancelar.set('No se ha podido cancelar el pedido: ' + mensajeDeError(error));
+        this.cancelando.set(false);
+      },
     });
   }
 
   protected imprimir(): void {
     window.print();
   }
+}
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
+    return error.error.message;
+  }
+  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }
