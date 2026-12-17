@@ -17,6 +17,10 @@ export class OptimizacionesService {
     });
   }
 
+  obtener(id: number): Observable<ApiResponse<Optimizacion>> {
+    return this.http.get<ApiResponse<Optimizacion>>('/api/optimizaciones/' + id);
+  }
+
   // Al elegir una, la API quita la marca a las demás propuestas del mismo tablero.
   elegir(id: number): Observable<ApiResponse<Optimizacion>> {
     return this.http.patch<ApiResponse<Optimizacion>>('/api/optimizaciones/' + id, {

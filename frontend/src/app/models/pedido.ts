@@ -172,3 +172,12 @@ function buscar<T extends { id: number }>(lista: T[], id: number): T {
 export function numeroPedido(pedido: Pedido): string {
   return `#${String(pedido.id).padStart(4, '0')}`;
 }
+
+// La API guarda las fechas en UTC pero las devuelve sin la zona (2026-12-17T05:52:04), y
+// new Date() las tomaría como hora de España. Con la Z al final se leen bien.
+export function fechaDeLaApi(texto: string): Date {
+  if (texto.endsWith('Z')) {
+    return new Date(texto);
+  }
+  return new Date(texto + 'Z');
+}
