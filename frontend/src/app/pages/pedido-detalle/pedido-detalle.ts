@@ -1,14 +1,21 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import {
+  completarPedido,
   NOMBRES_ESTADO,
   numeroPedido,
   PedidoCompleto,
   PLAZO_MODIFICACION_HORAS,
 } from '../../models/pedido';
+import { Optimizacion } from '../../models/planificador';
+import { AuthService } from '../../services/auth';
+import { Catalogo } from '../../services/catalogo';
+import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
+import { ProyectosService } from '../../services/proyectos';
 import { NoEncontrada } from '../no-encontrada/no-encontrada';
 
 @Component({
@@ -19,17 +26,58 @@ import { NoEncontrada } from '../no-encontrada/no-encontrada';
 })
 export class PedidoDetalle implements OnInit {
   private readonly pedidosService = inject(PedidosService);
+  private readonly proyectosService = inject(ProyectosService);
+  private readonly optimizacionesService = inject(OptimizacionesService);
+  private readonly catalogo = inject(Catalogo);
+  private readonly authService = inject(AuthService);
 
   // El :id de la ruta.
   readonly id = input.required<string>();
 
   // Se queda vacío si no existe ningún pedido con ese id.
   protected readonly pedido = signal<PedidoCompleto | undefined>(undefined);
+  protected readonly cargando = signal(true);
 
-  ngOnInit(): void {
-    this.pedidosService.obtenerPedido(Number(this.id())).subscribe((pedido) => {
-      this.pedido.set(pedido);
-    });
+  // El pedido solo trae ids, así que también hay que pedir su proyecto, las optimizaciones que
+  // se compraron y el catálogo. El cliente es el usuario con la sesión iniciada.
+  async ngOnInit(): Promise<void> {
+    const usuario = this.authService.usuario();
+    if (!usuario) {
+      this.cargando.set(false);
+      return;
+    }
+
+    try {
+      const respuestaPedido = await firstValueFrom(
+        this.pedidosService.obtenerPedido(Number(this.id())),
+      );
+      const pedido = respuestaPedido.data;
+
+      const respuestaProyecto = await firstValueFrom(
+        this.proyectosService.obtenerProyecto(pedido.proyectoId),
+      );
+
+      const optimizaciones: Optimizacion[] = [];
+      for (const linea of pedido.lineas) {
+        const respuesta = await firstValueFrom(
+          this.optimizacionesService.obtener(linea.optimizacionId),
+        );
+        optimizaciones.push(respuesta.data);
+      }
+
+      const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
+
+      const completo = completarPedido(pedido, {
+        personas: [usuario.persona],
+        proyectos: [respuestaProyecto.data],
+        optimizaciones: optimizaciones,
+        tableros: tableros,
+      });
+      this.pedido.set(completo);
+    } catch {
+      this.pedido.set(undefined);
+    }
+    this.cargando.set(false);
   }
 
   // Cada material del proyecto con los tableros de la optimización que compró el cliente.

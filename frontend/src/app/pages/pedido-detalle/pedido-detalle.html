@@ -1,4 +1,6 @@
-@if (pedido(); as pedido) {
+@if (cargando()) {
+  <p class="seccion__vacio">Cargando el pedido…</p>
+} @else if (pedido(); as pedido) {
   <h1 class="seccion__titulo">Pedido {{ numeroPedido(pedido) }} · {{ pedido.proyecto.nombre }}</h1>
 
   <div class="pedido">

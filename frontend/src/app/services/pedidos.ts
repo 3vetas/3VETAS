@@ -6,8 +6,8 @@ import { CLIENTE, PEDIDOS } from '../mocks/pedidos';
 import { ApiResponse } from '../models/api';
 import { Pedido, PedidoCompleto, PedidoEstado, PedidoRequest } from '../models/pedido';
 
-// Crear el pedido y los pedidos del cliente ya van a la API. El detalle y la lista del panel
-// todavía devuelven los datos de prueba.
+// Crear el pedido, los pedidos del cliente y el detalle ya van a la API. La lista del panel y
+// cancelar todavía usan los datos de prueba.
 @Service()
 export class PedidosService {
   private readonly http = inject(HttpClient);
@@ -26,14 +26,9 @@ export class PedidosService {
     return this.http.get<ApiResponse<Pedido[]>>('/api/pedidos/mis-pedidos');
   }
 
-  // GET /api/pedidos/{id}
-  obtenerPedido(id: number): Observable<PedidoCompleto | undefined> {
-    for (const pedido of PEDIDOS) {
-      if (pedido.id === id) {
-        return of(pedido);
-      }
-    }
-    return of(undefined);
+  // La API solo deja verlo a su cliente, a PRODUCCION y a ADMIN.
+  obtenerPedido(id: number): Observable<ApiResponse<Pedido>> {
+    return this.http.get<ApiResponse<Pedido>>('/api/pedidos/' + id);
   }
 
   // PATCH /api/pedidos/{id} con { estado: 'cancelado' }
