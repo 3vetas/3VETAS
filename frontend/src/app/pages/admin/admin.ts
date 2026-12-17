@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
-import { ID_USUARIO_TALLER } from '../../mocks/pedidos';
 import { TableroCompleto } from '../../models/catalogo';
 import {
   completarPedido,
@@ -38,8 +37,6 @@ export class Admin implements OnInit {
   private readonly optimizacionesService = inject(OptimizacionesService);
   private readonly catalogo = inject(Catalogo);
 
-  // Los cambios de estado solo se guardan en la página hasta que exista
-  // PATCH /api/pedidos/{id}/estado.
   protected readonly pedidos = signal<Pedido[]>([]);
   protected readonly cargandoPedidos = signal(true);
   protected readonly errorPedidos = signal('');
@@ -59,6 +56,9 @@ export class Admin implements OnInit {
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
   protected readonly esAdmin = computed(() => this.authService.usuario()?.rol.nombre === 'ADMIN');
+  protected readonly esProduccion = computed(
+    () => this.authService.usuario()?.rol.nombre === 'PRODUCCION',
+  );
 
   // Filtros de la lista de pedidos. Un estado vacío significa «todos».
   protected readonly filtroEstado = signal<EstadoPedido | ''>('');
@@ -96,6 +96,8 @@ export class Admin implements OnInit {
   protected readonly revision = signal<PedidoCompleto | undefined>(undefined);
   protected readonly cargandoRevision = signal(false);
   protected readonly errorRevision = signal('');
+  protected readonly cambiandoEstado = signal(false);
+  protected readonly errorEstado = signal('');
 
   protected readonly planos = computed(() =>
     (this.revision()?.materiales ?? []).flatMap((material) =>
@@ -149,6 +151,7 @@ export class Admin implements OnInit {
     this.seleccionadoId.set(pedido.id);
     this.revision.set(undefined);
     this.errorRevision.set('');
+    this.errorEstado.set('');
 
     const proyecto = this.buscarProyecto(pedido.proyectoId);
     if (!proyecto) {
@@ -284,28 +287,35 @@ export class Admin implements OnInit {
 
   protected cambiarEstado(estado: EstadoPedido): void {
     const id = this.seleccionadoId();
-    const comentario = estado === 'rechazado' ? this.motivo().trim() : '';
-    this.pedidos.update((pedidos) =>
-      pedidos.map((p) =>
-        p.id === id
-          ? {
-              ...p,
-              estado,
-              historialEstados: [
-                ...p.historialEstados,
-                {
-                  // Id provisional: el definitivo lo pondrá el backend.
-                  id: -(p.historialEstados.length + 1),
-                  estado,
-                  comentario,
-                  usuarioId: ID_USUARIO_TALLER,
-                  fechaEstado: new Date().toISOString(),
-                },
-              ],
-            }
-          : p,
-      ),
-    );
+    if (id === undefined) {
+      return;
+    }
+    let comentario = '';
+    if (estado === 'rechazado') {
+      comentario = this.motivo().trim();
+    }
+
+    this.cambiandoEstado.set(true);
+    this.errorEstado.set('');
+    this.pedidosService.cambiarEstado(id, estado, comentario).subscribe({
+      next: (respuesta) => {
+        const cambiado = respuesta.data;
+        const pedidos: Pedido[] = [];
+        for (const p of this.pedidos()) {
+          if (p.id === cambiado.id) {
+            pedidos.push(cambiado);
+          } else {
+            pedidos.push(p);
+          }
+        }
+        this.pedidos.set(pedidos);
+        this.cambiandoEstado.set(false);
+      },
+      error: (error) => {
+        this.errorEstado.set('No se ha podido cambiar el estado: ' + mensajeDeError(error));
+        this.cambiandoEstado.set(false);
+      },
+    });
   }
 
   protected cambiarRol(usuario: Usuario, rolSelect: HTMLSelectElement): void {

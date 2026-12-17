@@ -172,7 +172,7 @@
                 </dd>
               </div>
             </dl>
-            @if (pedido.estado === 'pendiente') {
+            @if (esProduccion() && pedido.estado === 'pendiente') {
               <div class="campo">
                 <label class="campo__etiqueta" for="revision-motivo">Motivo de rechazo</label>
                 <textarea
@@ -187,26 +187,41 @@
           </div>
         </div>
 
+        @if (errorEstado()) {
+          <p class="aviso aviso--error">{{ errorEstado() }}</p>
+        }
         <div class="acciones">
-          @if (pedido.estado === 'pendiente') {
-            <button class="boton boton--primario" type="button" (click)="cambiarEstado('aceptado')">
-              Aceptar
-            </button>
-            <button
-              class="boton boton--secundario"
-              type="button"
-              [disabled]="!motivo().trim()"
-              title="Escribe antes el motivo del rechazo"
-              (click)="cambiarEstado('rechazado')"
-            >
-              Rechazar
-            </button>
-          }
-          @let siguiente = siguienteEstado(pedido.estado);
-          @if (siguiente) {
-            <button class="boton boton--primario" type="button" (click)="cambiarEstado(siguiente)">
-              Pasar a «{{ nombresEstado[siguiente] }}»
-            </button>
+          @if (esProduccion()) {
+            @if (pedido.estado === 'pendiente') {
+              <button
+                class="boton boton--primario"
+                type="button"
+                [disabled]="cambiandoEstado()"
+                (click)="cambiarEstado('aceptado')"
+              >
+                Aceptar
+              </button>
+              <button
+                class="boton boton--secundario"
+                type="button"
+                [disabled]="!motivo().trim() || cambiandoEstado()"
+                title="Escribe antes el motivo del rechazo"
+                (click)="cambiarEstado('rechazado')"
+              >
+                Rechazar
+              </button>
+            }
+            @let siguiente = siguienteEstado(pedido.estado);
+            @if (siguiente) {
+              <button
+                class="boton boton--primario"
+                type="button"
+                [disabled]="cambiandoEstado()"
+                (click)="cambiarEstado(siguiente)"
+              >
+                Pasar a «{{ nombresEstado[siguiente] }}»
+              </button>
+            }
           }
           <button class="boton boton--secundario" type="button" (click)="imprimir()">
             Imprimir ficha

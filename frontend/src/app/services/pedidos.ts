@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../models/api';
-import { Pedido, PedidoRequest } from '../models/pedido';
+import { EstadoPedido, Pedido, PedidoRequest } from '../models/pedido';
 
 @Service()
 export class PedidosService {
@@ -25,6 +25,20 @@ export class PedidosService {
   // La API solo deja verlo a su cliente, a PRODUCCION y a ADMIN.
   obtenerPedido(id: number): Observable<ApiResponse<Pedido>> {
     return this.http.get<ApiResponse<Pedido>>('/api/pedidos/' + id);
+  }
+
+  cambiarEstado(
+    id: number,
+    estado: EstadoPedido,
+    comentario: string,
+  ): Observable<ApiResponse<Pedido>> {
+    if (comentario === '') {
+      return this.http.patch<ApiResponse<Pedido>>('/api/pedidos/' + id, { estado: estado });
+    }
+    return this.http.patch<ApiResponse<Pedido>>('/api/pedidos/' + id, {
+      estado: estado,
+      comentario: comentario,
+    });
   }
 
   // La API solo deja cancelar en pendiente o aceptado y durante las 2 primeras horas. Si el
