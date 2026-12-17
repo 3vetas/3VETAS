@@ -42,15 +42,15 @@ public class PersonaController {
 
     private final PersonaService personaService;
 
-    @PreAuthorize("hasRole('ADMIN') or @personaServiceImpl.isOwner(#id, principal.subject)")
-    @Operation(summary = "Consultar personas por identificador", description = "Ruta: /{id}. Requiere autenticación JWT y los permisos configurados para esta operación.", security = @SecurityRequirement(name = "JwtCookie"))
+    @PreAuthorize("hasRole('ADMIN') or @personaServiceImpl.isOwner(#id, principal.subject) or (hasRole('PRODUCCION') and @pedidoServiceImpl.tienePedidoParaPersona(#id))")
+    @Operation(summary = "Consultar personas por identificador", description = "Ruta: /{id}. Requiere autenticación JWT. El acceso corresponde a ADMIN, al propietario o a PRODUCCION cuando la persona está asociada a un pedido existente.", security = @SecurityRequirement(name = "JwtCookie"))
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Operación completada correctamente", useReturnTypeSchema = true), @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Acceso denegado o token CSRF ausente o no válido", content = @Content(schema = @Schema(implementation = com.api.tresvetas.common.dto.ApiResponse.class))), @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Recurso solicitado no encontrado", content = @Content(schema = @Schema(implementation = com.api.tresvetas.common.dto.ApiResponse.class))), @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Error inesperado", content = @Content(schema = @Schema(implementation = com.api.tresvetas.common.dto.ApiResponse.class)))})
     @GetMapping("/{id}")
     /**
-     * Ejecuta la operación getPersonaById definida por este componente.
-     * @param id parámetro de la operación
-     * @param request parámetro de la operación
-     * @return resultado de la operación
+     * Devuelve los datos personales a ADMIN, al propietario o a PRODUCCION si existe un pedido asociado.
+     * @param id identificador de la persona
+     * @param request solicitud HTTP
+     * @return respuesta con los datos personales
      */
     public ResponseEntity<ApiResponse<PersonaResponseDTO>> getPersonaById(
             @PathVariable Integer id,
