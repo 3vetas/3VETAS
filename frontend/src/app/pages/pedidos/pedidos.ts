@@ -1,7 +1,13 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { NOMBRES_ESTADO, numeroPedido, Pedido, Proyecto } from '../../models/pedido';
+import {
+  fechaDeLaApi,
+  NOMBRES_ESTADO,
+  numeroPedido,
+  Pedido,
+  Proyecto,
+} from '../../models/pedido';
 import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
 
@@ -62,6 +68,6 @@ export class Pedidos implements OnInit {
   }
 
   protected fecha(iso: string): string {
-    return this.formatoFecha.format(new Date(iso));
+    return this.formatoFecha.format(fechaDeLaApi(iso));
   }
 }

@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import {
   completarPedido,
+  fechaDeLaApi,
   NOMBRES_ESTADO,
   numeroPedido,
   PedidoCompleto,
@@ -110,11 +111,11 @@ export class PedidoDetalle implements OnInit {
   private readonly formatoHora = new Intl.DateTimeFormat('es-ES', { timeStyle: 'short' });
 
   protected fecha(iso: string): string {
-    return this.formatoFecha.format(new Date(iso));
+    return this.formatoFecha.format(fechaDeLaApi(iso));
   }
 
   protected fechaLimite(pedido: PedidoCompleto): Date {
-    const fechaPedido = new Date(pedido.fechaPedido);
+    const fechaPedido = fechaDeLaApi(pedido.fechaPedido);
     return new Date(fechaPedido.getTime() + PLAZO_MODIFICACION_HORAS * 60 * 60 * 1000);
   }
 
