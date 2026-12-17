@@ -59,45 +59,56 @@
           />
         </div>
       </form>
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th scope="col">Nº</th>
-            <th scope="col">Cliente</th>
-            <th scope="col">Material</th>
-            <th scope="col">Estado</th>
-            <th scope="col"><span class="oculto">Acción</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (pedido of filtrados(); track pedido.id) {
-            <tr [class.tabla__fila--seleccionada]="pedido.id === seleccionadoId()">
-              <td>{{ numeroPedido(pedido) }}</td>
-              <td>{{ pedido.persona.nombre }} {{ pedido.persona.apellidos }}</td>
-              <td>{{ materiales(pedido) }}</td>
-              <td>
-                <span [class]="'estado estado--' + pedido.estado">
-                  {{ nombresEstado[pedido.estado] }}
-                </span>
-              </td>
-              <td class="tabla__accion">
-                <a
-                  class="boton boton--secundario"
-                  routerLink="/admin"
-                  fragment="revision"
-                  (click)="seleccionadoId.set(pedido.id)"
-                >
-                  Revisar
-                </a>
-              </td>
-            </tr>
-          } @empty {
+      @if (cargandoPedidos()) {
+        <p class="seccion__vacio">Cargando los pedidos…</p>
+      } @else if (errorPedidos()) {
+        <p class="aviso aviso--error">{{ errorPedidos() }}</p>
+      } @else {
+        @if (!esAdmin()) {
+          <p class="aviso">
+            De momento el taller no puede ver el cliente, el proyecto ni los planos de los pedidos.
+          </p>
+        }
+        <table class="tabla">
+          <thead>
             <tr>
-              <td class="seccion__vacio" colspan="5">No hay pedidos con estos filtros.</td>
+              <th scope="col">Nº</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Material</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="oculto">Acción</span></th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (pedido of filtrados(); track pedido.id) {
+              <tr [class.tabla__fila--seleccionada]="pedido.id === seleccionadoId()">
+                <td>{{ numeroPedido(pedido) }}</td>
+                <td>{{ nombreCliente(pedido) }}</td>
+                <td>{{ materiales(pedido) }}</td>
+                <td>
+                  <span [class]="'estado estado--' + pedido.estado">
+                    {{ nombresEstado[pedido.estado] }}
+                  </span>
+                </td>
+                <td class="tabla__accion">
+                  <a
+                    class="boton boton--secundario"
+                    routerLink="/admin"
+                    fragment="revision"
+                    (click)="seleccionar(pedido)"
+                  >
+                    Revisar
+                  </a>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="seccion__vacio" colspan="5">No hay pedidos con estos filtros.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     </section>
 
     <section class="seccion revision" id="revision">
@@ -105,6 +116,12 @@
       @if (seleccionado(); as pedido) {
         <div class="revision__contenido">
           <div class="revision__planos">
+            @if (cargandoRevision()) {
+              <p class="seccion__vacio">Cargando los planos de corte…</p>
+            }
+            @if (errorRevision()) {
+              <p class="aviso aviso--error">{{ errorRevision() }}</p>
+            }
             @for (plano of planos(); track $index) {
               <figure class="revision__plano">
                 <app-plano-corte
@@ -127,14 +144,12 @@
               <div class="datos__fila">
                 <dt class="datos__nombre">Pedido</dt>
                 <dd class="datos__valor">
-                  {{ numeroPedido(pedido) }} · {{ pedido.proyecto.nombre }}
+                  {{ numeroPedido(pedido) }} · {{ nombreProyecto(pedido) }}
                 </dd>
               </div>
               <div class="datos__fila">
                 <dt class="datos__nombre">Cliente</dt>
-                <dd class="datos__valor">
-                  {{ pedido.persona.nombre }} {{ pedido.persona.apellidos }}
-                </dd>
+                <dd class="datos__valor">{{ nombreCliente(pedido) }}</dd>
               </div>
               <div class="datos__fila">
                 <dt class="datos__nombre">Material</dt>

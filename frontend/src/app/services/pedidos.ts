@@ -1,12 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 
-import { PEDIDOS } from '../mocks/pedidos';
 import { ApiResponse } from '../models/api';
-import { Pedido, PedidoCompleto, PedidoRequest } from '../models/pedido';
+import { Pedido, PedidoRequest } from '../models/pedido';
 
-// Todo va a la API menos la lista del panel, que todavía devuelve los datos de prueba.
 @Service()
 export class PedidosService {
   private readonly http = inject(HttpClient);
@@ -15,9 +13,8 @@ export class PedidosService {
     return this.http.post<ApiResponse<Pedido>>('/api/pedidos', pedido);
   }
 
-  // GET /api/pedidos (panel de administración)
-  obtenerPedidos(): Observable<PedidoCompleto[]> {
-    return of(PEDIDOS);
+  obtenerPedidos(): Observable<ApiResponse<Pedido[]>> {
+    return this.http.get<ApiResponse<Pedido[]>>('/api/pedidos');
   }
 
   // Solo los pedidos del usuario con la sesión iniciada.
