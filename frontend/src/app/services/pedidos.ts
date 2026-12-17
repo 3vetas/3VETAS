@@ -6,7 +6,8 @@ import { CLIENTE, PEDIDOS } from '../mocks/pedidos';
 import { ApiResponse } from '../models/api';
 import { Pedido, PedidoCompleto, PedidoEstado, PedidoRequest } from '../models/pedido';
 
-// Crear el pedido ya va a la API. Las listas y el detalle todavía devuelven los datos de prueba.
+// Crear el pedido y los pedidos del cliente ya van a la API. El detalle y la lista del panel
+// todavía devuelven los datos de prueba.
 @Service()
 export class PedidosService {
   private readonly http = inject(HttpClient);
@@ -20,16 +21,9 @@ export class PedidosService {
     return of(PEDIDOS);
   }
 
-  // GET /api/pedidos/mis-pedidos
-  // Mientras no haya login, el cliente con la sesión iniciada es siempre CLIENTE.
-  obtenerMisPedidos(): Observable<PedidoCompleto[]> {
-    const misPedidos: PedidoCompleto[] = [];
-    for (const pedido of PEDIDOS) {
-      if (pedido.personaId === CLIENTE.id) {
-        misPedidos.push(pedido);
-      }
-    }
-    return of(misPedidos);
+  // Solo los pedidos del usuario con la sesión iniciada.
+  obtenerMisPedidos(): Observable<ApiResponse<Pedido[]>> {
+    return this.http.get<ApiResponse<Pedido[]>>('/api/pedidos/mis-pedidos');
   }
 
   // GET /api/pedidos/{id}

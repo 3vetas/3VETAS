@@ -15,6 +15,10 @@ import {
 export class ProyectosService {
   private readonly http = inject(HttpClient);
 
+  obtenerMisProyectos(): Observable<ApiResponse<Proyecto[]>> {
+    return this.http.get<ApiResponse<Proyecto[]>>('/api/proyectos/mis-proyectos');
+  }
+
   // Crea el proyecto con sus tableros y sus piezas en una sola petición.
   crear(proyecto: ProyectoRequest): Observable<ApiResponse<Proyecto>> {
     return this.http.post<ApiResponse<Proyecto>>('/api/proyectos', proyecto);
