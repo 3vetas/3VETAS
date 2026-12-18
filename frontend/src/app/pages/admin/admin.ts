@@ -3,6 +3,7 @@ import { Component, computed, inject, linkedSignal, OnInit, signal } from '@angu
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
+import { GestionTableros } from '../../components/gestion-tableros/gestion-tableros';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCompleto } from '../../models/catalogo';
 import {
@@ -24,7 +25,7 @@ import { ProyectosService } from '../../services/proyectos';
 import { UsuariosService } from '../../services/usuarios';
 
 @Component({
-  imports: [PlanoCorte, RouterLink],
+  imports: [GestionTableros, PlanoCorte, RouterLink],
   selector: 'app-admin',
   styleUrl: './admin.css',
   templateUrl: './admin.html',

@@ -10,8 +10,8 @@
         <a class="menu-lateral__enlace" routerLink="/admin" fragment="revision">Revisión</a>
       </li>
       <li class="menu-lateral__item">
-        <a class="menu-lateral__enlace" routerLink="/admin" fragment="materiales">
-          Materiales e inventario
+        <a class="menu-lateral__enlace" routerLink="/admin" fragment="catalogo">
+          Catálogo de tableros
         </a>
       </li>
       @if (esAdmin()) {
@@ -232,39 +232,8 @@
       }
     </section>
 
-    <section class="seccion" id="materiales">
-      <h2 class="seccion__titulo">Materiales e inventario</h2>
-      <!-- Pendiente: los formularios de tablero y de entrada de material. -->
-      <div class="acciones">
-        <button class="boton boton--secundario" type="button" disabled>+ Nuevo tablero</button>
-        <button class="boton boton--secundario" type="button" disabled>
-          + Entrada de material
-        </button>
-      </div>
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th scope="col">Material</th>
-            <th scope="col">Formato</th>
-            <th scope="col">Precio</th>
-            <th scope="col">Existencias</th>
-            <th scope="col"><span class="oculto">Acción</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (tablero of tableros(); track tablero.id) {
-            <tr [class.tabla__fila--aviso]="tablero.stockActual === 0">
-              <td>{{ tablero.descripcion }}</td>
-              <td>{{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm</td>
-              <td>{{ euros.format(tablero.precioTablero) }}</td>
-              <td>{{ tablero.stockActual }}</td>
-              <td class="tabla__accion">
-                <button class="boton boton--secundario" type="button" disabled>Editar</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <section class="seccion" id="catalogo">
+      <app-gestion-tableros />
     </section>
 
     @if (esAdmin()) {

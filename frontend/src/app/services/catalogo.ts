@@ -7,8 +7,10 @@ import {
   Acabado,
   Formato,
   Grosor,
+  OpcionesCatalogo,
   Tablero,
   TableroCompleto,
+  TableroRequest,
   TipoTablero,
 } from '../models/catalogo';
 
@@ -54,6 +56,33 @@ export class Catalogo {
         return of([]);
       }),
     );
+  }
+
+  // Las listas para los desplegables del formulario de tablero del panel.
+  obtenerOpciones(): Observable<OpcionesCatalogo> {
+    return forkJoin({
+      tipos: this.http.get<ApiResponse<TipoTablero[]>>('/api/tipos-tablero'),
+      acabados: this.http.get<ApiResponse<Acabado[]>>('/api/acabados'),
+      formatos: this.http.get<ApiResponse<Formato[]>>('/api/formatos'),
+      grosores: this.http.get<ApiResponse<Grosor[]>>('/api/grosores'),
+    }).pipe(
+      map((respuestas) => {
+        return {
+          tipos: respuestas.tipos.data,
+          acabados: respuestas.acabados.data,
+          formatos: respuestas.formatos.data,
+          grosores: respuestas.grosores.data,
+        };
+      }),
+    );
+  }
+
+  crearTablero(datos: TableroRequest): Observable<ApiResponse<Tablero>> {
+    return this.http.post<ApiResponse<Tablero>>('/api/tableros', datos);
+  }
+
+  cambiarTablero(id: number, datos: TableroRequest): Observable<ApiResponse<Tablero>> {
+    return this.http.put<ApiResponse<Tablero>>('/api/tableros/' + id, datos);
   }
 }
 
