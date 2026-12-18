@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { catchError, map, Observable, of } from 'rxjs';
 
 import { ApiResponse } from '../models/api';
-import { Direccion, Usuario } from '../models/usuario';
+import { Direccion, DireccionRequest, Usuario } from '../models/usuario';
 import { AuthService } from './auth';
 
 @Service()
@@ -27,6 +27,22 @@ export class UsuariosService {
         map((respuesta) => respuesta.data),
         catchError(() => of([])),
       );
+  }
+
+  crearDireccion(datos: DireccionRequest): Observable<ApiResponse<Direccion>> {
+    const personaId = this.authService.usuario()!.persona.id;
+    return this.http.post<ApiResponse<Direccion>>(
+      '/api/personas/' + personaId + '/direcciones',
+      datos,
+    );
+  }
+
+  cambiarDireccion(id: number, datos: DireccionRequest): Observable<ApiResponse<Direccion>> {
+    return this.http.put<ApiResponse<Direccion>>('/api/direcciones/' + id, datos);
+  }
+
+  borrarDireccion(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>('/api/direcciones/' + id);
   }
 
   cambiarRol(id: number, rolId: number): Observable<ApiResponse<Usuario>> {

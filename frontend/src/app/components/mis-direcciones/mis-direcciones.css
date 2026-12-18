@@ -1,0 +1,70 @@
+/* ==========================================================
+    MIS DIRECCIONES
+   ========================================================== */
+
+.direcciones__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-sm);
+  margin-bottom: var(--espacio-sm);
+}
+
+.direcciones__titulo {
+  margin-bottom: var(--espacio-2xs);
+}
+
+.direcciones__texto {
+  margin: 0;
+}
+
+.direcciones__formulario {
+  margin-bottom: var(--espacio-md);
+  padding: var(--espacio-sm);
+  background: var(--color-superficie);
+  border: 1px solid var(--gris-10);
+}
+
+.direcciones__formulario-titulo {
+  margin: 0;
+  font-size: var(--texto-lg);
+}
+
+.direcciones__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--espacio-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.direcciones__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2xs);
+  padding: var(--espacio-sm);
+  background: var(--color-superficie-clara);
+  border: 1px solid var(--gris-10);
+  border-radius: var(--radio-sm);
+}
+
+.direcciones__tipo {
+  margin: 0;
+  color: var(--color-oliva);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.direcciones__linea {
+  margin: 0;
+}
+
+.direcciones__acciones {
+  display: flex;
+  gap: var(--espacio-xs);
+  margin-top: var(--espacio-xs);
+}

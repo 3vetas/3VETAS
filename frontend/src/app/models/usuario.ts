@@ -51,6 +51,15 @@ export interface Direccion {
   pais: string;
 }
 
+export interface DireccionRequest {
+  tipo: 'envio' | 'facturacion';
+  direccion: string;
+  cp: string;
+  municipio: string;
+  provincia: string;
+  pais: string;
+}
+
 export interface Usuario {
   id: number;
   email: string;

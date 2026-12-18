@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { MisDirecciones } from '../../components/mis-direcciones/mis-direcciones';
 import {
   fechaDeLaApi,
   NOMBRES_ESTADO,
@@ -12,7 +13,7 @@ import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
 
 @Component({
-  imports: [RouterLink],
+  imports: [MisDirecciones, RouterLink],
   selector: 'app-pedidos',
   styleUrl: './pedidos.css',
   templateUrl: './pedidos.html',
