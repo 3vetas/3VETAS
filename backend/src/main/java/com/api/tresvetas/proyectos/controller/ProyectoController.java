@@ -90,15 +90,15 @@ public class ProyectoController {
         );
     }
 
-    @Operation(summary = "Consultar proyectos por identificador", description = "Ruta: /{id}. Requiere autenticación JWT y la autorización configurada por rol o titularidad para este recurso.", security = @SecurityRequirement(name = "JwtCookie"))
+    @Operation(summary = "Consultar proyectos por identificador", description = "Ruta: /{id}. Requiere autenticación JWT. El acceso corresponde a ADMIN, al propietario o a PRODUCCION cuando el proyecto está asociado a un pedido existente.", security = @SecurityRequirement(name = "JwtCookie"))
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Operación completada correctamente", useReturnTypeSchema = true), @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Recurso solicitado no encontrado", content = @Content(schema = @Schema(implementation = com.api.tresvetas.common.dto.ApiResponse.class))), @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Error inesperado", content = @Content(schema = @Schema(implementation = com.api.tresvetas.common.dto.ApiResponse.class)))})
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @proyectoServiceImpl.isOwner(#id, principal.subject)")
+    @PreAuthorize("hasRole('ADMIN') or @proyectoServiceImpl.isOwner(#id, principal.subject) or (hasRole('PRODUCCION') and @pedidoServiceImpl.tienePedidoParaProyecto(#id))")
     /**
-     * Ejecuta la operación getProyectoById definida por este componente.
-     * @param id parámetro de la operación
-     * @param request parámetro de la operación
-     * @return resultado de la operación
+     * Devuelve el proyecto a ADMIN, a su propietario o a PRODUCCION si existe un pedido asociado.
+     * @param id identificador del proyecto
+     * @param request solicitud HTTP
+     * @return respuesta con el proyecto
      */
     public ResponseEntity<ApiResponse<ProyectoResponseDTO>> getProyectoById(
             @PathVariable Integer id,

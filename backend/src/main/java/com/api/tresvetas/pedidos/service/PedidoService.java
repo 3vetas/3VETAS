@@ -25,6 +25,27 @@ public interface PedidoService {
 
     PedidoResponseDTO patch(Integer id, String email, PedidoPatchDTO dto);
 
+    /**
+     * Comprueba si una persona está asociada a un pedido existente.
+     * @param personaId identificador de la persona
+     * @return {@code true} si existe un pedido asociado
+     */
+    boolean tienePedidoParaPersona(Integer personaId);
+
+    /**
+     * Comprueba si un proyecto está asociado a un pedido existente.
+     * @param proyectoId identificador del proyecto
+     * @return {@code true} si existe un pedido asociado
+     */
+    boolean tienePedidoParaProyecto(Integer proyectoId);
+
+    /**
+     * Comprueba si una optimización forma parte de un pedido existente.
+     * @param optimizacionId identificador de la optimización
+     * @return {@code true} si existe una línea de pedido para la optimización
+     */
+    boolean tienePedidoParaOptimizacion(Integer optimizacionId);
+
     boolean isOwner(Integer id, String email);
 
     void iniciarProduccionAutomatica();
