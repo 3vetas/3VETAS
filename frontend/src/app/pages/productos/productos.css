@@ -94,6 +94,13 @@
   border-bottom: 1px solid var(--oliva-20);
 }
 
+.tarjeta-tablero__foto {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 75%;
+}
+
 .tarjeta-tablero__nombre {
   margin:
       var(--espacio-md) var(--espacio-md) var(--espacio-xs);

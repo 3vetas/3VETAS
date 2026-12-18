@@ -56,11 +56,14 @@
       @for (tablero of visibles(); track tablero.id) {
         <li class="catalogo__item">
           <article class="tarjeta-tablero">
-            <!-- Hasta que haya fotos, la imagen muestra el color del acabado. -->
-            <div
-              class="tarjeta-tablero__imagen"
-              [style.background-color]="tablero.acabado.colorBase"
-            ></div>
+            @if (imagen(tablero); as ruta) {
+              <img class="tarjeta-tablero__imagen tarjeta-tablero__foto" [src]="ruta" alt="" />
+            } @else {
+              <div
+                class="tarjeta-tablero__imagen"
+                [style.background-color]="tablero.acabado.colorBase"
+              ></div>
+            }
             <h3 class="tarjeta-tablero__nombre">{{ tablero.descripcion }}</h3>
             <p class="tarjeta-tablero__medidas texto-tecnico">
               {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm ·

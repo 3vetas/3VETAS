@@ -2,8 +2,9 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
-import { Tablero } from '../../models/catalogo';
+import { Tablero, TableroCompleto } from '../../models/catalogo';
 import { Catalogo } from '../../services/catalogo';
+import { imagenDelTablero } from '../../services/imagenes';
 
 type Disponibilidad = 'todos' | 'en-stock' | 'sin-stock';
 
@@ -62,6 +63,10 @@ export class Productos {
   });
 
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+
+  protected imagen(tablero: TableroCompleto): string | null {
+    return imagenDelTablero(tablero);
+  }
 
   protected cambiarDisponibilidad(valor: string): void {
     this.disponibilidad.set(valor as Disponibilidad);
