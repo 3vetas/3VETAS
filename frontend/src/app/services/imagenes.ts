@@ -8,6 +8,8 @@ interface ImagenTablero {
 
 const IMAGENES: ImagenTablero[] = [
   { tipo: 'Melamina', acabado: 'Blanco', ruta: '/images/materiales/melamina.jpg' },
+  { tipo: 'Melamina', acabado: 'Roble natural', ruta: '/images/materiales/melamina-roble.jpg' },
+  { tipo: 'MDF', acabado: 'Crudo', ruta: '/images/materiales/mdf.jpg' },
   { tipo: 'Contrachapado', acabado: 'Abedul', ruta: '/images/materiales/contrachapado.jpg' },
 ];
 
