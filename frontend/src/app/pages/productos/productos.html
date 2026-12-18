@@ -51,27 +51,36 @@
   </section>
 
   <section class="seccion catalogo">
-    <h2 class="seccion__subtitulo">Tableros ({{ filtrados().length }})</h2>
+    <h2 class="seccion__subtitulo">Tableros ({{ productos().length }})</h2>
     <ul class="catalogo__lista">
-      @for (tablero of visibles(); track tablero.id) {
+      @for (producto of visibles(); track producto.tablero.id) {
         <li class="catalogo__item">
           <article class="tarjeta-tablero">
-            @if (imagen(tablero); as ruta) {
+            @if (imagen(producto.tablero); as ruta) {
               <img class="tarjeta-tablero__imagen tarjeta-tablero__foto" [src]="ruta" alt="" />
             } @else {
               <div
                 class="tarjeta-tablero__imagen"
-                [style.background-color]="tablero.acabado.colorBase"
+                [style.background-color]="producto.tablero.acabado.colorBase"
               ></div>
             }
-            <h3 class="tarjeta-tablero__nombre">{{ tablero.descripcion }}</h3>
+            <h3 class="tarjeta-tablero__nombre">{{ producto.nombre }}</h3>
             <p class="tarjeta-tablero__medidas texto-tecnico">
-              {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm ·
-              {{ tablero.grosor.espesorMm }} mm · {{ tablero.acabado.nombre }}
+              {{ producto.grosores.join(' / ') }} mm ·
+              @if (producto.formatos.length === 1) {
+                1 formato
+              } @else {
+                {{ producto.formatos.length }} formatos
+              }
             </p>
-            <p class="tarjeta-tablero__precio">{{ euros.format(tablero.precioTablero) }}</p>
-            @if (tablero.stockActual > 0) {
-              <p class="tarjeta-tablero__estado">En stock ({{ tablero.stockActual }})</p>
+            <p class="tarjeta-tablero__precio">
+              @if (producto.grosores.length > 1 || producto.formatos.length > 1) {
+                Desde
+              }
+              {{ euros.format(producto.precioMinimo) }}
+            </p>
+            @if (producto.hayStock) {
+              <p class="tarjeta-tablero__estado">En stock</p>
             } @else {
               <p class="tarjeta-tablero__estado tarjeta-tablero__estado--sin-stock">Sin stock</p>
             }
@@ -80,13 +89,13 @@
               <a
                 class="boton boton--primario boton--bloque"
                 routerLink="/planificador"
-                [queryParams]="{ tablero: tablero.id }">
+                [queryParams]="{ tablero: producto.tablero.id }">
                 Usar en planificador
               </a>
               <a
                 class="boton boton--icono"
-                [routerLink]="['/productos', tablero.id]"
-                [attr.aria-label]="'Ver ficha de ' + tablero.descripcion">
+                [routerLink]="['/productos', producto.tablero.id]"
+                [attr.aria-label]="'Ver ficha de ' + producto.nombre">
                 <svg
                   width="18"
                   height="18"
