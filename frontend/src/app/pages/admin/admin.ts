@@ -141,7 +141,6 @@ export class Admin implements OnInit {
       const respuestaPedidos = await firstValueFrom(this.pedidosService.obtenerPedidos());
       this.pedidos.set(respuestaPedidos.data);
 
-      // Producción no puede pedir todas las listas: pide el proyecto y el cliente de cada pedido.
       if (!this.esAdmin()) {
         for (const pedido of this.pedidos()) {
           if (!this.buscarProyecto(pedido.proyectoId)) {

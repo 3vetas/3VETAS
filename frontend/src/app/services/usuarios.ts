@@ -15,7 +15,6 @@ export class UsuariosService {
     return this.http.get<ApiResponse<Usuario[]>>('/api/usuarios');
   }
 
-  // Producción solo puede ver las personas que tienen algún pedido.
   obtenerPersona(id: number): Observable<ApiResponse<Persona>> {
     return this.http.get<ApiResponse<Persona>>('/api/personas/' + id);
   }

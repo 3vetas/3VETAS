@@ -25,6 +25,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
+import { TableroCarrito } from '../../models/carrito';
 import { Formato, TableroCompleto } from '../../models/catalogo';
 import { Proyecto, ProyectoRequest } from '../../models/pedido';
 import {
@@ -149,6 +150,7 @@ export class Planificador implements OnInit {
     return {
       tableros: sumar(elegidas, (o) => this.contarTableros(o)),
       aprovechamiento: utilizada / (utilizada + desperdiciada),
+      utilM2: utilizada / 1_000_000,
       desperdicioM2: desperdiciada / 1_000_000,
       precio: sumar(elegidas, (o) => o.costeEstimado),
     };
@@ -199,7 +201,6 @@ export class Planificador implements OnInit {
   protected readonly piezaEditada = signal(-1);
 
   private readonly modalTablero = viewChild.required<ElementRef<HTMLDialogElement>>('modalTablero');
-  private readonly modalPieza = viewChild.required<ElementRef<HTMLDialogElement>>('modalPieza');
   private readonly piezaNueva = signal(piezaVacia());
   protected readonly piezaForm = form(
     this.piezaNueva,
@@ -212,12 +213,13 @@ export class Planificador implements OnInit {
     {
       submission: {
         action: async () => {
-          this.modalPieza().nativeElement.close();
           if (this.piezaEditada() === -1) {
             await this.anadirPieza();
           } else {
             await this.guardarPiezaEditada();
           }
+          this.piezaEditada.set(-1);
+          this.piezaForm().reset(piezaVacia());
         },
       },
     },
@@ -285,23 +287,47 @@ export class Planificador implements OnInit {
     }
 
     const materiales: string[] = [];
+    const detalle: TableroCarrito[] = [];
     const optimizacionesIds: number[] = [];
     let tableros = 0;
     let precio = 0;
     for (const bloque of this.bloques()) {
       const material = bloque.material;
-      materiales.push(
+      const nombre =
         material.tipoTablero.nombre +
-          ' · ' +
-          material.acabado.nombre +
-          ' · ' +
-          material.grosor.espesorMm +
-          ' mm',
-      );
+        ' · ' +
+        material.acabado.nombre +
+        ' · ' +
+        material.grosor.espesorMm +
+        ' mm';
+      materiales.push(nombre);
       if (bloque.elegida) {
         optimizacionesIds.push(bloque.elegida.id!);
         tableros = tableros + this.contarTableros(bloque.elegida);
         precio = precio + bloque.elegida.costeEstimado;
+
+        const piezas: string[] = [];
+        for (const pieza of material.piezas) {
+          piezas.push(
+            pieza.cantidad +
+              ' uds: ' +
+              pieza.descripcion +
+              ' ' +
+              pieza.anchoMm +
+              ' × ' +
+              pieza.altoMm +
+              ' mm',
+          );
+        }
+        detalle.push({
+          nombre: nombre,
+          formato: this.textoFormatos(bloque.elegida),
+          tableros: this.contarTableros(bloque.elegida),
+          piezas: this.contarPiezas(material.piezas),
+          eficiencia: bloque.elegida.porcentajeAprovechamiento,
+          precio: bloque.elegida.costeEstimado,
+          listaPiezas: piezas,
+        });
       }
     }
 
@@ -309,6 +335,7 @@ export class Planificador implements OnInit {
       proyectoId: proyectoId,
       nombre: this.proyecto().nombre,
       materiales: materiales,
+      detalle: detalle,
       piezas: this.totalPiezas(),
       tableros: tableros,
       optimizacionesIds: optimizacionesIds,
@@ -410,10 +437,9 @@ export class Planificador implements OnInit {
     this.ocupado.set(false);
   }
 
-  protected abrirModalPieza(): void {
+  protected cancelarEdicion(): void {
     this.piezaEditada.set(-1);
     this.piezaForm().reset(piezaVacia());
-    this.modalPieza().nativeElement.showModal();
   }
 
   protected editarPieza(indicePieza: number): void {
@@ -427,7 +453,37 @@ export class Planificador implements OnInit {
       cantidad: pieza.cantidad,
       rotacionPermitida: pieza.rotacionPermitida,
     });
-    this.modalPieza().nativeElement.showModal();
+  }
+
+  protected async vaciarLista(): Promise<void> {
+    const indice = this.activo();
+    const material = this.materiales()[indice];
+    this.empezar();
+    try {
+      for (const pieza of material.piezas) {
+        if (material.id && pieza.id > 0) {
+          await firstValueFrom(this.proyectosService.borrarPieza(pieza.id));
+        }
+      }
+      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [] }));
+      await this.despuesDeCambiarPiezas(indice);
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.cancelarEdicion();
+    this.ocupado.set(false);
+  }
+
+  protected letraOpcion(indice: number): string {
+    return 'Opción ' + String.fromCharCode(65 + indice);
+  }
+
+  protected areaNeta(piezas: Pieza[]): number {
+    let total = 0;
+    for (const pieza of piezas) {
+      total = total + pieza.anchoMm * pieza.altoMm * pieza.cantidad;
+    }
+    return total / 1_000_000;
   }
 
   protected async quitarPieza(indicePieza: number): Promise<void> {
