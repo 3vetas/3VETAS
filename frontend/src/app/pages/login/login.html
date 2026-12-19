@@ -1,97 +1,148 @@
-<section class="seccion acceso">
-  <h1 class="seccion__titulo">Iniciar sesión</h1>
-  <article class="tarjeta acceso__tarjeta">
-    @if (aviso()) {
-      <p class="aviso">{{ aviso() }}</p>
-    }
-    @if (paso() === 'credenciales') {
-      <form class="formulario" [formRoot]="loginForm">
-        <div class="campo">
-          <label class="campo__etiqueta" for="login-correo">Correo electrónico</label>
-          <input
-            class="campo__control"
-            id="login-correo"
-            type="email"
-            autocomplete="email"
-            [formField]="loginForm.correo"
-          />
-          @if (loginForm.correo().touched() && loginForm.correo().invalid()) {
-            <small class="campo__error">{{ loginForm.correo().errors()[0].message }}</small>
-          }
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="login-contrasena">Contraseña</label>
-          <input
-            class="campo__control"
-            id="login-contrasena"
-            type="password"
-            autocomplete="current-password"
-            [formField]="loginForm.contrasena"
-          />
-          @if (loginForm.contrasena().touched() && loginForm.contrasena().invalid()) {
-            <small class="campo__error">{{ loginForm.contrasena().errors()[0].message }}</small>
-          }
-        </div>
-        @if (errorApi()) {
-          <p class="aviso aviso--error">{{ errorApi() }}</p>
-        }
-        <button
-          class="boton boton--primario boton--bloque"
-          type="submit"
-          [disabled]="loginForm().submitting()"
-        >
-          Entrar
-        </button>
-      </form>
-      <p class="acceso__enlace">
-        <a routerLink="/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
-      </p>
-      <p class="acceso__enlace">¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
-    } @else {
-      <form class="formulario" [formRoot]="codigoForm">
-        <p class="acceso__aviso">
-          Te hemos enviado un código de 6 números a
-          <strong>{{ loginForm.correo().value() }}</strong
-          >. Caduca en 5 minutos.
+<div class="acceso-barra">
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a routerLink="/">Inicio</a>
+    <span>›</span>
+    <span class="migas__actual">Acceso y registro profesional</span>
+  </nav>
+</div>
+
+<div class="pagina">
+  <div class="acceso-cabecera">
+    <span class="etiqueta">Acceso plataforma 3Vetas</span>
+    <h1 class="acceso-cabecera__titulo">Área profesional y gestión de pedidos de taller</h1>
+    <p class="texto-secundario">
+      Inicia sesión para gestionar tus despieces, presupuestos de tablero y pedidos de corte, o
+      regístrate como cliente.
+    </p>
+  </div>
+
+  @if (aviso()) {
+    <p class="aviso">{{ aviso() }}</p>
+  }
+
+  <div class="acceso-columnas">
+    <div class="acceso-columna">
+      <article class="acceso-tarjeta">
+        <h2 class="acceso-tarjeta__titulo">🔒 Acceso al portal</h2>
+        <p class="acceso-tarjeta__texto">
+          Introduce tus credenciales para acceder a tu entorno de trabajo.
         </p>
-        <div class="campo">
-          <label class="campo__etiqueta" for="login-codigo">Código de verificación</label>
-          <input
-            class="campo__control acceso__codigo"
-            id="login-codigo"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            placeholder="______"
-            [formField]="codigoForm.codigo"
-          />
-          @if (codigoForm.codigo().touched() && codigoForm.codigo().invalid()) {
-            <small class="campo__error">{{ codigoForm.codigo().errors()[0].message }}</small>
+        <form class="formulario" [formRoot]="loginForm">
+          <div class="campo">
+            <label class="campo__etiqueta" for="login-correo">Correo electrónico</label>
+            <input
+              class="campo__control"
+              id="login-correo"
+              type="email"
+              autocomplete="email"
+              [formField]="loginForm.correo"
+            />
+            @if (loginForm.correo().touched() && loginForm.correo().invalid()) {
+              <small class="campo__error">{{ loginForm.correo().errors()[0].message }}</small>
+            }
+          </div>
+          <div class="campo">
+            <div class="acceso-etiqueta">
+              <label class="campo__etiqueta" for="login-contrasena">Contraseña</label>
+              <a class="acceso-enlace" routerLink="/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
+            </div>
+            <div class="acceso-clave">
+              <input
+                class="campo__control"
+                id="login-contrasena"
+                [type]="verContrasena() ? 'text' : 'password'"
+                autocomplete="current-password"
+                [formField]="loginForm.contrasena"
+              />
+              <button
+                class="acceso-clave__ojo"
+                type="button"
+                [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Ver contraseña'"
+                (click)="verContrasena.set(!verContrasena())"
+              >
+                {{ verContrasena() ? '◡' : '👁' }}
+              </button>
+            </div>
+            @if (loginForm.contrasena().touched() && loginForm.contrasena().invalid()) {
+              <small class="campo__error">{{ loginForm.contrasena().errors()[0].message }}</small>
+            }
+          </div>
+          @if (errorApi() && paso() === 'credenciales') {
+            <p class="aviso aviso--error">{{ errorApi() }}</p>
           }
-        </div>
-        @if (avisoReenvio()) {
-          <p class="aviso">{{ avisoReenvio() }}</p>
-        }
-        @if (errorApi()) {
-          <p class="aviso aviso--error">{{ errorApi() }}</p>
-        }
-        <button
-          class="boton boton--primario boton--bloque"
-          type="submit"
-          [disabled]="codigoForm().submitting()"
-        >
-          Entrar
-        </button>
-        <button
-          class="boton boton--secundario boton--bloque"
-          type="button"
-          (click)="reenviarCodigo()"
-        >
-          Reenviar código
-        </button>
-        <button class="boton boton--secundario boton--bloque" type="button" (click)="volver()">
-          Volver
-        </button>
-      </form>
-    }
-  </article>
-</section>
+          <button
+            class="boton boton--primario boton--bloque"
+            type="submit"
+            [disabled]="loginForm().submitting()"
+          >
+            Iniciar sesión →
+          </button>
+        </form>
+      </article>
+
+      @if (paso() === 'codigo') {
+        <article class="acceso-tarjeta">
+          <div class="acceso-tarjeta__cabecera">
+            <h2 class="acceso-tarjeta__titulo">⛉ Doble factor de autenticación (2FA)</h2>
+            <span class="etiqueta">OTP activo</span>
+          </div>
+          <p class="acceso-tarjeta__texto">
+            Hemos enviado un código numérico temporal a
+            <strong>{{ loginForm.correo().value() }}</strong>.
+          </p>
+          <form class="formulario" [formRoot]="codigoForm">
+            <div class="acceso-codigo">
+              <p class="acceso-codigo__titulo">Introduce la secuencia de 6 dígitos numéricos</p>
+              <div class="acceso-codigo__casillas">
+                @for (digito of digitos(); track $index) {
+                  @if ($index === 3) {
+                    <span aria-hidden="true">-</span>
+                  }
+                  <input
+                    class="acceso-codigo__casilla"
+                    [id]="'codigo-' + $index"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    [attr.aria-label]="'Dígito ' + ($index + 1)"
+                    [value]="digito"
+                    (input)="escribirDigito($index, $event)"
+                    (keydown)="borrarDigito($index, $event)"
+                  />
+                }
+              </div>
+              <div class="acceso-codigo__pie">
+                <span>◷ Caduca en {{ textoCuentaAtras() }}</span>
+                <button class="acceso-enlace" type="button" (click)="reenviarCodigo()">
+                  Reenviar nuevo código
+                </button>
+              </div>
+            </div>
+            @if (codigoForm.codigo().touched() && codigoForm.codigo().invalid()) {
+              <small class="campo__error">{{ codigoForm.codigo().errors()[0].message }}</small>
+            }
+            @if (avisoReenvio()) {
+              <p class="aviso">{{ avisoReenvio() }}</p>
+            }
+            @if (errorApi()) {
+              <p class="aviso aviso--error">{{ errorApi() }}</p>
+            }
+            <div class="acciones">
+              <button
+                class="boton boton--primario"
+                type="submit"
+                [disabled]="codigoForm().submitting()"
+              >
+                ⛉ Confirmar código y entrar
+              </button>
+              <button class="boton boton--secundario" type="button" (click)="volver()">Volver</button>
+            </div>
+          </form>
+        </article>
+      }
+    </div>
+
+    <div class="acceso-columna">
+      <app-registro />
+    </div>
+  </div>
+</div>
