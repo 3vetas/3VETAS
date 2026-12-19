@@ -52,7 +52,7 @@
 
   <section class="seccion catalogo">
     <h2 class="seccion__subtitulo">Tableros ({{ filtrados().length }})</h2>
-    <ul class="catalogo__lista">
+    <ul class="rejilla catalogo__lista">
       @for (tablero of visibles(); track tablero.id) {
         <li class="catalogo__item">
           <article class="tarjeta-tablero">

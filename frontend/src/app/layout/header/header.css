@@ -31,7 +31,6 @@
   padding: 0;
   list-style: none;
   font-family: var(--fuente-tecnica);
-  transform: translateY(20px);
 }
 
 .menu__enlace {
@@ -51,9 +50,26 @@
   border-bottom-color: var(--color-oliva);
 }
 
+.cabecera__nav {
+  margin-left: auto;
+}
+
+.cabecera__usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-md);
+  align-self: flex-end;
+}
+
 .cabecera__acceso {
   color: var(--color-texto-contraste);
   font-family: var(--fuente-tecnica);
   padding: 0.5rem 1rem;
-  transform: translateY(20px);
 }
+
+.cabecera__nav,
+.cabecera__usuario,
+.cabecera__acceso {
+  align-self: flex-end;
+}
+

@@ -54,7 +54,7 @@
   --color-superficie: #F5F5F2;
   --color-superficie-clara: #FAFAF8;
   --color-mostaza-boton: #925D10;
-  --color-mostaza-hover: rgb(146 93 16 / 80%);
+
   --color-blanco: #FFFFFF;
 
 
@@ -70,8 +70,7 @@
   --mostaza-10: rgb(181 121 25/ 10%);
   --mostaza-20:  rgb(181 121 25/ 20%);
   --mostaza-50: rgb(181 121 25 / 50%);
-  --color-mostaza-boton-80: rgb(146 94 16 /80%);
-
+  --mostaza-80: rgb(181 121 25 / 80%);
 
   --teja-10: rgb(122 46 24 / 10%);
   --teja-20: rgb(122 46 24 / 20%);
@@ -161,7 +160,7 @@
       LAYOUT
       ======================================================== */
 
-  --ancho-maximo: 1500px;
+  --ancho-maximo: 1900px;
   --ancho-sidebar: 280px;
   --ancho-lectura: 70ch;
 
@@ -264,7 +263,7 @@ h3,
 h4,
 h5,
 h6 {
-  margin: var(--linea-titulo);
+  margin: 0;
   line-height: var(--linea-titulo);
   font-weight: 700;
 }
@@ -313,13 +312,6 @@ dialog {
   margin-bottom: var(--espacio-md);
 }
 
-.tarjeta__titulo {
-  font-family: var(--fuente-principal);
-  font-size: var(--titulo-tarjeta);
-  font-weight: 600;
-  line-height: var(--linea-titulo);
-}
-
 .texto-secundario {
   color: var(--color-texto-secundario);
 }
@@ -351,14 +343,14 @@ dialog {
   flex-direction: column;
   gap: var(--espacio-xs);
   padding: var(--espacio-lg) var(--espacio-xl);
-  width: min(95%, 1900px);
+  width: min(95%, var(--ancho-maximo));
   margin-inline: auto;
 }
 
 .seccion__vacio {
   padding: var(--espacio-lg);
   text-align: center;
-  color: var(--gris-50);
+  color: var(--color-texto-secundario);
 }
 
 /* ==========================================================
@@ -368,6 +360,11 @@ dialog {
 .rejilla {
   display: grid;
   gap: var(--espacio-lg);
+}
+
+ul.rejilla,
+ol.rejilla {
+  list-style: none;
 }
 
 .rejilla--2 {
@@ -387,7 +384,7 @@ dialog {
   grid-template-columns:
     repeat(
       auto-fit,
-      minmax(250px, 1fr)
+      minmax(min(310px, 100%), 1fr)
     );
 }
 
@@ -426,7 +423,7 @@ dialog {
 }
 
 .boton--primario:not(:disabled):hover {
-  background-color: var(--color-mostaza);
+  background-color: var(--mostaza-80);
   border-color: var(--color-mostaza-boton);
   outline: 1px solid var(--color-mostaza-boton);
   outline-offset: 2px;
@@ -561,7 +558,7 @@ background-color: var(--color-blanco);
 
 .panel {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: var(--ancho-sidebar) 1fr;
   gap: var(--espacio-xl);
   align-items: start;
 }

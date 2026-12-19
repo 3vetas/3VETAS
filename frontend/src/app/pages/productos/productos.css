@@ -10,7 +10,7 @@
 
 .productos__contenido {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: var(--ancho-sidebar) 1fr;
     gap: var(--espacio-lg);
     margin-left: var(--espacio-lg);
     align-items: start;
@@ -61,8 +61,7 @@
    ========================================================== */
 
 .catalogo__lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
   gap: var(--espacio-md);
   margin: 0;
   padding: 0;
@@ -126,6 +125,7 @@
 
 .tarjeta-tablero .boton--primario {
   flex: 1;
+  white-space: nowrap;
 }
 
 .tarjeta-tablero__acciones {
