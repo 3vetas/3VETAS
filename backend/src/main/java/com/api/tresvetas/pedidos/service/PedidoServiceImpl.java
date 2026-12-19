@@ -202,9 +202,43 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     @Transactional(readOnly = true)
     /**
+     * Comprueba si una persona está asociada a un pedido existente.
+     * @param personaId identificador de la persona
+     * @return {@code true} si existe un pedido asociado
+     */
+    public boolean tienePedidoParaPersona(Integer personaId) {
+        return pedidoRepository.existsByPersona_Id(personaId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    /**
+     * Comprueba si un proyecto está asociado a un pedido existente.
+     * @param proyectoId identificador del proyecto
+     * @return {@code true} si existe un pedido asociado
+     */
+    public boolean tienePedidoParaProyecto(Integer proyectoId) {
+        return pedidoRepository.existsByProyecto_Id(proyectoId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    /**
+     * Comprueba si una optimización forma parte de un pedido existente.
+     * @param optimizacionId identificador de la optimización
+     * @return {@code true} si existe una línea de pedido para la optimización
+     */
+    public boolean tienePedidoParaOptimizacion(Integer optimizacionId) {
+        return pedidoRepository.existsByLineas_Optimizacion_Id(optimizacionId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    /**
      * Ejecuta la operación isOwner definida por este componente.
-     * @param id parámetro de la operación
-     * @param email parámetro de la operación
+     * @param id identificador del pedido
+     * @param email correo electrónico del propietario
+     * @return {@code true} si el pedido pertenece al usuario indicado
      */
     public boolean isOwner(Integer id, String email) {
         return pedidoRepository.findById(id)
