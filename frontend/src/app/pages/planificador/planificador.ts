@@ -93,6 +93,7 @@ export class Planificador implements OnInit {
   protected readonly errorApi = signal('');
 
   readonly tablero = input<string>();
+  readonly abrir = input<string>();
   private readonly tableros = computed(() => this.catalogo().filter((t) => t.activo));
 
   private readonly proyecto = signal({ nombre: '', descripcion: '' });
@@ -241,6 +242,12 @@ export class Planificador implements OnInit {
   }
 
   ngOnInit(): void {
+    const proyectoGuardado = Number(this.abrir());
+    if (proyectoGuardado) {
+      this.cargarProyecto(proyectoGuardado);
+      return;
+    }
+
     const id = Number(this.tablero());
     if (!id) {
       return;
@@ -741,6 +748,64 @@ export class Planificador implements OnInit {
         }
       }
     }
+  }
+
+  private async cargarProyecto(id: number): Promise<void> {
+    this.empezar();
+    try {
+      const tableros = await firstValueFrom(this.catalogoService.obtenerTableros());
+      const respuesta = await firstValueFrom(this.proyectosService.obtenerProyecto(id));
+      const proyecto = respuesta.data;
+
+      const materiales: Material[] = [];
+      for (const tableroProyecto of proyecto.tableros) {
+        let delCatalogo: TableroCompleto | undefined = undefined;
+        for (const tablero of tableros) {
+          if (
+            tablero.tipoTableroId === tableroProyecto.tipoTableroId &&
+            tablero.acabadoId === tableroProyecto.acabadoId &&
+            tablero.grosorId === tableroProyecto.grosorId
+          ) {
+            delCatalogo = tablero;
+            break;
+          }
+        }
+        if (!delCatalogo) {
+          continue;
+        }
+
+        const opciones = await firstValueFrom(
+          this.optimizacionesService.obtenerDeTablero(tableroProyecto.id!),
+        );
+        materiales.push({
+          id: tableroProyecto.id,
+          tipoTableroId: tableroProyecto.tipoTableroId,
+          acabadoId: tableroProyecto.acabadoId,
+          grosorId: tableroProyecto.grosorId,
+          tipoTablero: delCatalogo.tipoTablero,
+          acabado: delCatalogo.acabado,
+          grosor: delCatalogo.grosor,
+          piezas: tableroProyecto.piezas,
+          optimizaciones: opciones.data,
+          errorCalculo: '',
+          tableroVisible: 0,
+        });
+      }
+
+      this.proyecto.set({ nombre: proyecto.nombre, descripcion: proyecto.descripcion ?? '' });
+      this.materiales.set(materiales);
+      this.activo.set(0);
+      this.proyectoId.set(proyecto.id);
+
+      for (let i = 0; i < materiales.length; i++) {
+        if (materiales[i].piezas.length > 0 && materiales[i].optimizaciones.length === 0) {
+          await this.calcular(i);
+        }
+      }
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
   }
 
   private anadirMaterial(tablero: TableroCompleto): void {

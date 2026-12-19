@@ -1,6 +1,6 @@
 .planificador {
   display: grid;
-  grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+  grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
   gap: var(--espacio-md);
   align-items: start;
 }
@@ -417,8 +417,14 @@
   font-size: var(--texto-sm);
 }
 
-.piezas__tabla td:nth-child(3) {
+.piezas__tabla td:nth-child(3),
+.piezas__tabla td:nth-child(4) {
   white-space: nowrap;
+}
+
+.piezas__tabla .boton {
+  min-width: 0;
+  padding: var(--espacio-2xs) var(--espacio-xs);
 }
 
 .piezas__tabla .tabla__accion {

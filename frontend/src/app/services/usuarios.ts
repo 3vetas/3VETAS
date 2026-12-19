@@ -19,6 +19,13 @@ export class UsuariosService {
     return this.http.get<ApiResponse<Persona>>('/api/personas/' + id);
   }
 
+  cambiarPersona(
+    id: number,
+    datos: { nombre: string; apellidos: string; telefono: string; dni: string },
+  ): Observable<ApiResponse<Persona>> {
+    return this.http.put<ApiResponse<Persona>>('/api/personas/' + id, datos);
+  }
+
   // Las direcciones de la persona del usuario con la sesión iniciada. Si falla, lista vacía.
   obtenerMisDirecciones(): Observable<Direccion[]> {
     const usuario = this.authService.usuario();
