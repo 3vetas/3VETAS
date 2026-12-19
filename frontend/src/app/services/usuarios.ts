@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { catchError, map, Observable, of } from 'rxjs';
 
 import { ApiResponse } from '../models/api';
-import { Direccion, DireccionRequest, Usuario } from '../models/usuario';
+import { Direccion, DireccionRequest, Persona, Usuario } from '../models/usuario';
 import { AuthService } from './auth';
 
 @Service()
@@ -13,6 +13,11 @@ export class UsuariosService {
 
   obtenerUsuarios(): Observable<ApiResponse<Usuario[]>> {
     return this.http.get<ApiResponse<Usuario[]>>('/api/usuarios');
+  }
+
+  // Producción solo puede ver las personas que tienen algún pedido.
+  obtenerPersona(id: number): Observable<ApiResponse<Persona>> {
+    return this.http.get<ApiResponse<Persona>>('/api/personas/' + id);
   }
 
   // Las direcciones de la persona del usuario con la sesión iniciada. Si falla, lista vacía.

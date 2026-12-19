@@ -42,6 +42,7 @@ export class Admin implements OnInit {
   protected readonly cargandoPedidos = signal(true);
   protected readonly errorPedidos = signal('');
   private readonly proyectos = signal<Proyecto[]>([]);
+  private readonly personas = signal<Persona[]>([]);
 
   protected readonly usuarios = signal<Usuario[]>([]);
   protected readonly cargandoUsuarios = signal(true);
@@ -114,6 +115,11 @@ export class Admin implements OnInit {
       this.usuariosService.obtenerUsuarios().subscribe({
         next: (respuesta) => {
           this.usuarios.set(respuesta.data);
+          const personas: Persona[] = [];
+          for (const usuario of respuesta.data) {
+            personas.push(usuario.persona);
+          }
+          this.personas.set(personas);
           this.cargandoUsuarios.set(false);
         },
         error: (error) => {
@@ -134,6 +140,24 @@ export class Admin implements OnInit {
 
       const respuestaPedidos = await firstValueFrom(this.pedidosService.obtenerPedidos());
       this.pedidos.set(respuestaPedidos.data);
+
+      // Producción no puede pedir todas las listas: pide el proyecto y el cliente de cada pedido.
+      if (!this.esAdmin()) {
+        for (const pedido of this.pedidos()) {
+          if (!this.buscarProyecto(pedido.proyectoId)) {
+            const respuestaProyecto = await firstValueFrom(
+              this.proyectosService.obtenerProyecto(pedido.proyectoId),
+            );
+            this.proyectos.set([...this.proyectos(), respuestaProyecto.data]);
+          }
+          if (!this.buscarPersona(pedido.personaId)) {
+            const respuestaPersona = await firstValueFrom(
+              this.usuariosService.obtenerPersona(pedido.personaId),
+            );
+            this.personas.set([...this.personas(), respuestaPersona.data]);
+          }
+        }
+      }
     } catch (error) {
       this.errorPedidos.set('No se han podido cargar los pedidos: ' + mensajeDeError(error));
     }
@@ -169,13 +193,8 @@ export class Admin implements OnInit {
         optimizaciones.push(respuesta.data);
       }
 
-      const personas: Persona[] = [];
-      for (const usuario of this.usuarios()) {
-        personas.push(usuario.persona);
-      }
-
       const completo = completarPedido(pedido, {
-        personas: personas,
+        personas: this.personas(),
         proyectos: [proyecto],
         optimizaciones: optimizaciones,
         tableros: this.tableros(),
@@ -205,9 +224,9 @@ export class Admin implements OnInit {
   }
 
   private buscarPersona(id: number): Persona | undefined {
-    for (const usuario of this.usuarios()) {
-      if (usuario.persona.id === id) {
-        return usuario.persona;
+    for (const persona of this.personas()) {
+      if (persona.id === id) {
+        return persona;
       }
     }
     return undefined;

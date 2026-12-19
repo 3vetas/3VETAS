@@ -64,11 +64,6 @@
       } @else if (errorPedidos()) {
         <p class="aviso aviso--error">{{ errorPedidos() }}</p>
       } @else {
-        @if (!esAdmin()) {
-          <p class="aviso">
-            De momento el taller no puede ver el cliente, el proyecto ni los planos de los pedidos.
-          </p>
-        }
         <table class="tabla">
           <thead>
             <tr>
