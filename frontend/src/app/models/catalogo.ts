@@ -47,3 +47,21 @@ export interface TableroCompleto extends Tablero {
   formato: Formato;
   grosor: Grosor;
 }
+
+export interface TableroRequest {
+  tipoTableroId: number;
+  acabadoId: number;
+  formatoId: number;
+  grosorId: number;
+  referencia: string;
+  descripcion: string;
+  precioTablero: number;
+  activo: boolean;
+}
+
+export interface OpcionesCatalogo {
+  tipos: TipoTablero[];
+  acabados: Acabado[];
+  formatos: Formato[];
+  grosores: Grosor[];
+}

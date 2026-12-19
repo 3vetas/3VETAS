@@ -10,15 +10,17 @@
         <a class="menu-lateral__enlace" routerLink="/admin" fragment="revision">Revisión</a>
       </li>
       <li class="menu-lateral__item">
-        <a class="menu-lateral__enlace" routerLink="/admin" fragment="materiales">
-          Materiales e inventario
+        <a class="menu-lateral__enlace" routerLink="/admin" fragment="catalogo">
+          Catálogo de tableros
         </a>
       </li>
-      <li class="menu-lateral__item">
-        <a class="menu-lateral__enlace" routerLink="/admin" fragment="usuarios">
-          Usuarios y roles
-        </a>
-      </li>
+      @if (esAdmin()) {
+        <li class="menu-lateral__item">
+          <a class="menu-lateral__enlace" routerLink="/admin" fragment="usuarios">
+            Usuarios y roles
+          </a>
+        </li>
+      }
       <li class="menu-lateral__item">
         <a class="menu-lateral__enlace" routerLink="/admin" fragment="facturas">Facturas</a>
       </li>
@@ -57,45 +59,51 @@
           />
         </div>
       </form>
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th scope="col">Nº</th>
-            <th scope="col">Cliente</th>
-            <th scope="col">Material</th>
-            <th scope="col">Estado</th>
-            <th scope="col"><span class="oculto">Acción</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (pedido of filtrados(); track pedido.id) {
-            <tr [class.tabla__fila--seleccionada]="pedido.id === seleccionadoId()">
-              <td>{{ numeroPedido(pedido) }}</td>
-              <td>{{ pedido.persona.nombre }} {{ pedido.persona.apellidos }}</td>
-              <td>{{ materiales(pedido) }}</td>
-              <td>
-                <span [class]="'estado estado--' + pedido.estado">
-                  {{ nombresEstado[pedido.estado] }}
-                </span>
-              </td>
-              <td class="tabla__accion">
-                <a
-                  class="boton boton--secundario"
-                  routerLink="/admin"
-                  fragment="revision"
-                  (click)="seleccionadoId.set(pedido.id)"
-                >
-                  Revisar
-                </a>
-              </td>
-            </tr>
-          } @empty {
+      @if (cargandoPedidos()) {
+        <p class="seccion__vacio">Cargando los pedidos…</p>
+      } @else if (errorPedidos()) {
+        <p class="aviso aviso--error">{{ errorPedidos() }}</p>
+      } @else {
+        <table class="tabla">
+          <thead>
             <tr>
-              <td class="seccion__vacio" colspan="5">No hay pedidos con estos filtros.</td>
+              <th scope="col">Nº</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Material</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="oculto">Acción</span></th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (pedido of filtrados(); track pedido.id) {
+              <tr [class.tabla__fila--seleccionada]="pedido.id === seleccionadoId()">
+                <td>{{ numeroPedido(pedido) }}</td>
+                <td>{{ nombreCliente(pedido) }}</td>
+                <td>{{ materiales(pedido) }}</td>
+                <td>
+                  <span [class]="'estado estado--' + pedido.estado">
+                    {{ nombresEstado[pedido.estado] }}
+                  </span>
+                </td>
+                <td class="tabla__accion">
+                  <a
+                    class="boton boton--secundario"
+                    routerLink="/admin"
+                    fragment="revision"
+                    (click)="seleccionar(pedido)"
+                  >
+                    Revisar
+                  </a>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="seccion__vacio" colspan="5">No hay pedidos con estos filtros.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     </section>
 
     <section class="seccion revision" id="revision">
@@ -103,6 +111,12 @@
       @if (seleccionado(); as pedido) {
         <div class="revision__contenido">
           <div class="revision__planos">
+            @if (cargandoRevision()) {
+              <p class="seccion__vacio">Cargando los planos de corte…</p>
+            }
+            @if (errorRevision()) {
+              <p class="aviso aviso--error">{{ errorRevision() }}</p>
+            }
             @for (plano of planos(); track $index) {
               <figure class="revision__plano">
                 <app-plano-corte
@@ -125,14 +139,12 @@
               <div class="datos__fila">
                 <dt class="datos__nombre">Pedido</dt>
                 <dd class="datos__valor">
-                  {{ numeroPedido(pedido) }} · {{ pedido.proyecto.nombre }}
+                  {{ numeroPedido(pedido) }} · {{ nombreProyecto(pedido) }}
                 </dd>
               </div>
               <div class="datos__fila">
                 <dt class="datos__nombre">Cliente</dt>
-                <dd class="datos__valor">
-                  {{ pedido.persona.nombre }} {{ pedido.persona.apellidos }}
-                </dd>
+                <dd class="datos__valor">{{ nombreCliente(pedido) }}</dd>
               </div>
               <div class="datos__fila">
                 <dt class="datos__nombre">Material</dt>
@@ -155,7 +167,7 @@
                 </dd>
               </div>
             </dl>
-            @if (pedido.estado === 'pendiente') {
+            @if (esProduccion() && pedido.estado === 'pendiente') {
               <div class="campo">
                 <label class="campo__etiqueta" for="revision-motivo">Motivo de rechazo</label>
                 <textarea
@@ -170,26 +182,41 @@
           </div>
         </div>
 
+        @if (errorEstado()) {
+          <p class="aviso aviso--error">{{ errorEstado() }}</p>
+        }
         <div class="acciones">
-          @if (pedido.estado === 'pendiente') {
-            <button class="boton boton--primario" type="button" (click)="cambiarEstado('aceptado')">
-              Aceptar
-            </button>
-            <button
-              class="boton boton--secundario"
-              type="button"
-              [disabled]="!motivo().trim()"
-              title="Escribe antes el motivo del rechazo"
-              (click)="cambiarEstado('rechazado')"
-            >
-              Rechazar
-            </button>
-          }
-          @let siguiente = siguienteEstado(pedido.estado);
-          @if (siguiente) {
-            <button class="boton boton--primario" type="button" (click)="cambiarEstado(siguiente)">
-              Pasar a «{{ nombresEstado[siguiente] }}»
-            </button>
+          @if (esProduccion()) {
+            @if (pedido.estado === 'pendiente') {
+              <button
+                class="boton boton--primario"
+                type="button"
+                [disabled]="cambiandoEstado()"
+                (click)="cambiarEstado('aceptado')"
+              >
+                Aceptar
+              </button>
+              <button
+                class="boton boton--secundario"
+                type="button"
+                [disabled]="!motivo().trim() || cambiandoEstado()"
+                title="Escribe antes el motivo del rechazo"
+                (click)="cambiarEstado('rechazado')"
+              >
+                Rechazar
+              </button>
+            }
+            @let siguiente = siguienteEstado(pedido.estado);
+            @if (siguiente) {
+              <button
+                class="boton boton--primario"
+                type="button"
+                [disabled]="cambiandoEstado()"
+                (click)="cambiarEstado(siguiente)"
+              >
+                Pasar a «{{ nombresEstado[siguiente] }}»
+              </button>
+            }
           }
           <button class="boton boton--secundario" type="button" (click)="imprimir()">
             Imprimir ficha
@@ -200,77 +227,57 @@
       }
     </section>
 
-    <section class="seccion" id="materiales">
-      <h2 class="seccion__titulo">Materiales e inventario</h2>
-      <!-- Pendiente: los formularios de tablero y de entrada de material. -->
-      <div class="acciones">
-        <button class="boton boton--secundario" type="button" disabled>+ Nuevo tablero</button>
-        <button class="boton boton--secundario" type="button" disabled>
-          + Entrada de material
-        </button>
-      </div>
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th scope="col">Material</th>
-            <th scope="col">Formato</th>
-            <th scope="col">Precio</th>
-            <th scope="col">Existencias</th>
-            <th scope="col"><span class="oculto">Acción</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (tablero of tableros(); track tablero.id) {
-            <tr [class.tabla__fila--aviso]="tablero.stockActual === 0">
-              <td>{{ tablero.descripcion }}</td>
-              <td>{{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm</td>
-              <td>{{ euros.format(tablero.precioTablero) }}</td>
-              <td>{{ tablero.stockActual }}</td>
-              <td class="tabla__accion">
-                <button class="boton boton--secundario" type="button" disabled>Editar</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <section class="seccion" id="catalogo">
+      <app-gestion-tableros />
     </section>
 
-    <section class="seccion" id="usuarios">
-      <h2 class="seccion__titulo">Usuarios y roles</h2>
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th scope="col">Nombre</th>
-            <th scope="col">Correo</th>
-            <th scope="col">Rol</th>
-            <th scope="col">Activo</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (usuario of usuarios(); track usuario.id) {
-            <tr>
-              <td>{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</td>
-              <td>{{ usuario.email }}</td>
-              <td>
-                <select
-                  class="campo__control"
-                  #rolSelect
-                  [attr.aria-label]="'Rol de ' + usuario.email"
-                  (change)="cambiarRol(usuario, rolSelect.value)"
-                >
-                  @for (rol of roles(); track rol.id) {
-                    <option [value]="rol.id" [selected]="rol.id === usuario.rol.id">
-                      {{ nombresRol[rol.nombre] }}
-                    </option>
-                  }
-                </select>
-              </td>
-              <td>{{ usuario.activo ? 'Sí' : 'No' }}</td>
-            </tr>
+    @if (esAdmin()) {
+      <section class="seccion" id="usuarios">
+        <h2 class="seccion__titulo">Usuarios y roles</h2>
+        @if (cargandoUsuarios()) {
+          <p class="seccion__vacio">Cargando los usuarios…</p>
+        } @else if (errorUsuarios()) {
+          <p class="aviso aviso--error">{{ errorUsuarios() }}</p>
+        } @else {
+          @if (errorRol()) {
+            <p class="aviso aviso--error">{{ errorRol() }}</p>
           }
-        </tbody>
-      </table>
-    </section>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Activo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (usuario of usuarios(); track usuario.id) {
+                <tr>
+                  <td>{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</td>
+                  <td>{{ usuario.email }}</td>
+                  <td>
+                    <select
+                      class="campo__control"
+                      #rolSelect
+                      [attr.aria-label]="'Rol de ' + usuario.email"
+                      (change)="cambiarRol(usuario, rolSelect)"
+                    >
+                      @for (rol of roles; track rol.id) {
+                        <option [value]="rol.id" [selected]="rol.id === usuario.rol.id">
+                          {{ nombresRol[rol.nombre] }}
+                        </option>
+                      }
+                    </select>
+                  </td>
+                  <td>{{ usuario.activo ? 'Sí' : 'No' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    }
 
     <section class="seccion" id="facturas">
       <h2 class="seccion__titulo">Facturas</h2>

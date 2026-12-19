@@ -1,0 +1,140 @@
+<div class="direcciones__cabecera">
+  <div>
+    <h2 class="seccion__subtitulo direcciones__titulo">Mis direcciones</h2>
+    <p class="texto-secundario direcciones__texto">
+      Las direcciones de envío y de facturación que puedes elegir al enviar un pedido.
+    </p>
+  </div>
+  @if (!formularioAbierto()) {
+    <button class="boton boton--primario" type="button" (click)="nueva()">
+      + Añadir nueva dirección
+    </button>
+  }
+</div>
+
+@if (errorApi()) {
+  <p class="aviso aviso--error">{{ errorApi() }}</p>
+}
+
+@if (formularioAbierto()) {
+  <form class="formulario direcciones__formulario" [formRoot]="direccionForm">
+    <h3 class="direcciones__formulario-titulo">
+      @if (editandoId() === null) {
+        Nueva dirección
+      } @else {
+        Editar dirección
+      }
+    </h3>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="direccion-tipo">Tipo</label>
+      <select class="campo__control" id="direccion-tipo" [formField]="direccionForm.tipo">
+        <option value="envio">Envío</option>
+        <option value="facturacion">Facturación</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="direccion-calle">Dirección</label>
+      <input
+        class="campo__control"
+        id="direccion-calle"
+        autocomplete="street-address"
+        [formField]="direccionForm.direccion"
+      />
+      @if (direccionForm.direccion().touched() && direccionForm.direccion().invalid()) {
+        <small class="campo__error">{{ direccionForm.direccion().errors()[0].message }}</small>
+      }
+    </div>
+
+    <div class="formulario__fila">
+      <div class="campo">
+        <label class="campo__etiqueta" for="direccion-cp">Código postal</label>
+        <input
+          class="campo__control"
+          id="direccion-cp"
+          inputmode="numeric"
+          autocomplete="postal-code"
+          [formField]="direccionForm.cp"
+        />
+        @if (direccionForm.cp().touched() && direccionForm.cp().invalid()) {
+          <small class="campo__error">{{ direccionForm.cp().errors()[0].message }}</small>
+        }
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="direccion-municipio">Municipio</label>
+        <input
+          class="campo__control"
+          id="direccion-municipio"
+          autocomplete="address-level2"
+          [formField]="direccionForm.municipio"
+        />
+        @if (direccionForm.municipio().touched() && direccionForm.municipio().invalid()) {
+          <small class="campo__error">{{ direccionForm.municipio().errors()[0].message }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="formulario__fila">
+      <div class="campo">
+        <label class="campo__etiqueta" for="direccion-provincia">Provincia</label>
+        <input
+          class="campo__control"
+          id="direccion-provincia"
+          autocomplete="address-level1"
+          [formField]="direccionForm.provincia"
+        />
+        @if (direccionForm.provincia().touched() && direccionForm.provincia().invalid()) {
+          <small class="campo__error">{{ direccionForm.provincia().errors()[0].message }}</small>
+        }
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="direccion-pais">País</label>
+        <input
+          class="campo__control"
+          id="direccion-pais"
+          autocomplete="country-name"
+          [formField]="direccionForm.pais"
+        />
+        @if (direccionForm.pais().touched() && direccionForm.pais().invalid()) {
+          <small class="campo__error">{{ direccionForm.pais().errors()[0].message }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="acciones acciones--derecha">
+      <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
+      <button class="boton boton--primario" type="submit">Guardar dirección</button>
+    </div>
+  </form>
+}
+
+@if (cargando()) {
+  <p class="seccion__vacio">Cargando tus direcciones…</p>
+} @else if (direcciones().length === 0) {
+  <p class="seccion__vacio">
+    Todavía no tienes direcciones. Añade una de envío y otra de facturación para poder hacer
+    pedidos.
+  </p>
+} @else {
+  <ul class="direcciones__lista">
+    @for (direccion of direcciones(); track direccion.id) {
+      <li class="direcciones__tarjeta">
+        <p class="direcciones__tipo texto-tecnico">{{ textoTipo(direccion) }}</p>
+        <p class="direcciones__linea">{{ direccion.direccion }}</p>
+        <p class="direcciones__linea texto-secundario">
+          {{ direccion.cp }} {{ direccion.municipio }} ({{ direccion.provincia }}),
+          {{ direccion.pais }}
+        </p>
+        <div class="direcciones__acciones">
+          <button class="boton boton--secundario" type="button" (click)="editar(direccion)">
+            Editar
+          </button>
+          <button class="boton boton--contorno" type="button" (click)="borrar(direccion)">
+            Borrar
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+}

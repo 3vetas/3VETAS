@@ -2,21 +2,22 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { catchError, map, Observable, of } from 'rxjs';
 
-import { ROLES, USUARIOS } from '../mocks/usuarios';
 import { ApiResponse } from '../models/api';
-import { Direccion, Rol, Usuario } from '../models/usuario';
+import { Direccion, DireccionRequest, Persona, Usuario } from '../models/usuario';
 import { AuthService } from './auth';
 
-// Las direcciones ya vienen de la API. Los usuarios y el cambio de rol todavía devuelven los
-// datos de prueba.
 @Service()
 export class UsuariosService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
 
-  // GET /api/usuarios (panel de administración)
-  obtenerUsuarios(): Observable<Usuario[]> {
-    return of(USUARIOS);
+  obtenerUsuarios(): Observable<ApiResponse<Usuario[]>> {
+    return this.http.get<ApiResponse<Usuario[]>>('/api/usuarios');
+  }
+
+  // Producción solo puede ver las personas que tienen algún pedido.
+  obtenerPersona(id: number): Observable<ApiResponse<Persona>> {
+    return this.http.get<ApiResponse<Persona>>('/api/personas/' + id);
   }
 
   // Las direcciones de la persona del usuario con la sesión iniciada. Si falla, lista vacía.
@@ -33,30 +34,23 @@ export class UsuariosService {
       );
   }
 
-  // Los roles son fijos en la BBDD y la API no tiene un endpoint para pedirlos.
-  obtenerRoles(): Observable<Rol[]> {
-    return of(ROLES);
+  crearDireccion(datos: DireccionRequest): Observable<ApiResponse<Direccion>> {
+    const personaId = this.authService.usuario()!.persona.id;
+    return this.http.post<ApiResponse<Direccion>>(
+      '/api/personas/' + personaId + '/direcciones',
+      datos,
+    );
   }
 
-  // PATCH /api/usuarios/{id} con { rolId }
-  cambiarRol(id: number, rolId: number): Observable<Usuario | undefined> {
-    let rolNuevo: Rol | undefined;
-    for (const rol of ROLES) {
-      if (rol.id === rolId) {
-        rolNuevo = rol;
-      }
-    }
-    if (!rolNuevo) {
-      return of(undefined);
-    }
+  cambiarDireccion(id: number, datos: DireccionRequest): Observable<ApiResponse<Direccion>> {
+    return this.http.put<ApiResponse<Direccion>>('/api/direcciones/' + id, datos);
+  }
 
-    for (let i = 0; i < USUARIOS.length; i++) {
-      if (USUARIOS[i].id === id) {
-        const cambiado: Usuario = { ...USUARIOS[i], rol: rolNuevo };
-        USUARIOS[i] = cambiado;
-        return of(cambiado);
-      }
-    }
-    return of(undefined);
+  borrarDireccion(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>('/api/direcciones/' + id);
+  }
+
+  cambiarRol(id: number, rolId: number): Observable<ApiResponse<Usuario>> {
+    return this.http.patch<ApiResponse<Usuario>>('/api/usuarios/' + id, { rolId: rolId });
   }
 }

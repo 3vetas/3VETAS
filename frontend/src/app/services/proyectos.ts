@@ -15,6 +15,10 @@ import {
 export class ProyectosService {
   private readonly http = inject(HttpClient);
 
+  obtenerProyectos(): Observable<ApiResponse<Proyecto[]>> {
+    return this.http.get<ApiResponse<Proyecto[]>>('/api/proyectos');
+  }
+
   obtenerMisProyectos(): Observable<ApiResponse<Proyecto[]>> {
     return this.http.get<ApiResponse<Proyecto[]>>('/api/proyectos/mis-proyectos');
   }

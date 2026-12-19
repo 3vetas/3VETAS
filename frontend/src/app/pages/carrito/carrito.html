@@ -100,7 +100,10 @@
           }
         </select>
       } @else {
-        <small class="campo__error">No tienes ninguna dirección de envío.</small>
+        <small class="campo__error">
+          No tienes ninguna dirección de envío.
+          <a routerLink="/pedidos" fragment="direcciones">Añade una en Mis direcciones</a>.
+        </small>
       }
     </div>
     <div class="campo">
@@ -119,10 +122,19 @@
           }
         </select>
       } @else {
-        <small class="campo__error">No tienes ninguna dirección de facturación.</small>
+        <small class="campo__error">
+          No tienes ninguna dirección de facturación.
+          <a routerLink="/pedidos" fragment="direcciones">Añade una en Mis direcciones</a>.
+        </small>
       }
     </div>
   </div>
+  @if (direccionesEnvio().length > 0 && direccionesFacturacion().length > 0) {
+    <p class="texto-secundario">
+      ¿Quieres otra dirección?
+      <a routerLink="/pedidos" fragment="direcciones">Gestiona tus direcciones</a>.
+    </p>
+  }
   <p class="aviso">
     Es una solicitud, no un pedido confirmado. El taller comprobará las medidas y el material antes
     de aceptarla.

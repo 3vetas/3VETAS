@@ -11,6 +11,7 @@ import { Pedidos } from './pages/pedidos/pedidos';
 import { Planificador } from './pages/planificador/planificador';
 import { ProductoDetalle } from './pages/producto-detalle/producto-detalle';
 import { Productos } from './pages/productos/productos';
+import { Recuperar } from './pages/recuperar/recuperar';
 import { Registro } from './pages/registro/registro';
 
 export const routes: Routes = [
@@ -20,6 +21,11 @@ export const routes: Routes = [
   { path: 'productos/:id', component: ProductoDetalle, title: 'Tablero · 3Vetas' },
   { path: 'login', component: Login, title: 'Acceso · 3Vetas' },
   { path: 'registro', component: Registro, title: 'Registro · 3Vetas' },
+  {
+    path: 'recuperar-contrasena',
+    component: Recuperar,
+    title: 'Recuperar contraseña · 3Vetas',
+  },
   { path: 'planificador', component: Planificador, title: 'Planificador · 3Vetas' },
   {
     path: 'carrito',
