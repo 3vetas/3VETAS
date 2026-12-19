@@ -1,0 +1,36 @@
+/* ==========================================================
+    GESTIÓN DEL CATÁLOGO DE TABLEROS
+   ========================================================== */
+
+.gestion__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-sm);
+  margin-bottom: var(--espacio-sm);
+}
+
+.gestion__titulo {
+  margin: 0 0 var(--espacio-2xs);
+}
+
+.gestion__texto {
+  margin: 0;
+}
+
+.gestion__formulario {
+  margin-bottom: var(--espacio-md);
+  padding: var(--espacio-sm);
+  background: var(--color-superficie);
+  border: 1px solid var(--gris-10);
+}
+
+.gestion__formulario-titulo {
+  margin: 0;
+  font-size: var(--texto-lg);
+}
+
+.gestion__referencia {
+  font-size: var(--texto-xs);
+}

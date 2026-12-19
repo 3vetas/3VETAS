@@ -43,8 +43,9 @@
           Entrar
         </button>
       </form>
-      <!-- Pendiente: recuperar la contraseña. -->
-      <p class="acceso__enlace"><a routerLink="/login">¿Olvidaste tu contraseña?</a></p>
+      <p class="acceso__enlace">
+        <a routerLink="/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
+      </p>
       <p class="acceso__enlace">¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
     } @else {
       <form class="formulario" [formRoot]="codigoForm">

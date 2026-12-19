@@ -1,14 +1,23 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import {
+  completarPedido,
+  fechaDeLaApi,
   NOMBRES_ESTADO,
   numeroPedido,
   PedidoCompleto,
   PLAZO_MODIFICACION_HORAS,
 } from '../../models/pedido';
+import { Optimizacion } from '../../models/planificador';
+import { AuthService } from '../../services/auth';
+import { Catalogo } from '../../services/catalogo';
+import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
+import { ProyectosService } from '../../services/proyectos';
 import { NoEncontrada } from '../no-encontrada/no-encontrada';
 
 @Component({
@@ -19,17 +28,60 @@ import { NoEncontrada } from '../no-encontrada/no-encontrada';
 })
 export class PedidoDetalle implements OnInit {
   private readonly pedidosService = inject(PedidosService);
+  private readonly proyectosService = inject(ProyectosService);
+  private readonly optimizacionesService = inject(OptimizacionesService);
+  private readonly catalogo = inject(Catalogo);
+  private readonly authService = inject(AuthService);
 
   // El :id de la ruta.
   readonly id = input.required<string>();
 
   // Se queda vacío si no existe ningún pedido con ese id.
   protected readonly pedido = signal<PedidoCompleto | undefined>(undefined);
+  protected readonly cargando = signal(true);
+  protected readonly cancelando = signal(false);
+  protected readonly errorCancelar = signal('');
 
-  ngOnInit(): void {
-    this.pedidosService.obtenerPedido(Number(this.id())).subscribe((pedido) => {
-      this.pedido.set(pedido);
-    });
+  // El pedido solo trae ids, así que también hay que pedir su proyecto, las optimizaciones que
+  // se compraron y el catálogo. El cliente es el usuario con la sesión iniciada.
+  async ngOnInit(): Promise<void> {
+    const usuario = this.authService.usuario();
+    if (!usuario) {
+      this.cargando.set(false);
+      return;
+    }
+
+    try {
+      const respuestaPedido = await firstValueFrom(
+        this.pedidosService.obtenerPedido(Number(this.id())),
+      );
+      const pedido = respuestaPedido.data;
+
+      const respuestaProyecto = await firstValueFrom(
+        this.proyectosService.obtenerProyecto(pedido.proyectoId),
+      );
+
+      const optimizaciones: Optimizacion[] = [];
+      for (const linea of pedido.lineas) {
+        const respuesta = await firstValueFrom(
+          this.optimizacionesService.obtener(linea.optimizacionId),
+        );
+        optimizaciones.push(respuesta.data);
+      }
+
+      const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
+
+      const completo = completarPedido(pedido, {
+        personas: [usuario.persona],
+        proyectos: [respuestaProyecto.data],
+        optimizaciones: optimizaciones,
+        tableros: tableros,
+      });
+      this.pedido.set(completo);
+    } catch {
+      this.pedido.set(undefined);
+    }
+    this.cargando.set(false);
   }
 
   // Cada material del proyecto con los tableros de la optimización que compró el cliente.
@@ -59,11 +111,11 @@ export class PedidoDetalle implements OnInit {
   private readonly formatoHora = new Intl.DateTimeFormat('es-ES', { timeStyle: 'short' });
 
   protected fecha(iso: string): string {
-    return this.formatoFecha.format(new Date(iso));
+    return this.formatoFecha.format(fechaDeLaApi(iso));
   }
 
   protected fechaLimite(pedido: PedidoCompleto): Date {
-    const fechaPedido = new Date(pedido.fechaPedido);
+    const fechaPedido = fechaDeLaApi(pedido.fechaPedido);
     return new Date(fechaPedido.getTime() + PLAZO_MODIFICACION_HORAS * 60 * 60 * 1000);
   }
 
@@ -83,14 +135,34 @@ export class PedidoDetalle implements OnInit {
     if (!pedido) {
       return;
     }
-    this.pedidosService.cancelarPedido(pedido.id).subscribe((cancelado) => {
-      if (cancelado) {
-        this.pedido.set(cancelado);
-      }
+    this.cancelando.set(true);
+    this.errorCancelar.set('');
+    this.pedidosService.cancelarPedido(pedido.id).subscribe({
+      next: (respuesta) => {
+        const cancelado = respuesta.data;
+        this.pedido.set({
+          ...pedido,
+          estado: cancelado.estado,
+          fechaActualizacion: cancelado.fechaActualizacion,
+          historialEstados: cancelado.historialEstados,
+        });
+        this.cancelando.set(false);
+      },
+      error: (error) => {
+        this.errorCancelar.set('No se ha podido cancelar el pedido: ' + mensajeDeError(error));
+        this.cancelando.set(false);
+      },
     });
   }
 
   protected imprimir(): void {
     window.print();
   }
+}
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
+    return error.error.message;
+  }
+  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

@@ -1,4 +1,6 @@
-@if (pedido(); as pedido) {
+@if (cargando()) {
+  <p class="seccion__vacio">Cargando el pedido…</p>
+} @else if (pedido(); as pedido) {
   <h1 class="seccion__titulo">Pedido {{ numeroPedido(pedido) }} · {{ pedido.proyecto.nombre }}</h1>
 
   <div class="pedido">
@@ -66,10 +68,18 @@
       @if (sePuedeCancelar(pedido)) {
         <div class="pedido__cancelar">
           <p class="aviso">Puedes cancelar el pedido hasta las {{ horaLimite(pedido) }}.</p>
-          <button class="boton boton--secundario" type="button" (click)="cancelar()">
-            Cancelar pedido
+          <button
+            class="boton boton--secundario"
+            type="button"
+            [disabled]="cancelando()"
+            (click)="cancelar()"
+          >
+            {{ cancelando() ? 'Cancelando…' : 'Cancelar pedido' }}
           </button>
         </div>
+      }
+      @if (errorCancelar()) {
+        <p class="aviso aviso--error">{{ errorCancelar() }}</p>
       }
     </section>
 

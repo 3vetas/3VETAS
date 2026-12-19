@@ -1,0 +1,106 @@
+<section class="seccion acceso">
+  <h1 class="seccion__titulo">Recuperar contraseña</h1>
+  <article class="tarjeta acceso__tarjeta">
+    @if (paso() === 'correo') {
+      <form class="formulario" [formRoot]="correoForm">
+        <p class="acceso__aviso">
+          Escribe el correo con el que te registraste y te enviaremos un código para cambiar la
+          contraseña.
+        </p>
+        <div class="campo">
+          <label class="campo__etiqueta" for="recuperar-correo">Correo electrónico</label>
+          <input
+            class="campo__control"
+            id="recuperar-correo"
+            type="email"
+            autocomplete="email"
+            [formField]="correoForm.correo"
+          />
+          @if (correoForm.correo().touched() && correoForm.correo().invalid()) {
+            <small class="campo__error">{{ correoForm.correo().errors()[0].message }}</small>
+          }
+        </div>
+        @if (errorApi()) {
+          <p class="aviso aviso--error">{{ errorApi() }}</p>
+        }
+        <button
+          class="boton boton--primario boton--bloque"
+          type="submit"
+          [disabled]="correoForm().submitting()"
+        >
+          Enviar código
+        </button>
+      </form>
+      <p class="acceso__enlace"><a routerLink="/login">Volver a iniciar sesión</a></p>
+    } @else if (paso() === 'codigo') {
+      <form class="formulario" [formRoot]="nuevaForm">
+        @if (avisoApi()) {
+          <p class="aviso">{{ avisoApi() }}</p>
+        }
+        <div class="campo">
+          <label class="campo__etiqueta" for="recuperar-codigo">Código de recuperación</label>
+          <input
+            class="campo__control acceso__codigo"
+            id="recuperar-codigo"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            placeholder="______"
+            [formField]="nuevaForm.codigo"
+          />
+          @if (nuevaForm.codigo().touched() && nuevaForm.codigo().invalid()) {
+            <small class="campo__error">{{ nuevaForm.codigo().errors()[0].message }}</small>
+          }
+        </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="recuperar-contrasena">Contraseña nueva</label>
+          <input
+            class="campo__control"
+            id="recuperar-contrasena"
+            type="password"
+            autocomplete="new-password"
+            [formField]="nuevaForm.contrasena"
+          />
+          @if (nuevaForm.contrasena().touched() && nuevaForm.contrasena().invalid()) {
+            <small class="campo__error">{{ nuevaForm.contrasena().errors()[0].message }}</small>
+          }
+        </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="recuperar-repetida">Repite la contraseña</label>
+          <input
+            class="campo__control"
+            id="recuperar-repetida"
+            type="password"
+            autocomplete="new-password"
+            [formField]="nuevaForm.repetida"
+          />
+          @if (nuevaForm.repetida().touched() && nuevaForm.repetida().invalid()) {
+            <small class="campo__error">{{ nuevaForm.repetida().errors()[0].message }}</small>
+          }
+        </div>
+        @if (errorApi()) {
+          <p class="aviso aviso--error">{{ errorApi() }}</p>
+        }
+        <button
+          class="boton boton--primario boton--bloque"
+          type="submit"
+          [disabled]="nuevaForm().submitting()"
+        >
+          Cambiar contraseña
+        </button>
+        <button
+          class="boton boton--secundario boton--bloque"
+          type="button"
+          (click)="reenviarCodigo()"
+        >
+          Reenviar código
+        </button>
+        <button class="boton boton--secundario boton--bloque" type="button" (click)="volver()">
+          Volver
+        </button>
+      </form>
+    } @else {
+      <p class="aviso">Tu contraseña se ha cambiado. Ya puedes iniciar sesión con la nueva.</p>
+      <a class="boton boton--primario boton--bloque" routerLink="/login">Iniciar sesión</a>
+    }
+  </article>
+</section>

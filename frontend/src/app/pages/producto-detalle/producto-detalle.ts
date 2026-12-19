@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { TableroCompleto } from '../../models/catalogo';
 import { Catalogo } from '../../services/catalogo';
+import { imagenDelTablero } from '../../services/imagenes';
 import { NoEncontrada } from '../no-encontrada/no-encontrada';
 import {
   acabadosDisponibles,
@@ -65,6 +66,10 @@ export class ProductoDetalle {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+
+  protected imagen(tablero: TableroCompleto): string | null {
+    return imagenDelTablero(tablero);
+  }
 
   protected superficie(tablero: TableroCompleto): string {
     const metrosCuadrados = (tablero.formato.anchoMm * tablero.formato.altoMm) / 1000000;

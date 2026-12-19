@@ -35,6 +35,22 @@ export class AuthService {
     });
   }
 
+  pedirCodigoRecuperacion(email: string): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>('/api/auth/forgot-password', { email: email });
+  }
+
+  cambiarContrasena(
+    email: string,
+    codigo: string,
+    password: string,
+  ): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>('/api/auth/reset-password', {
+      email: email,
+      codigo: codigo,
+      password: password,
+    });
+  }
+
   // Si ya sabemos quién es, no pregunta a la API. Si no, la API devuelve el usuario cuando la
   // cookie de la sesión sigue valiendo, y da 401 cuando no.
   comprobarSesion(): Observable<Usuario | null> {

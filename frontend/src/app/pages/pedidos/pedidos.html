@@ -2,7 +2,11 @@
 
 <section class="seccion historial">
   <h2 class="seccion__subtitulo">Historial de pedidos</h2>
-  @if (pedidos().length > 0) {
+  @if (cargando()) {
+    <p class="seccion__vacio">Cargando tus pedidos…</p>
+  } @else if (error()) {
+    <p class="aviso aviso--error">{{ error() }}</p>
+  } @else if (pedidos().length > 0) {
     <table class="tabla historial__tabla">
       <thead>
         <tr>
@@ -19,7 +23,7 @@
           <tr>
             <td>{{ numeroPedido(pedido) }}</td>
             <td>{{ fecha(pedido.fechaPedido) }}</td>
-            <td>{{ pedido.proyecto.nombre }}</td>
+            <td>{{ nombreProyecto(pedido.proyectoId) }}</td>
             <td>
               <span [class]="'estado estado--' + pedido.estado">
                 {{ nombresEstado[pedido.estado] }}
@@ -36,4 +40,8 @@
   } @else {
     <p class="seccion__vacio">Todavía no has enviado ninguna solicitud.</p>
   }
+</section>
+
+<section class="seccion" id="direcciones">
+  <app-mis-direcciones />
 </section>

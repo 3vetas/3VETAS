@@ -1,0 +1,201 @@
+<div class="gestion__cabecera">
+  <div>
+    <h2 class="seccion__titulo gestion__titulo">Catálogo de tableros</h2>
+    <p class="texto-secundario gestion__texto">
+      Los tableros que se pueden elegir en el catálogo y en el planificador. Un tablero sin marcar
+      como activo deja de salir a los clientes.
+    </p>
+  </div>
+  @if (!formularioAbierto()) {
+    <button class="boton boton--primario" type="button" (click)="nuevo()">
+      + Añadir nuevo tablero
+    </button>
+  }
+</div>
+
+@if (aviso()) {
+  <p class="aviso">{{ aviso() }}</p>
+}
+@if (errorApi()) {
+  <p class="aviso aviso--error">{{ errorApi() }}</p>
+}
+
+@if (formularioAbierto()) {
+  <form class="formulario gestion__formulario" [formRoot]="tableroForm">
+    <h3 class="gestion__formulario-titulo">
+      @if (editandoId() === null) {
+        Nuevo tablero
+      } @else {
+        Editar tablero
+      }
+    </h3>
+
+    <div class="formulario__fila">
+      <div class="campo">
+        <label class="campo__etiqueta" for="tablero-tipo">Tipo de tablero</label>
+        <select class="campo__control" id="tablero-tipo" [formField]="tableroForm.tipoTableroId">
+          <option value="">Elige uno</option>
+          @for (tipo of opciones().tipos; track tipo.id) {
+            <option [value]="tipo.id">{{ tipo.nombre }}</option>
+          }
+        </select>
+        @if (tableroForm.tipoTableroId().touched() && tableroForm.tipoTableroId().invalid()) {
+          <small class="campo__error">{{ tableroForm.tipoTableroId().errors()[0].message }}</small>
+        }
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="tablero-acabado">Acabado</label>
+        <select class="campo__control" id="tablero-acabado" [formField]="tableroForm.acabadoId">
+          <option value="">Elige uno</option>
+          @for (acabado of opciones().acabados; track acabado.id) {
+            <option [value]="acabado.id">{{ acabado.familia }} · {{ acabado.nombre }}</option>
+          }
+        </select>
+        @if (tableroForm.acabadoId().touched() && tableroForm.acabadoId().invalid()) {
+          <small class="campo__error">{{ tableroForm.acabadoId().errors()[0].message }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="formulario__fila">
+      <div class="campo">
+        <label class="campo__etiqueta" for="tablero-formato">Formato</label>
+        <select class="campo__control" id="tablero-formato" [formField]="tableroForm.formatoId">
+          <option value="">Elige uno</option>
+          @for (formato of opciones().formatos; track formato.id) {
+            <option [value]="formato.id">{{ formato.anchoMm }} × {{ formato.altoMm }} mm</option>
+          }
+        </select>
+        @if (tableroForm.formatoId().touched() && tableroForm.formatoId().invalid()) {
+          <small class="campo__error">{{ tableroForm.formatoId().errors()[0].message }}</small>
+        }
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="tablero-grosor">Grosor</label>
+        <select class="campo__control" id="tablero-grosor" [formField]="tableroForm.grosorId">
+          <option value="">Elige uno</option>
+          @for (grosor of opciones().grosores; track grosor.id) {
+            <option [value]="grosor.id">{{ grosor.espesorMm }} mm</option>
+          }
+        </select>
+        @if (tableroForm.grosorId().touched() && tableroForm.grosorId().invalid()) {
+          <small class="campo__error">{{ tableroForm.grosorId().errors()[0].message }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="formulario__fila">
+      <div class="campo">
+        <label class="campo__etiqueta" for="tablero-referencia">Referencia</label>
+        <input
+          class="campo__control"
+          id="tablero-referencia"
+          placeholder="MEL-U-100-16-2440"
+          [formField]="tableroForm.referencia"
+        />
+        @if (tableroForm.referencia().touched() && tableroForm.referencia().invalid()) {
+          <small class="campo__error">{{ tableroForm.referencia().errors()[0].message }}</small>
+        }
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="tablero-precio">Precio por tablero (€)</label>
+        <input
+          class="campo__control"
+          id="tablero-precio"
+          type="number"
+          step="0.01"
+          [formField]="tableroForm.precioTablero"
+        />
+        @if (tableroForm.precioTablero().touched() && tableroForm.precioTablero().invalid()) {
+          <small class="campo__error">{{ tableroForm.precioTablero().errors()[0].message }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="tablero-descripcion">Descripción (opcional)</label>
+      <input
+        class="campo__control"
+        id="tablero-descripcion"
+        placeholder="Melamina blanco 16 mm"
+        [formField]="tableroForm.descripcion"
+      />
+    </div>
+
+    <div class="campo campo--casilla">
+      <input
+        class="campo__control"
+        id="tablero-activo"
+        type="checkbox"
+        [formField]="tableroForm.activo"
+      />
+      <label class="campo__etiqueta" for="tablero-activo">Activo (sale en el catálogo)</label>
+    </div>
+
+    <div class="acciones acciones--derecha">
+      <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
+      <button
+        class="boton boton--primario"
+        type="submit"
+        [disabled]="tableroForm().submitting()"
+      >
+        Guardar tablero
+      </button>
+    </div>
+  </form>
+}
+
+@if (cargando()) {
+  <p class="seccion__vacio">Cargando el catálogo…</p>
+} @else if (tableros().length === 0) {
+  <p class="seccion__vacio">Todavía no hay tableros en el catálogo.</p>
+} @else {
+  <div class="tabla__contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Tablero</th>
+          <th scope="col">Medidas</th>
+          <th scope="col">Grosor</th>
+          <th scope="col">Acabado</th>
+          <th scope="col">Precio</th>
+          <th scope="col">Existencias</th>
+          <th scope="col">Estado</th>
+          @if (esAdmin()) {
+            <th scope="col"><span class="oculto">Acción</span></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (tablero of tableros(); track tablero.id) {
+          <tr [class.tabla__fila--aviso]="tablero.stockActual === 0">
+            <td>
+              <strong>{{ tablero.descripcion || tablero.tipoTablero.nombre }}</strong>
+              <br />
+              <span class="texto-tecnico gestion__referencia">{{ tablero.referencia }}</span>
+            </td>
+            <td>{{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm</td>
+            <td>{{ tablero.grosor.espesorMm }} mm</td>
+            <td>{{ tablero.acabado.nombre }}</td>
+            <td>{{ euros.format(tablero.precioTablero) }}</td>
+            <td>{{ tablero.stockActual }}</td>
+            <td>
+              @if (tablero.activo) {
+                Activo
+              } @else {
+                <span class="texto-secundario">Inactivo</span>
+              }
+            </td>
+            @if (esAdmin()) {
+              <td class="tabla__accion">
+                <button class="boton boton--secundario" type="button" (click)="editar(tablero)">
+                  Editar
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

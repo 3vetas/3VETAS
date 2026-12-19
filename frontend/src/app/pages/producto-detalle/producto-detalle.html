@@ -23,7 +23,11 @@
     </div>
 
     <div class="ficha-tablero__contenido">
-      <div class="ficha-tablero__imagen" [style.background-color]="tablero.acabado.colorBase"></div>
+      @if (imagen(tablero); as ruta) {
+        <img class="ficha-tablero__imagen ficha-tablero__foto" [src]="ruta" alt="" />
+      } @else {
+        <div class="ficha-tablero__imagen" [style.background-color]="tablero.acabado.colorBase"></div>
+      }
 
       <div class="ficha-tablero__datos">
         <p class="ficha-tablero__marca">
