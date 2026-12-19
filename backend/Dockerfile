@@ -2,7 +2,7 @@
 # Se arranca desde el docker-compose.yml de la raiz del proyecto.
 
 # ---- Paso 1: compilar el proyecto con Maven y Java 25 ----
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.9-amazoncorretto-25 AS build
 WORKDIR /app
 COPY . .
 
