@@ -1164,3 +1164,8 @@ background-color: var(--color-blanco);
   margin-top: 0.25rem;
   accent-color: var(--color-oliva);
 }
+
+.etiqueta--aviso {
+  background-color: var(--color-error-fondo);
+  color: var(--color-teja);
+}

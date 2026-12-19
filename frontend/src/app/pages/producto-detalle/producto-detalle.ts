@@ -71,6 +71,18 @@ export class ProductoDetalle {
     return imagenDelTablero(tablero);
   }
 
+  protected diferencia(opcion: TableroCompleto, actual: TableroCompleto): string {
+    if (opcion.id === actual.id) {
+      return 'Base / ud.';
+    }
+    const porcentaje = ((opcion.precioTablero - actual.precioTablero) / actual.precioTablero) * 100;
+    let texto = this.metros.format(porcentaje) + ' % / ud.';
+    if (porcentaje > 0) {
+      texto = '+' + texto;
+    }
+    return texto;
+  }
+
   protected superficie(tablero: TableroCompleto): string {
     const metrosCuadrados = (tablero.formato.anchoMm * tablero.formato.altoMm) / 1000000;
     return this.metros.format(metrosCuadrados) + ' m²';
