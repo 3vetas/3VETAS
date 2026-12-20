@@ -10,7 +10,14 @@ export class CarritoService {
   readonly lineas = signal<LineaCarrito[]>(leerCarrito());
 
   anadir(linea: LineaCarrito): void {
-    this.lineas.set([...this.lineas(), linea]);
+    const lineas: LineaCarrito[] = [];
+    for (const otra of this.lineas()) {
+      if (otra.proyectoId !== linea.proyectoId) {
+        lineas.push(otra);
+      }
+    }
+    lineas.push(linea);
+    this.lineas.set(lineas);
     this.guardar();
   }
 

@@ -268,3 +268,21 @@
   margin: 0;
   font-size: var(--texto-sm);
 }
+
+.carrito-tablero__mapa {
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radio-sm);
+  background-color: var(--mostaza-20);
+  color: var(--color-mostaza);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+}
+
+.carrito-proyecto__quitar {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-teja);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-sm);
+}

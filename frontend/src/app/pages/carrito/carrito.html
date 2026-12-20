@@ -66,13 +66,13 @@
                   <span class="carrito-proyecto__etiqueta">Subtotal materiales</span>
                   <strong>{{ euros.format(linea.precioEstimado) }}</strong>
                 </div>
-                <button
-                  class="boton boton--secundario"
-                  type="button"
-                  (click)="quitar(linea.proyectoId)"
+                <a
+                  class="boton boton--primario"
+                  routerLink="/planificador"
+                  [queryParams]="{ abrir: linea.proyectoId }"
                 >
-                  Quitar del carrito
-                </button>
+                  ⊕ Añadir otro tablero / material
+                </a>
               </div>
 
               <dl class="carrito-proyecto__datos">
@@ -112,6 +112,13 @@
                       <span class="texto-secundario">
                         {{ euros.format(tablero.precio / tablero.tableros) }} / tablero
                       </span>
+                      <a
+                        class="carrito-tablero__mapa"
+                        routerLink="/planificador"
+                        [queryParams]="{ abrir: linea.proyectoId }"
+                      >
+                        ✎ Ver/editar mapa
+                      </a>
                     </div>
                     <ul class="carrito-tablero__piezas">
                       @for (pieza of tablero.listaPiezas; track $index) {
@@ -129,7 +136,16 @@
               }
 
               <div class="carrito-proyecto__pie">
-                <a class="carrito-proyecto__enlace" routerLink="/planificador">☰ Abrir planificador de cortes</a>
+                <a
+                  class="carrito-proyecto__enlace"
+                  routerLink="/planificador"
+                  [queryParams]="{ abrir: linea.proyectoId }"
+                >
+                  ☰ Abrir en el planificador
+                </a>
+                <button class="carrito-proyecto__quitar" type="button" (click)="quitar(linea.proyectoId)">
+                  Quitar del carrito
+                </button>
                 <span class="carrito-proyecto__listas">
                   {{ linea.piezas }} de {{ linea.piezas }} piezas listas para fabricación
                 </span>
