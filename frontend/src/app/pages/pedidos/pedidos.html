@@ -1,47 +1,319 @@
-<h1 class="seccion__titulo">Mis pedidos</h1>
+<div class="pagina">
+  <div class="area-cabecera">
+    <div>
+      <nav class="migas" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <span>›</span>
+        <span class="migas__actual">Área de cliente</span>
+      </nav>
+      <h1 class="area-cabecera__titulo">Área de cliente</h1>
+      <p class="texto-secundario">
+        Seguimiento de tus pedidos de corte, proyectos guardados y datos de facturación.
+      </p>
+    </div>
+    <a class="boton boton--primario" routerLink="/planificador">⊕ Nuevo despiece</a>
+  </div>
 
-<section class="seccion historial">
-  <h2 class="seccion__subtitulo">Historial de pedidos</h2>
-  @if (cargando()) {
-    <p class="seccion__vacio">Cargando tus pedidos…</p>
-  } @else if (error()) {
-    <p class="aviso aviso--error">{{ error() }}</p>
-  } @else if (pedidos().length > 0) {
-    <table class="tabla historial__tabla">
-      <thead>
-        <tr>
-          <th scope="col">Nº</th>
-          <th scope="col">Fecha</th>
-          <th scope="col">Descripción</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Total</th>
-          <th scope="col"><span class="oculto">Acción</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (pedido of pedidos(); track pedido.id) {
-          <tr>
-            <td>{{ numeroPedido(pedido) }}</td>
-            <td>{{ fecha(pedido.fechaPedido) }}</td>
-            <td>{{ nombreProyecto(pedido.proyectoId) }}</td>
-            <td>
-              <span [class]="'estado estado--' + pedido.estado">
-                {{ nombresEstado[pedido.estado] }}
-              </span>
-            </td>
-            <td>{{ euros.format(pedido.importeFinal) }}</td>
-            <td class="tabla__accion">
-              <a class="boton boton--secundario" [routerLink]="['/pedido', pedido.id]">Ver</a>
-            </td>
-          </tr>
+  <div class="panel">
+    <aside class="panel__menu area-menu">
+      @if (usuario(); as yo) {
+        <div class="area-usuario">
+          <span class="area-usuario__iniciales">{{ iniciales(yo.persona) }}</span>
+          <div>
+            <p class="area-usuario__nombre">{{ yo.persona.nombre }} {{ yo.persona.apellidos }}</p>
+            <p class="area-usuario__correo">{{ yo.email }}</p>
+          </div>
+        </div>
+      }
+      <ul class="area-menu__lista">
+        <li>
+          <a class="area-menu__enlace" routerLink="/pedidos" fragment="pedidos">
+            ▤ Resumen y pedidos <span class="etiqueta">{{ pedidos().length }}</span>
+          </a>
+        </li>
+        <li>
+          <a class="area-menu__enlace" routerLink="/pedidos" fragment="borradores">
+            ⧉ Borradores y proyectos <span class="etiqueta">{{ borradores().length }}</span>
+          </a>
+        </li>
+        <li>
+          <a class="area-menu__enlace" routerLink="/pedidos" fragment="datos">
+            ⌂ Mis datos y direcciones
+          </a>
+        </li>
+      </ul>
+      <div class="area-soporte">
+        <p><strong>Soporte de taller directo</strong></p>
+        <p class="texto-secundario">Mesa técnica Zumarraga: +34 943 XX XX XX</p>
+      </div>
+      <button class="area-menu__salir" type="button" (click)="cerrarSesion()">↪ Cerrar sesión</button>
+    </aside>
+
+    <div class="panel__contenido">
+      <div class="area-cifras">
+        <div class="area-cifra">
+          <span class="area-cifra__titulo">Total registros</span>
+          <strong class="area-cifra__valor">{{ pedidos().length }}</strong>
+          <span class="area-cifra__texto">Pedidos enviados al taller</span>
+        </div>
+        <div class="area-cifra">
+          <span class="area-cifra__titulo">En taller / en curso</span>
+          <strong class="area-cifra__valor area-cifra__valor--oliva">{{ enTaller() }}</strong>
+          <span class="area-cifra__texto">Aceptados o cortándose</span>
+        </div>
+        <div class="area-cifra area-cifra--aviso">
+          <span class="area-cifra__titulo">! Revisión técnica</span>
+          <strong class="area-cifra__valor">{{ enRevision() }}</strong>
+          <span class="area-cifra__texto">Esperando a que el taller los acepte</span>
+        </div>
+        <div class="area-cifra area-cifra--oscura">
+          <span class="area-cifra__titulo">Facturación acumulada</span>
+          <strong class="area-cifra__valor">{{ euros.format(facturado()) }}</strong>
+          <span class="area-cifra__texto">Sin contar cancelados ni rechazados</span>
+        </div>
+      </div>
+
+      <section class="area-seccion" id="pedidos">
+        <div class="area-seccion__cabecera">
+          <div>
+            <h2 class="area-seccion__titulo">▤ Pedidos en curso e historial</h2>
+            <p class="texto-secundario">Estado de cada pedido y su hoja de pedido.</p>
+          </div>
+          <select
+            class="campo__control area-seccion__filtro"
+            aria-label="Filtrar por estado"
+            #estadoSelect
+            (change)="cambiarFiltroEstado(estadoSelect.value)"
+          >
+            <option value="">Todos los estados ({{ pedidos().length }})</option>
+            @for (estado of estados; track estado) {
+              <option [value]="estado">{{ nombresEstado[estado] }}</option>
+            }
+          </select>
+        </div>
+        @if (cargando()) {
+          <p class="seccion__vacio">Cargando tus pedidos…</p>
+        } @else if (error()) {
+          <p class="aviso aviso--error">{{ error() }}</p>
+        } @else {
+          @for (pedido of filtrados(); track pedido.id) {
+            <article class="area-pedido" [class.area-pedido--aviso]="pedido.estado === 'pendiente' || pedido.estado === 'rechazado'">
+              <div class="area-pedido__datos">
+                <p class="area-pedido__linea">
+                  <strong>{{ numeroPedido(pedido) }}</strong>
+                  <span class="texto-secundario">{{ fecha(pedido.fechaPedido) }}</span>
+                  <span [class]="'estado estado--' + pedido.estado">
+                    {{ nombresEstado[pedido.estado] }}
+                  </span>
+                </p>
+                <p class="area-pedido__nombre">{{ nombreProyecto(pedido.proyectoId) }}</p>
+                <p class="texto-secundario">
+                  @if (materialesDe(pedido.proyectoId)) {
+                    {{ materialesDe(pedido.proyectoId) }} ·
+                  }
+                  {{ piezasDe(pedido.proyectoId) }} piezas cortadas
+                  @if (tablerosDePedido(pedido) > 0) {
+                    · {{ tablerosDePedido(pedido) }}
+                    {{ tablerosDePedido(pedido) === 1 ? 'tablero' : 'tableros' }}
+                  }
+                </p>
+                @if (motivoRechazo(pedido)) {
+                  <p class="area-pedido__nota">
+                    ⓘ Nota técnica del taller: {{ motivoRechazo(pedido) }}
+                  </p>
+                }
+              </div>
+              <div class="area-pedido__lado">
+                <span class="area-pedido__etiqueta">
+                  {{ pedido.estado === 'entregado' ? 'Importe facturado' : 'Importe total' }}
+                  @if (tablerosDePedido(pedido) > 0) {
+                    ({{ euros.format(pedido.importeFinal / tablerosDePedido(pedido)) }}/ud)
+                  }
+                </span>
+                <strong class="area-pedido__importe">
+                  {{ euros.format(pedido.importeFinal) }}
+                  @if (tablerosDePedido(pedido) > 0) {
+                    <span class="area-pedido__uds">({{ tablerosDePedido(pedido) }} uds)</span>
+                  }
+                </strong>
+                <a class="boton boton--primario" [routerLink]="['/pedido', pedido.id]">
+                  👁 Ver detalle
+                </a>
+              </div>
+            </article>
+          } @empty {
+            <p class="seccion__vacio">
+              @if (pedidos().length === 0) {
+                Todavía no has enviado ninguna solicitud.
+              } @else {
+                No hay pedidos con este estado.
+              }
+            </p>
+          }
         }
-      </tbody>
-    </table>
-  } @else {
-    <p class="seccion__vacio">Todavía no has enviado ninguna solicitud.</p>
-  }
-</section>
+      </section>
 
-<section class="seccion" id="direcciones">
-  <app-mis-direcciones />
-</section>
+      <section class="area-seccion" id="borradores">
+        <div class="area-seccion__cabecera">
+          <div>
+            <h2 class="area-seccion__titulo">⧉ Borradores y proyectos guardados</h2>
+            <p class="texto-secundario">
+              Proyectos creados en el planificador que todavía no has enviado al taller.
+            </p>
+          </div>
+          <a class="area-enlace" routerLink="/planificador">+ Crear nuevo proyecto</a>
+        </div>
+        @if (errorBorrador()) {
+          <p class="aviso aviso--error">{{ errorBorrador() }}</p>
+        }
+        <div class="area-borradores">
+          @for (proyecto of borradores(); track proyecto.id) {
+            <article class="area-borrador">
+              <p class="area-borrador__linea">
+                <span class="texto-secundario">Guardado: {{ fecha(proyecto.fechaModificacion) }}</span>
+                @if (rendimientoBorrador(proyecto) !== null) {
+                  <span class="etiqueta">{{ decimales.format(rendimientoBorrador(proyecto)!) }} % rendimiento</span>
+                } @else {
+                  <span class="etiqueta etiqueta--aviso">Sin propuesta</span>
+                }
+              </p>
+              <h3 class="area-borrador__nombre">{{ proyecto.nombre }}</h3>
+              <p class="texto-secundario">
+                {{ contarPiezas(proyecto) }} piezas totales · {{ proyecto.tableros.length }}
+                {{ proyecto.tableros.length === 1 ? 'tablero' : 'tableros' }}
+              </p>
+              @if (planoBorrador(proyecto); as plano) {
+                <div class="area-borrador__plano">
+                  <app-plano-corte
+                    [formato]="plano.formato"
+                    [unidad]="plano.unidad"
+                    [piezas]="plano.piezas"
+                    [color]="plano.color"
+                  />
+                </div>
+              }
+              <div class="area-borrador__acciones">
+                <button class="area-borrador__descartar" type="button" (click)="descartar(proyecto)">
+                  Descartar
+                </button>
+                <a
+                  class="boton boton--secundario"
+                  routerLink="/planificador"
+                  [queryParams]="{ abrir: proyecto.id }"
+                >
+                  ☰ Abrir en planificador
+                </a>
+                <button
+                  class="boton boton--primario"
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="convertirAPedido(proyecto)"
+                >
+                  🛒 Convertir a pedido
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="seccion__vacio">No tienes proyectos guardados sin enviar.</p>
+          }
+        </div>
+      </section>
+
+      <section class="area-seccion" id="datos">
+        <h2 class="area-seccion__titulo">⌖ Mis datos y direcciones</h2>
+        <p class="texto-secundario">Datos de facturación y direcciones de envío.</p>
+        <div class="area-datos-columnas">
+        @if (usuario(); as yo) {
+          <div class="area-datos">
+            <div class="area-datos__cabecera">
+              <h3 class="area-datos__titulo">▦ Datos fiscales y facturación</h3>
+              @if (!editandoDatos()) {
+                <button class="area-enlace" type="button" (click)="editarDatos()">Modificar datos</button>
+              }
+            </div>
+            @if (editandoDatos()) {
+              <form class="formulario" (submit)="$event.preventDefault(); guardarDatos()">
+                <div class="formulario__fila">
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="datos-nombre">Nombre</label>
+                    <input
+                      class="campo__control"
+                      id="datos-nombre"
+                      [value]="nombre()"
+                      (input)="nombre.set($any($event.target).value)"
+                    />
+                  </div>
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="datos-apellidos">Apellidos</label>
+                    <input
+                      class="campo__control"
+                      id="datos-apellidos"
+                      [value]="apellidos()"
+                      (input)="apellidos.set($any($event.target).value)"
+                    />
+                  </div>
+                </div>
+                <div class="formulario__fila">
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="datos-dni">NIF / DNI</label>
+                    <input
+                      class="campo__control"
+                      id="datos-dni"
+                      [value]="dni()"
+                      (input)="dni.set($any($event.target).value)"
+                    />
+                  </div>
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="datos-telefono">Teléfono</label>
+                    <input
+                      class="campo__control"
+                      id="datos-telefono"
+                      [value]="telefono()"
+                      (input)="telefono.set($any($event.target).value)"
+                    />
+                  </div>
+                </div>
+                @if (errorDatos()) {
+                  <p class="aviso aviso--error">{{ errorDatos() }}</p>
+                }
+                <div class="acciones">
+                  <button class="boton boton--secundario" type="button" (click)="editandoDatos.set(false)">
+                    Cancelar
+                  </button>
+                  <button class="boton boton--primario" type="submit">Guardar datos</button>
+                </div>
+              </form>
+            } @else {
+              <dl class="datos">
+                <div class="datos__fila">
+                  <dt class="datos__nombre">Nombre</dt>
+                  <dd class="datos__valor">{{ yo.persona.nombre }} {{ yo.persona.apellidos }}</dd>
+                </div>
+                <div class="datos__fila">
+                  <dt class="datos__nombre">NIF / DNI</dt>
+                  <dd class="datos__valor">{{ yo.persona.dni || '—' }}</dd>
+                </div>
+                <div class="datos__fila">
+                  <dt class="datos__nombre">Correo electrónico</dt>
+                  <dd class="datos__valor">{{ yo.email }}</dd>
+                </div>
+                <div class="datos__fila">
+                  <dt class="datos__nombre">Teléfono directo</dt>
+                  <dd class="datos__valor">{{ yo.persona.telefono || '—' }}</dd>
+                </div>
+                <div class="datos__fila">
+                  <dt class="datos__nombre">Régimen de IVA</dt>
+                  <dd class="datos__valor">General (21 %)</dd>
+                </div>
+              </dl>
+            }
+          </div>
+        }
+        <div class="area-datos" id="direcciones">
+          <app-mis-direcciones />
+        </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

@@ -19,6 +19,18 @@ interface DatosTablero {
   activo: boolean;
 }
 
+interface GrupoTableros {
+  tipoId: number;
+  nombre: string;
+  descripcion: string;
+  tableros: TableroCompleto[];
+  formatos: string[];
+  grosores: number[];
+  acabados: string[];
+  precioDesde: number;
+  stock: number;
+}
+
 @Component({
   imports: [FormField, FormRoot],
   selector: 'app-gestion-tableros',
@@ -48,6 +60,71 @@ export class GestionTableros implements OnInit {
   protected readonly editandoId = signal<number | null>(null);
 
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+
+  protected readonly abiertos = signal<number[]>([]);
+
+  protected readonly grupos = computed(() => {
+    const grupos: GrupoTableros[] = [];
+    for (const tablero of this.tableros()) {
+      let grupo: GrupoTableros | undefined = undefined;
+      for (const otro of grupos) {
+        if (otro.tipoId === tablero.tipoTableroId) {
+          grupo = otro;
+        }
+      }
+      if (!grupo) {
+        grupo = {
+          tipoId: tablero.tipoTableroId,
+          nombre: tablero.tipoTablero.nombre,
+          descripcion: tablero.tipoTablero.descripcion,
+          tableros: [],
+          formatos: [],
+          grosores: [],
+          acabados: [],
+          precioDesde: tablero.precioTablero,
+          stock: 0,
+        };
+        grupos.push(grupo);
+      }
+      grupo.tableros.push(tablero);
+      const formato = tablero.formato.anchoMm + ' × ' + tablero.formato.altoMm + ' mm';
+      if (!grupo.formatos.includes(formato)) {
+        grupo.formatos.push(formato);
+      }
+      if (!grupo.grosores.includes(tablero.grosor.espesorMm)) {
+        grupo.grosores.push(tablero.grosor.espesorMm);
+      }
+      if (!grupo.acabados.includes(tablero.acabado.nombre)) {
+        grupo.acabados.push(tablero.acabado.nombre);
+      }
+      if (tablero.precioTablero < grupo.precioDesde) {
+        grupo.precioDesde = tablero.precioTablero;
+      }
+      grupo.stock = grupo.stock + tablero.stockActual;
+    }
+    for (const grupo of grupos) {
+      grupo.grosores.sort((a, b) => a - b);
+    }
+    return grupos;
+  });
+
+  protected estaAbierto(tipoId: number): boolean {
+    return this.abiertos().includes(tipoId);
+  }
+
+  protected abrirGrupo(tipoId: number): void {
+    if (this.estaAbierto(tipoId)) {
+      const abiertos: number[] = [];
+      for (const id of this.abiertos()) {
+        if (id !== tipoId) {
+          abiertos.push(id);
+        }
+      }
+      this.abiertos.set(abiertos);
+    } else {
+      this.abiertos.set([...this.abiertos(), tipoId]);
+    }
+  }
 
   private readonly datos = signal<DatosTablero>(tableroVacio());
   protected readonly tableroForm = form(

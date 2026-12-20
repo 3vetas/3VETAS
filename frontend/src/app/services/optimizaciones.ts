@@ -17,6 +17,12 @@ export class OptimizacionesService {
     });
   }
 
+  obtenerDeTablero(tableroProyectoId: number): Observable<ApiResponse<Optimizacion[]>> {
+    return this.http.get<ApiResponse<Optimizacion[]>>(
+      '/api/tableros-proyecto/' + tableroProyectoId + '/optimizaciones',
+    );
+  }
+
   obtener(id: number): Observable<ApiResponse<Optimizacion>> {
     return this.http.get<ApiResponse<Optimizacion>>('/api/optimizaciones/' + id);
   }

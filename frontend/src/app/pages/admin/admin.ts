@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { GestionTableros } from '../../components/gestion-tableros/gestion-tableros';
@@ -18,6 +18,7 @@ import {
 import { Optimizacion } from '../../models/planificador';
 import { NOMBRES_ROL, Persona, ROLES, Usuario } from '../../models/usuario';
 import { AuthService } from '../../services/auth';
+import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
@@ -37,6 +38,8 @@ export class Admin implements OnInit {
   private readonly proyectosService = inject(ProyectosService);
   private readonly optimizacionesService = inject(OptimizacionesService);
   private readonly catalogo = inject(Catalogo);
+  private readonly carritoService = inject(CarritoService);
+  private readonly router = inject(Router);
 
   protected readonly pedidos = signal<Pedido[]>([]);
   protected readonly cargandoPedidos = signal(true);
@@ -110,6 +113,121 @@ export class Admin implements OnInit {
   // Al cambiar de pedido, el motivo se vacía.
   protected readonly motivo = linkedSignal({ source: this.seleccionadoId, computation: () => '' });
 
+  protected readonly usuarioActual = this.authService.usuario;
+  protected readonly flujo: EstadoPedido[] = [
+    'pendiente',
+    'aceptado',
+    'en_produccion',
+    'finalizado',
+    'entregado',
+  ];
+
+  protected readonly busquedaUsuario = signal('');
+  protected readonly filtroRol = signal(0);
+  protected readonly filtroActivo = signal('');
+
+  protected readonly usuariosFiltrados = computed(() => {
+    const texto = this.busquedaUsuario().trim().toLowerCase();
+    const resultado: Usuario[] = [];
+    for (const usuario of this.usuarios()) {
+      if (this.filtroRol() !== 0 && usuario.rol.id !== this.filtroRol()) {
+        continue;
+      }
+      if (this.filtroActivo() === 'activo' && !usuario.activo) {
+        continue;
+      }
+      if (this.filtroActivo() === 'inactivo' && usuario.activo) {
+        continue;
+      }
+      const buscable = (
+        usuario.persona.nombre +
+        ' ' +
+        usuario.persona.apellidos +
+        ' ' +
+        usuario.email
+      ).toLowerCase();
+      if (texto !== '' && !buscable.includes(texto)) {
+        continue;
+      }
+      resultado.push(usuario);
+    }
+    return resultado;
+  });
+
+  protected readonly pendientes = computed(() => {
+    const resultado: Pedido[] = [];
+    for (const pedido of this.pedidos()) {
+      if (pedido.estado === 'pendiente') {
+        resultado.push(pedido);
+      }
+    }
+    return resultado;
+  });
+
+  protected readonly cola = computed(() => {
+    const resultado: Pedido[] = [];
+    for (const pedido of this.pedidos()) {
+      if (
+        pedido.estado === 'aceptado' ||
+        pedido.estado === 'en_produccion' ||
+        pedido.estado === 'finalizado'
+      ) {
+        resultado.push(pedido);
+      }
+    }
+    return resultado;
+  });
+
+  protected readonly facturacionMes = computed(() => {
+    const hoy = new Date();
+    let total = 0;
+    for (const pedido of this.pedidos()) {
+      const fecha = new Date(pedido.fechaPedido);
+      if (
+        fecha.getMonth() === hoy.getMonth() &&
+        fecha.getFullYear() === hoy.getFullYear() &&
+        pedido.estado !== 'cancelado' &&
+        pedido.estado !== 'rechazado'
+      ) {
+        total = total + pedido.importeFinal;
+      }
+    }
+    return total;
+  });
+
+  protected readonly pedidosActivos = computed(() => {
+    let total = 0;
+    for (const pedido of this.pedidos()) {
+      if (
+        pedido.estado === 'pendiente' ||
+        pedido.estado === 'aceptado' ||
+        pedido.estado === 'en_produccion' ||
+        pedido.estado === 'finalizado'
+      ) {
+        total = total + 1;
+      }
+    }
+    return total;
+  });
+
+  protected readonly stockTotal = computed(() => {
+    let total = 0;
+    for (const tablero of this.tableros()) {
+      total = total + tablero.stockActual;
+    }
+    return total;
+  });
+
+  protected readonly usuariosActivos = computed(() => {
+    let total = 0;
+    for (const usuario of this.usuarios()) {
+      if (usuario.activo) {
+        total = total + 1;
+      }
+    }
+    return total;
+  });
+
   async ngOnInit(): Promise<void> {
     if (this.esAdmin()) {
       this.usuariosService.obtenerUsuarios().subscribe({
@@ -141,7 +259,6 @@ export class Admin implements OnInit {
       const respuestaPedidos = await firstValueFrom(this.pedidosService.obtenerPedidos());
       this.pedidos.set(respuestaPedidos.data);
 
-      // Producción no puede pedir todas las listas: pide el proyecto y el cliente de cada pedido.
       if (!this.esAdmin()) {
         for (const pedido of this.pedidos()) {
           if (!this.buscarProyecto(pedido.proyectoId)) {
@@ -364,6 +481,49 @@ export class Admin implements OnInit {
 
   protected imprimir(): void {
     window.print();
+  }
+
+  protected contarEstado(estado: EstadoPedido): number {
+    let total = 0;
+    for (const pedido of this.pedidos()) {
+      if (pedido.estado === estado) {
+        total = total + 1;
+      }
+    }
+    return total;
+  }
+
+  protected cambiarEstadoDe(pedido: Pedido, estado: EstadoPedido): void {
+    this.seleccionar(pedido);
+    this.cambiarEstado(estado);
+  }
+
+  protected iniciales(persona: Persona): string {
+    return (persona.nombre.charAt(0) + persona.apellidos.charAt(0)).toUpperCase();
+  }
+
+  protected recargar(): void {
+    this.cargandoPedidos.set(true);
+    this.errorPedidos.set('');
+    this.ngOnInit();
+  }
+
+  protected cerrarSesion(): void {
+    this.authService.logout().subscribe({
+      next: () => {
+        this.salir();
+      },
+      error: () => {
+        this.salir();
+      },
+    });
+  }
+
+  private salir(): void {
+    this.authService.usuario.set(null);
+    this.carritoService.vaciar();
+    sessionStorage.removeItem('planificador');
+    this.router.navigateByUrl('/');
   }
 }
 

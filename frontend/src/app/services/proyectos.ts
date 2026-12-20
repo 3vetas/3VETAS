@@ -55,6 +55,13 @@ export class ProyectosService {
     );
   }
 
+  cambiarTablero(
+    id: number,
+    datos: { tipoTableroId: number; acabadoId: number; grosorId: number },
+  ): Observable<ApiResponse<TableroProyecto>> {
+    return this.http.put<ApiResponse<TableroProyecto>>('/api/tableros-proyecto/' + id, datos);
+  }
+
   borrarTablero(id: number): Observable<void> {
     return this.http.delete<void>('/api/tableros-proyecto/' + id);
   }

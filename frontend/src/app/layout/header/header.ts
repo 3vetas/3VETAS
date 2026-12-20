@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
@@ -13,34 +13,32 @@ import { CarritoService } from '../../services/carrito';
 export class Header {
   private readonly authService = inject(AuthService);
   private readonly carritoService = inject(CarritoService);
-  private readonly router = inject(Router);
 
   protected readonly usuario = this.authService.usuario;
+  protected readonly lineas = this.carritoService.lineas;
 
   protected readonly enlaces = [
     { ruta: '/', texto: 'Inicio' },
-    { ruta: '/productos', texto: 'Catálogo' },
-    { ruta: '/planificador', texto: 'Planificador' },
-    { ruta: '/carrito', texto: 'Carrito' },
-    { ruta: '/pedidos', texto: 'Mis pedidos' },
+    { ruta: '/productos', texto: 'Catálogo de tableros' },
+    { ruta: '/planificador', texto: 'Planificador de cortes' },
   ];
 
-  protected cerrarSesion(): void {
-    this.authService.logout().subscribe({
-      next: () => {
-        this.salir();
-      },
-      error: () => {
-        this.salir();
-      },
-    });
+  protected rutaArea(): string {
+    const usuario = this.usuario();
+    if (usuario && usuario.rol.nombre !== 'USUARIO') {
+      return '/admin';
+    }
+    return '/pedidos';
   }
 
-  // El carrito y el planificador son de este usuario: si entra otro, no puede pedir sus proyectos.
-  private salir(): void {
-    this.authService.usuario.set(null);
-    this.carritoService.vaciar();
-    sessionStorage.removeItem('planificador');
-    this.router.navigateByUrl('/');
+  protected textoArea(): string {
+    const usuario = this.usuario();
+    if (usuario && usuario.rol.nombre === 'ADMIN') {
+      return 'Administración';
+    }
+    if (usuario && usuario.rol.nombre === 'PRODUCCION') {
+      return 'Pantalla de taller';
+    }
+    return 'Área cliente';
   }
 }

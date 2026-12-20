@@ -1,10 +1,17 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { TableroCompleto } from '../../models/catalogo';
+import { Optimizacion } from '../../models/planificador';
+import { AuthService } from '../../services/auth';
+import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
 import { imagenDelTablero } from '../../services/imagenes';
+import { OptimizacionesService } from '../../services/optimizaciones';
+import { ProyectosService } from '../../services/proyectos';
 import { NoEncontrada } from '../no-encontrada/no-encontrada';
 import {
   acabadosDisponibles,
@@ -23,6 +30,16 @@ export class ProductoDetalle {
   readonly id = input.required<string>();
 
   private readonly catalogo = inject(Catalogo);
+  private readonly proyectosService = inject(ProyectosService);
+  private readonly optimizacionesService = inject(OptimizacionesService);
+  private readonly carritoService = inject(CarritoService);
+  private readonly router = inject(Router);
+  protected readonly usuario = inject(AuthService).usuario;
+
+  protected readonly vista = signal<'general' | 'canto' | 'cara' | 'color'>('general');
+  protected readonly cantidad = signal(1);
+  protected readonly comprando = signal(false);
+  protected readonly errorCompra = signal('');
   private readonly tablerosCargados = toSignal(this.catalogo.obtenerTableros());
   protected readonly cargando = computed(() => this.tablerosCargados() === undefined);
   protected readonly sinSesion = this.catalogo.sinSesion;
@@ -69,6 +86,123 @@ export class ProductoDetalle {
 
   protected imagen(tablero: TableroCompleto): string | null {
     return imagenDelTablero(tablero);
+  }
+
+  protected diferencia(opcion: TableroCompleto, actual: TableroCompleto): string {
+    if (opcion.id === actual.id) {
+      return 'Base / ud.';
+    }
+    const porcentaje = ((opcion.precioTablero - actual.precioTablero) / actual.precioTablero) * 100;
+    let texto = this.metros.format(porcentaje) + ' % / ud.';
+    if (porcentaje > 0) {
+      texto = '+' + texto;
+    }
+    return texto;
+  }
+
+  protected etiquetaFormato(opcion: TableroCompleto): string {
+    if (this.formatos().length === 1) {
+      return 'Formato único';
+    }
+    const metros = (opcion.formato.anchoMm * opcion.formato.altoMm) / 1000000;
+    if (metros <= 3.2) {
+      return 'Estándar habitual';
+    }
+    if (metros > 4.5) {
+      return 'Gran formato';
+    }
+    return 'Formato ampliado';
+  }
+
+  protected cambiarCantidad(cambio: number): void {
+    const nueva = this.cantidad() + cambio;
+    if (nueva >= 1 && nueva <= 50) {
+      this.cantidad.set(nueva);
+    }
+  }
+
+  protected async comprarEntero(tablero: TableroCompleto): Promise<void> {
+    if (!this.usuario()) {
+      this.router.navigateByUrl('/login');
+      return;
+    }
+
+    const cantidad = this.cantidad();
+    const nombre =
+      tablero.tipoTablero.nombre + ' · ' + tablero.acabado.nombre + ' · ' + tablero.grosor.espesorMm + ' mm';
+    const medidas = tablero.formato.anchoMm + ' × ' + tablero.formato.altoMm + ' mm';
+    this.comprando.set(true);
+    this.errorCompra.set('');
+    try {
+      const respuesta = await firstValueFrom(
+        this.proyectosService.crear({
+          nombre: 'Tablero entero ' + tablero.descripcion,
+          descripcion: 'Tableros completos sin cortar',
+          tableros: [
+            {
+              tipoTableroId: tablero.tipoTableroId,
+              acabadoId: tablero.acabadoId,
+              grosorId: tablero.grosorId,
+              piezas: [
+                {
+                  descripcion: 'Tablero entero',
+                  anchoMm: tablero.formato.anchoMm,
+                  altoMm: tablero.formato.altoMm,
+                  cantidad: cantidad,
+                  rotacionPermitida: false,
+                },
+              ],
+            },
+          ],
+        }),
+      );
+      const proyecto = respuesta.data;
+      const opciones = await firstValueFrom(
+        this.optimizacionesService.calcular(proyecto.tableros[0].id!),
+      );
+
+      let elegida: Optimizacion | undefined = undefined;
+      for (const opcion of opciones.data) {
+        if (opcion.detalles.length === 1 && opcion.detalles[0].tableroId === tablero.id) {
+          elegida = opcion;
+        }
+      }
+      if (!elegida) {
+        this.errorCompra.set('No se ha podido preparar el pedido con este formato.');
+        this.comprando.set(false);
+        return;
+      }
+      await firstValueFrom(this.optimizacionesService.elegir(elegida.id!));
+
+      this.carritoService.anadir({
+        proyectoId: proyecto.id,
+        nombre: proyecto.nombre,
+        materiales: [nombre],
+        detalle: [
+          {
+            nombre: nombre,
+            formato: medidas,
+            tableros: cantidad,
+            piezas: cantidad,
+            eficiencia: elegida.porcentajeAprovechamiento,
+            precio: elegida.costeEstimado,
+            listaPiezas: [cantidad + ' uds: Tablero entero ' + medidas],
+          },
+        ],
+        piezas: cantidad,
+        tableros: cantidad,
+        optimizacionesIds: [elegida.id!],
+        precioEstimado: elegida.costeEstimado,
+      });
+      this.router.navigateByUrl('/carrito');
+    } catch (error) {
+      let mensaje = 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
+      if (error instanceof HttpErrorResponse && error.error && error.error.message) {
+        mensaje = error.error.message;
+      }
+      this.errorCompra.set(mensaje);
+    }
+    this.comprando.set(false);
   }
 
   protected superficie(tablero: TableroCompleto): string {

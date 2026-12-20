@@ -10,7 +10,6 @@ import {
   required,
   validate,
 } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { RegistroRequest } from '../../models/usuario';
@@ -19,7 +18,7 @@ import { AuthService } from '../../services/auth';
 const LONGITUD_MINIMA_CONTRASENA = 8;
 
 @Component({
-  imports: [FormField, FormRoot, RouterLink],
+  imports: [FormField, FormRoot],
   selector: 'app-registro',
   styleUrl: './registro.css',
   templateUrl: './registro.html',
@@ -29,6 +28,7 @@ export class Registro implements OnInit {
 
   protected readonly registrado = signal(false);
   protected readonly errorApi = signal('');
+  protected readonly acepta = signal(false);
 
   private readonly cuenta = signal({
     nombre: '',

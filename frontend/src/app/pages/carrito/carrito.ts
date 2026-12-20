@@ -22,6 +22,45 @@ export class Carrito implements OnInit {
 
   protected readonly lineas = this.carritoService.lineas;
 
+  protected readonly pasos = ['Carrito & verificación', 'Entrega taller', 'Facturación', 'Solicitud'];
+  protected readonly textosBoton = [
+    'Enviar solicitud al taller',
+    'Continuar a facturación',
+    'Revisar la solicitud',
+  ];
+  protected readonly paso = signal(1);
+
+  protected readonly totalTableros = computed(() => {
+    let total = 0;
+    for (const linea of this.lineas()) {
+      total = total + linea.tableros;
+    }
+    return total;
+  });
+
+  protected readonly totalMateriales = computed(() => {
+    let total = 0;
+    for (const linea of this.lineas()) {
+      total = total + linea.materiales.length;
+    }
+    return total;
+  });
+
+  protected readonly eficienciaGlobal = computed(() => {
+    let suma = 0;
+    let cuantos = 0;
+    for (const linea of this.lineas()) {
+      for (const tablero of linea.detalle ?? []) {
+        suma = suma + tablero.eficiencia;
+        cuantos = cuantos + 1;
+      }
+    }
+    if (cuantos === 0) {
+      return 0;
+    }
+    return suma / cuantos;
+  });
+
   protected readonly enviando = signal(false);
   protected readonly errorEnvio = signal('');
   // Números de los pedidos creados en el último envío, por ejemplo «#0012».
@@ -50,6 +89,7 @@ export class Carrito implements OnInit {
   protected readonly total = computed(() => this.baseImponible() + this.importeIva());
 
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+  protected readonly decimales = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 
   ngOnInit(): void {
     this.usuariosService.obtenerMisDirecciones().subscribe((direcciones) => {
@@ -85,6 +125,29 @@ export class Carrito implements OnInit {
       direccion.provincia +
       ')'
     );
+  }
+
+  protected textoDireccionElegida(direcciones: Direccion[], id: number | null): string {
+    for (const direccion of direcciones) {
+      if (direccion.id === id) {
+        return this.textoDireccion(direccion);
+      }
+    }
+    return '—';
+  }
+
+  protected irAPaso(numero: number): void {
+    this.paso.set(numero);
+  }
+
+  protected puedeSeguir(): boolean {
+    if (this.paso() === 1) {
+      return this.lineas().length > 0;
+    }
+    if (this.paso() === 2) {
+      return this.direccionEnvioId() !== null;
+    }
+    return this.direccionFacturacionId() !== null;
   }
 
   protected quitar(proyectoId: number): void {

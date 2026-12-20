@@ -1,164 +1,336 @@
-<h1 class="seccion__titulo">Carrito</h1>
+<div class="pagina">
+  <div class="carrito-cabecera">
+    <div class="carrito-cabecera__texto">
+      <nav class="migas" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <span>›</span>
+        <a routerLink="/planificador">Planificador de cortes</a>
+        <span>›</span>
+        <span class="migas__actual">Carrito y verificación</span>
+      </nav>
+      @if (lineas().length > 0) {
+        <span class="etiqueta">✓ Proyecto guardado</span>
+      }
+      <h1 class="carrito-cabecera__titulo">Tu pedido de taller &amp; despiece</h1>
+      <p class="texto-secundario">
+        Revisa la composición de materiales y las piezas antes de enviar la solicitud al taller.
+      </p>
+    </div>
+    <ol class="pasos">
+      @for (nombre of pasos; track $index) {
+        <li class="pasos__paso" [class.pasos__paso--activo]="$index + 1 === paso()">
+          <button
+            class="pasos__boton"
+            type="button"
+            [disabled]="$index + 1 > paso()"
+            (click)="irAPaso($index + 1)"
+          >
+            <span class="pasos__numero">{{ $index + 1 }}</span>
+            {{ nombre }}
+          </button>
+        </li>
+      }
+    </ol>
+  </div>
 
-<section class="seccion carrito">
-  <h2 class="seccion__subtitulo">Proyectos</h2>
-  @if (lineas().length > 0) {
-    <div class="tabla__contenedor">
-      <table class="tabla carrito__tabla">
-        <thead>
-          <tr>
-            <th scope="col">Proyecto</th>
-            <th scope="col">Material</th>
-            <th scope="col">Piezas</th>
-            <th scope="col">Tableros</th>
-            <th scope="col">Precio est.</th>
-            <th scope="col"><span class="oculto">Acciones</span></th>
-          </tr>
-        </thead>
-        <tbody>
+  <div class="carrito">
+    <div class="carrito__principal">
+      @if (paso() === 1) {
+        @if (lineas().length > 0) {
+          <div class="carrito-banner">
+            <p class="carrito-banner__titulo">
+              ✓ {{ lineas().length === 1 ? 'Proyecto verificado' : 'Proyectos verificados' }}
+              <span class="etiqueta">Rendimiento global: {{ decimales.format(eficienciaGlobal()) }} %</span>
+            </p>
+            <p class="carrito-banner__datos">
+              {{ totalMateriales() }} {{ totalMateriales() === 1 ? 'material' : 'materiales' }} /
+              {{ totalTableros() }} {{ totalTableros() === 1 ? 'tablero bruto' : 'tableros brutos' }}
+            </p>
+            <p class="carrito-banner__texto">
+              Cada tablero lleva la propuesta de corte que elegiste en el planificador, con 4 mm de
+              sierra entre corte y corte.
+            </p>
+          </div>
+
           @for (linea of lineas(); track linea.proyectoId) {
-            <tr>
-              <td>{{ linea.nombre }}</td>
-              <td>
-                @for (material of linea.materiales; track $index) {
-                  {{ material }}<br />
-                }
-              </td>
-              <td>{{ linea.piezas }}</td>
-              <td>{{ linea.tableros }}</td>
-              <td>{{ euros.format(linea.precioEstimado) }}</td>
-              <td class="tabla__accion">
-                <button
-                  class="boton boton--secundario"
-                  type="button"
-                  (click)="quitar(linea.proyectoId)"
+            <article class="carrito-proyecto">
+              <div class="carrito-proyecto__cabecera">
+                <div>
+                  <p class="carrito-proyecto__ref">
+                    {{ linea.materiales.length > 1 ? 'Proyecto multi-tablero' : 'Proyecto' }}
+                    <span class="texto-secundario">· Ref. #{{ linea.proyectoId }}</span>
+                  </p>
+                  <h2 class="carrito-proyecto__nombre">Proyecto: {{ linea.nombre }}</h2>
+                </div>
+                <div class="carrito-proyecto__subtotal">
+                  <span class="carrito-proyecto__etiqueta">Subtotal materiales</span>
+                  <strong>{{ euros.format(linea.precioEstimado) }}</strong>
+                </div>
+                <a
+                  class="boton boton--primario"
+                  routerLink="/planificador"
+                  [queryParams]="{ abrir: linea.proyectoId }"
                 >
-                  Quitar
+                  ⊕ Añadir otro tablero / material
+                </a>
+              </div>
+
+              <dl class="carrito-proyecto__datos">
+                <div>
+                  <dt>Materiales técnicos</dt>
+                  <dd>{{ linea.materiales.length }} {{ linea.materiales.length === 1 ? 'material' : 'materiales distintos' }}</dd>
+                </div>
+                <div>
+                  <dt>Tableros brutos</dt>
+                  <dd>{{ linea.tableros }} en total</dd>
+                </div>
+                <div>
+                  <dt>Piezas cortadas</dt>
+                  <dd class="carrito-proyecto__destacado">{{ linea.piezas }} uds.</dd>
+                </div>
+                <div>
+                  <dt>Plano de corte</dt>
+                  <dd>Generado</dd>
+                </div>
+              </dl>
+
+              @if (linea.detalle) {
+                @for (tablero of linea.detalle; track $index) {
+                  <div class="carrito-tablero">
+                    <p class="carrito-tablero__nombre">
+                      <span class="etiqueta">Tablero {{ $index + 1 }}</span>
+                      {{ tablero.nombre }}
+                    </p>
+                    <p class="carrito-tablero__formato">
+                      Formato bruto: {{ tablero.formato }} · {{ tablero.tableros }}
+                      {{ tablero.tableros === 1 ? 'tablero bruto' : 'tableros brutos' }} ·
+                      {{ tablero.piezas }} piezas cortadas
+                    </p>
+                    <div class="carrito-tablero__precio">
+                      <span class="etiqueta">Eficiencia: {{ decimales.format(tablero.eficiencia) }} %</span>
+                      <strong>{{ euros.format(tablero.precio) }}</strong>
+                      <span class="texto-secundario">
+                        {{ euros.format(tablero.precio / tablero.tableros) }} / tablero
+                      </span>
+                      <a
+                        class="carrito-tablero__mapa"
+                        routerLink="/planificador"
+                        [queryParams]="{ abrir: linea.proyectoId }"
+                      >
+                        ✎ Ver/editar mapa
+                      </a>
+                    </div>
+                    <ul class="carrito-tablero__piezas">
+                      @for (pieza of tablero.listaPiezas; track $index) {
+                        <li>{{ pieza }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+              } @else {
+                <ul class="carrito-tablero__piezas">
+                  @for (material of linea.materiales; track $index) {
+                    <li>{{ material }}</li>
+                  }
+                </ul>
+              }
+
+              <div class="carrito-proyecto__pie">
+                <a
+                  class="carrito-proyecto__enlace"
+                  routerLink="/planificador"
+                  [queryParams]="{ abrir: linea.proyectoId }"
+                >
+                  ☰ Abrir en el planificador
+                </a>
+                <button class="carrito-proyecto__quitar" type="button" (click)="quitar(linea.proyectoId)">
+                  Quitar del carrito
                 </button>
-              </td>
-            </tr>
+                <span class="carrito-proyecto__listas">
+                  {{ linea.piezas }} de {{ linea.piezas }} piezas listas para fabricación
+                </span>
+              </div>
+            </article>
           }
-        </tbody>
-      </table>
-    </div>
-    <p class="aviso">
-      Cada proyecto se envía como un pedido aparte, con un corte de
-      {{ euros.format(costeCortePorProyecto) }}.
-    </p>
-  } @else {
-    <p class="seccion__vacio">
-      El carrito está vacío. Configura un proyecto en el
-      <a routerLink="/planificador">planificador</a> y añádelo.
-    </p>
-  }
-</section>
+        } @else if (pedidosCreados().length === 0) {
+          <p class="seccion__vacio">
+            El carrito está vacío. Configura un proyecto en el
+            <a routerLink="/planificador">planificador</a> y añádelo.
+          </p>
+        }
+      }
 
-<div class="carrito__detalles">
-  <section class="seccion resumen">
-    <h2 class="seccion__subtitulo">Resumen económico</h2>
-    <dl class="datos">
-      <div class="datos__fila">
-        <dt class="datos__nombre">Material</dt>
-        <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
-      </div>
-      <div class="datos__fila">
-        <dt class="datos__nombre">Corte</dt>
-        <dd class="datos__valor">{{ euros.format(costeCorte()) }}</dd>
-      </div>
-      <div class="datos__fila">
-        <dt class="datos__nombre">Base imponible</dt>
-        <dd class="datos__valor">{{ euros.format(baseImponible()) }}</dd>
-      </div>
-      <div class="datos__fila">
-        <dt class="datos__nombre">IVA (21 %)</dt>
-        <dd class="datos__valor">{{ euros.format(importeIva()) }}</dd>
-      </div>
-      <div class="datos__fila datos__fila--total">
-        <dt class="datos__nombre">Total estimado</dt>
-        <dd class="datos__valor">{{ euros.format(total()) }}</dd>
-      </div>
-    </dl>
-  </section>
+      @if (paso() === 2) {
+        <section class="carrito-paso">
+          <h2 class="carrito-paso__titulo">2. Entrega en taller u obra</h2>
+          <div class="campo">
+            <label class="campo__etiqueta" for="direccion-envio">Dirección de envío</label>
+            @if (direccionesEnvio().length > 0) {
+              <select
+                class="campo__control"
+                id="direccion-envio"
+                #envioSelect
+                (change)="direccionEnvioId.set(+envioSelect.value)"
+              >
+                @for (direccion of direccionesEnvio(); track direccion.id) {
+                  <option [value]="direccion.id" [selected]="direccion.id === direccionEnvioId()">
+                    {{ textoDireccion(direccion) }}
+                  </option>
+                }
+              </select>
+            } @else {
+              <small class="campo__error">
+                No tienes ninguna dirección de envío.
+                <a routerLink="/pedidos" fragment="direcciones">Añade una en Mis direcciones</a>.
+              </small>
+            }
+          </div>
+          <p class="texto-secundario">
+            ¿Quieres otra dirección?
+            <a routerLink="/pedidos" fragment="direcciones">Gestiona tus direcciones</a>.
+          </p>
+        </section>
+      }
+
+      @if (paso() === 3) {
+        <section class="carrito-paso">
+          <h2 class="carrito-paso__titulo">3. Facturación</h2>
+          <div class="campo">
+            <label class="campo__etiqueta" for="direccion-facturacion">Dirección de facturación</label>
+            @if (direccionesFacturacion().length > 0) {
+              <select
+                class="campo__control"
+                id="direccion-facturacion"
+                #facturacionSelect
+                (change)="direccionFacturacionId.set(+facturacionSelect.value)"
+              >
+                @for (direccion of direccionesFacturacion(); track direccion.id) {
+                  <option
+                    [value]="direccion.id"
+                    [selected]="direccion.id === direccionFacturacionId()"
+                  >
+                    {{ textoDireccion(direccion) }}
+                  </option>
+                }
+              </select>
+            } @else {
+              <small class="campo__error">
+                No tienes ninguna dirección de facturación.
+                <a routerLink="/pedidos" fragment="direcciones">Añade una en Mis direcciones</a>.
+              </small>
+            }
+          </div>
+          <p class="texto-secundario">
+            ¿Quieres otra dirección?
+            <a routerLink="/pedidos" fragment="direcciones">Gestiona tus direcciones</a>.
+          </p>
+        </section>
+      }
+
+      @if (paso() === 4) {
+        <section class="carrito-paso">
+          <h2 class="carrito-paso__titulo">4. Solicitud</h2>
+          @if (lineas().length > 0) {
+            <dl class="datos">
+              <div class="datos__fila">
+                <dt class="datos__nombre">Proyectos</dt>
+                <dd class="datos__valor">{{ lineas().length }}</dd>
+              </div>
+              <div class="datos__fila">
+                <dt class="datos__nombre">Envío</dt>
+                <dd class="datos__valor">{{ textoDireccionElegida(direccionesEnvio(), direccionEnvioId()) }}</dd>
+              </div>
+              <div class="datos__fila">
+                <dt class="datos__nombre">Facturación</dt>
+                <dd class="datos__valor">
+                  {{ textoDireccionElegida(direccionesFacturacion(), direccionFacturacionId()) }}
+                </dd>
+              </div>
+            </dl>
+            <p class="aviso">
+              Es una solicitud, no un pedido confirmado. El taller comprobará las medidas y el
+              material antes de aceptarla. Cada proyecto se envía como un pedido aparte, con un corte
+              de {{ euros.format(costeCortePorProyecto) }}.
+            </p>
+          }
+          @if (pedidosCreados().length > 0) {
+            <p class="aviso">
+              Solicitud enviada.
+              {{ pedidosCreados().length === 1 ? 'Tu pedido es el' : 'Tus pedidos son los' }}
+              {{ pedidosCreados().join(', ') }}. Puedes seguirlo en
+              <a routerLink="/pedidos">Mis pedidos</a>.
+            </p>
+          }
+          @if (errorEnvio()) {
+            <p class="aviso aviso--error">{{ errorEnvio() }}</p>
+          }
+        </section>
+      }
+    </div>
+
+    <aside class="carrito__lateral">
+      <section class="carrito-resumen">
+        <h2 class="carrito-resumen__titulo">
+          Resumen de pedido <span class="carrito-resumen__tipo">Taller directo</span>
+        </h2>
+        <dl class="datos">
+          <div class="datos__fila">
+            <dt class="datos__nombre">Material tableros brutos ({{ totalTableros() }} {{ totalTableros() === 1 ? 'ud' : 'uds' }})</dt>
+            <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">Servicio de corte ({{ lineas().length }} {{ lineas().length === 1 ? 'proyecto' : 'proyectos' }})</dt>
+            <dd class="datos__valor">{{ euros.format(costeCorte()) }}</dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">Base imponible neta</dt>
+            <dd class="datos__valor">{{ euros.format(baseImponible()) }}</dd>
+          </div>
+          <div class="datos__fila">
+            <dt class="datos__nombre">I.V.A. repercutido (21 %)</dt>
+            <dd class="datos__valor">{{ euros.format(importeIva()) }}</dd>
+          </div>
+          <div class="datos__fila datos__fila--total">
+            <dt class="datos__nombre">Total estimado</dt>
+            <dd class="datos__valor carrito-resumen__total">{{ euros.format(total()) }}</dd>
+          </div>
+        </dl>
+        @if (paso() < 4) {
+          <button
+            class="boton boton--primario boton--bloque"
+            type="button"
+            [disabled]="!puedeSeguir()"
+            (click)="irAPaso(paso() + 1)"
+          >
+            {{ textosBoton[paso() - 1] }} →
+          </button>
+        } @else {
+          <button
+            class="boton boton--primario boton--bloque"
+            type="button"
+            [disabled]="!puedeEnviar()"
+            (click)="enviar()"
+          >
+            {{ enviando() ? 'Enviando…' : 'Enviar solicitud al taller →' }}
+          </button>
+        }
+        @if (paso() > 1) {
+          <button class="boton boton--secundario boton--bloque" type="button" (click)="irAPaso(paso() - 1)">
+            ← Volver
+          </button>
+        }
+      </section>
+
+      <section class="carrito-compromisos">
+        <h2 class="carrito-compromisos__titulo">⛉ Compromisos técnicos 3Vetas</h2>
+        <p><strong>Corte de alta precisión</strong><br />Corte en escuadra con 4 mm de sierra entre piezas.</p>
+        <p><strong>Validación por el taller</strong><br />Revisamos el plano antes de empezar a cortar.</p>
+      </section>
+
+      <p class="carrito-dudas">
+        ¿Dudas con este mapa de corte?<br />
+        <span class="texto-secundario">Llama a la nave: +34 943 XX XX XX</span>
+      </p>
+    </aside>
+  </div>
 </div>
-
-<section class="seccion envio">
-  <h2 class="seccion__subtitulo">Enviar solicitud</h2>
-  <div class="formulario__fila envio__direcciones">
-    <div class="campo">
-      <label class="campo__etiqueta" for="direccion-envio">Dirección de envío</label>
-      @if (direccionesEnvio().length > 0) {
-        <select
-          class="campo__control"
-          id="direccion-envio"
-          #envioSelect
-          (change)="direccionEnvioId.set(+envioSelect.value)"
-        >
-          @for (direccion of direccionesEnvio(); track direccion.id) {
-            <option [value]="direccion.id" [selected]="direccion.id === direccionEnvioId()">
-              {{ textoDireccion(direccion) }}
-            </option>
-          }
-        </select>
-      } @else {
-        <small class="campo__error">
-          No tienes ninguna dirección de envío.
-          <a routerLink="/pedidos" fragment="direcciones">Añade una en Mis direcciones</a>.
-        </small>
-      }
-    </div>
-    <div class="campo">
-      <label class="campo__etiqueta" for="direccion-facturacion">Dirección de facturación</label>
-      @if (direccionesFacturacion().length > 0) {
-        <select
-          class="campo__control"
-          id="direccion-facturacion"
-          #facturacionSelect
-          (change)="direccionFacturacionId.set(+facturacionSelect.value)"
-        >
-          @for (direccion of direccionesFacturacion(); track direccion.id) {
-            <option [value]="direccion.id" [selected]="direccion.id === direccionFacturacionId()">
-              {{ textoDireccion(direccion) }}
-            </option>
-          }
-        </select>
-      } @else {
-        <small class="campo__error">
-          No tienes ninguna dirección de facturación.
-          <a routerLink="/pedidos" fragment="direcciones">Añade una en Mis direcciones</a>.
-        </small>
-      }
-    </div>
-  </div>
-  @if (direccionesEnvio().length > 0 && direccionesFacturacion().length > 0) {
-    <p class="texto-secundario">
-      ¿Quieres otra dirección?
-      <a routerLink="/pedidos" fragment="direcciones">Gestiona tus direcciones</a>.
-    </p>
-  }
-  <p class="aviso">
-    Es una solicitud, no un pedido confirmado. El taller comprobará las medidas y el material antes
-    de aceptarla.
-  </p>
-  @if (pedidosCreados().length > 0) {
-    <p class="aviso">
-      Solicitud enviada.
-      {{ pedidosCreados().length === 1 ? 'Tu pedido es el' : 'Tus pedidos son los' }}
-      {{ pedidosCreados().join(', ') }}. Puedes seguirlo en
-      <a routerLink="/pedidos">Mis pedidos</a>.
-    </p>
-  }
-  @if (errorEnvio()) {
-    <p class="aviso aviso--error">{{ errorEnvio() }}</p>
-  }
-  <div class="acciones">
-    <a class="boton boton--secundario" routerLink="/planificador">Seguir configurando</a>
-    <button
-      class="boton boton--primario"
-      type="button"
-      [disabled]="!puedeEnviar()"
-      (click)="enviar()"
-    >
-      {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
-    </button>
-  </div>
-</section>

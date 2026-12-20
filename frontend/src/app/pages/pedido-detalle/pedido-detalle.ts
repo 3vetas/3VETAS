@@ -18,6 +18,7 @@ import { Catalogo } from '../../services/catalogo';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
+import { UsuariosService } from '../../services/usuarios';
 import { NoEncontrada } from '../no-encontrada/no-encontrada';
 
 @Component({
@@ -32,6 +33,7 @@ export class PedidoDetalle implements OnInit {
   private readonly optimizacionesService = inject(OptimizacionesService);
   private readonly catalogo = inject(Catalogo);
   private readonly authService = inject(AuthService);
+  private readonly usuariosService = inject(UsuariosService);
 
   // El :id de la ruta.
   readonly id = input.required<string>();
@@ -71,8 +73,16 @@ export class PedidoDetalle implements OnInit {
 
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
 
+      let persona = usuario.persona;
+      if (pedido.personaId !== usuario.persona.id) {
+        const respuestaPersona = await firstValueFrom(
+          this.usuariosService.obtenerPersona(pedido.personaId),
+        );
+        persona = respuestaPersona.data;
+      }
+
       const completo = completarPedido(pedido, {
-        personas: [usuario.persona],
+        personas: [persona],
         proyectos: [respuestaProyecto.data],
         optimizaciones: optimizaciones,
         tableros: tableros,

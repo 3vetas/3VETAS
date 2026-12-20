@@ -1,11 +1,16 @@
-<section class="seccion acceso">
-  <h1 class="seccion__titulo">Crear cuenta</h1>
-  <article class="tarjeta acceso__tarjeta">
-    @if (registrado()) {
-      <p class="aviso">Tu cuenta se ha creado. Ya puedes iniciar sesión.</p>
-      <a class="boton boton--primario boton--bloque" routerLink="/login">Iniciar sesión</a>
-    } @else {
-      <form class="formulario" [formRoot]="registroForm">
+<article class="acceso-tarjeta">
+  <div class="acceso-tarjeta__cabecera">
+    <h2 class="acceso-tarjeta__titulo">⚇ Registro de nuevo cliente</h2>
+    <span class="etiqueta">Alta cliente</span>
+  </div>
+  <p class="acceso-tarjeta__texto">
+    Para profesionales, talleres o particulares. Optimiza despieces y gestiona pedidos online.
+  </p>
+  @if (registrado()) {
+    <p class="aviso">Tu cuenta se ha creado. Ya puedes iniciar sesión en el acceso al portal.</p>
+  } @else {
+    <form class="formulario" [formRoot]="registroForm">
+      <div class="formulario__fila">
         <div class="campo">
           <label class="campo__etiqueta" for="registro-nombre">Nombre</label>
           <input
@@ -30,41 +35,44 @@
             <small class="campo__error">{{ registroForm.apellidos().errors()[0].message }}</small>
           }
         </div>
-        <div class="formulario__fila">
-          <div class="campo">
-            <label class="campo__etiqueta" for="registro-telefono">Teléfono (opcional)</label>
-            <input
-              class="campo__control"
-              id="registro-telefono"
-              type="tel"
-              autocomplete="tel"
-              [formField]="registroForm.telefono"
-            />
-            @if (registroForm.telefono().touched() && registroForm.telefono().invalid()) {
-              <small class="campo__error">{{ registroForm.telefono().errors()[0].message }}</small>
-            }
-          </div>
-          <div class="campo">
-            <label class="campo__etiqueta" for="registro-dni">DNI (opcional)</label>
-            <input class="campo__control" id="registro-dni" [formField]="registroForm.dni" />
-            @if (registroForm.dni().touched() && registroForm.dni().invalid()) {
-              <small class="campo__error">{{ registroForm.dni().errors()[0].message }}</small>
-            }
-          </div>
-        </div>
+      </div>
+      <div class="formulario__fila">
         <div class="campo">
-          <label class="campo__etiqueta" for="registro-correo">Correo electrónico</label>
-          <input
-            class="campo__control"
-            id="registro-correo"
-            type="email"
-            autocomplete="email"
-            [formField]="registroForm.correo"
-          />
-          @if (registroForm.correo().touched() && registroForm.correo().invalid()) {
-            <small class="campo__error">{{ registroForm.correo().errors()[0].message }}</small>
+          <label class="campo__etiqueta" for="registro-dni">NIF / CIF o DNI</label>
+          <input class="campo__control" id="registro-dni" [formField]="registroForm.dni" />
+          @if (registroForm.dni().touched() && registroForm.dni().invalid()) {
+            <small class="campo__error">{{ registroForm.dni().errors()[0].message }}</small>
           }
         </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="registro-telefono">Teléfono de contacto</label>
+          <input
+            class="campo__control"
+            id="registro-telefono"
+            type="tel"
+            autocomplete="tel"
+            placeholder="+34 600 000 000"
+            [formField]="registroForm.telefono"
+          />
+          @if (registroForm.telefono().touched() && registroForm.telefono().invalid()) {
+            <small class="campo__error">{{ registroForm.telefono().errors()[0].message }}</small>
+          }
+        </div>
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="registro-correo">Correo electrónico</label>
+        <input
+          class="campo__control"
+          id="registro-correo"
+          type="email"
+          autocomplete="email"
+          [formField]="registroForm.correo"
+        />
+        @if (registroForm.correo().touched() && registroForm.correo().invalid()) {
+          <small class="campo__error">{{ registroForm.correo().errors()[0].message }}</small>
+        }
+      </div>
+      <div class="formulario__fila">
         <div class="campo">
           <label class="campo__etiqueta" for="registro-contrasena">Contraseña</label>
           <input
@@ -72,6 +80,7 @@
             id="registro-contrasena"
             type="password"
             autocomplete="new-password"
+            placeholder="Mínimo 8 caracteres"
             [formField]="registroForm.contrasena"
           />
           @if (registroForm.contrasena().touched() && registroForm.contrasena().invalid()) {
@@ -79,30 +88,34 @@
           }
         </div>
         <div class="campo">
-          <label class="campo__etiqueta" for="registro-repetida">Repetir contraseña</label>
+          <label class="campo__etiqueta" for="registro-repetida">Confirmar contraseña</label>
           <input
             class="campo__control"
             id="registro-repetida"
             type="password"
             autocomplete="new-password"
+            placeholder="Repite la contraseña"
             [formField]="registroForm.repetida"
           />
           @if (registroForm.repetida().touched() && registroForm.repetida().invalid()) {
             <small class="campo__error">{{ registroForm.repetida().errors()[0].message }}</small>
           }
         </div>
-        @if (errorApi()) {
-          <p class="aviso aviso--error">{{ errorApi() }}</p>
-        }
-        <button
-          class="boton boton--primario boton--bloque"
-          type="submit"
-          [disabled]="registroForm().submitting()"
-        >
-          Crear cuenta
-        </button>
-      </form>
-      <p class="acceso__enlace">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
-    }
-  </article>
-</section>
+      </div>
+      <label class="acceso-casilla">
+        <input type="checkbox" [checked]="acepta()" (change)="acepta.set(!acepta())" />
+        Acepto las condiciones del servicio y venta y la política de privacidad de datos de 3Vetas.
+      </label>
+      @if (errorApi()) {
+        <p class="aviso aviso--error">{{ errorApi() }}</p>
+      }
+      <button
+        class="boton boton--primario boton--bloque"
+        type="submit"
+        [disabled]="!acepta() || registroForm().submitting()"
+      >
+        ⚇ Crear cuenta de cliente
+      </button>
+    </form>
+  }
+</article>

@@ -1,9 +1,9 @@
 <div class="gestion__cabecera">
   <div>
-    <h2 class="seccion__titulo gestion__titulo">Catálogo de tableros</h2>
+    <h2 class="gestion__titulo">⬡ Gestión del catálogo de tableros</h2>
     <p class="texto-secundario gestion__texto">
-      Los tableros que se pueden elegir en el catálogo y en el planificador. Un tablero sin marcar
-      como activo deja de salir a los clientes.
+      Tipos de tablero con sus medidas, espesores, precios y acabados. Un tablero sin marcar como
+      activo deja de salir a los clientes.
     </p>
   </div>
   @if (!formularioAbierto()) {
@@ -151,49 +151,79 @@
   <p class="seccion__vacio">Todavía no hay tableros en el catálogo.</p>
 } @else {
   <div class="tabla__contenedor">
-    <table class="tabla">
+    <table class="tabla gestion__tabla">
       <thead>
         <tr>
-          <th scope="col">Tablero</th>
-          <th scope="col">Medidas</th>
-          <th scope="col">Grosor</th>
-          <th scope="col">Acabado</th>
+          <th scope="col">Tablero / especificación</th>
+          <th scope="col">Medidas brutas</th>
+          <th scope="col">Espesores</th>
           <th scope="col">Precio</th>
+          <th scope="col">Acabados disponibles</th>
           <th scope="col">Existencias</th>
-          <th scope="col">Estado</th>
-          @if (esAdmin()) {
-            <th scope="col"><span class="oculto">Acción</span></th>
-          }
+          <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (tablero of tableros(); track tablero.id) {
-          <tr [class.tabla__fila--aviso]="tablero.stockActual === 0">
+        @for (grupo of grupos(); track grupo.tipoId) {
+          <tr>
             <td>
-              <strong>{{ tablero.descripcion || tablero.tipoTablero.nombre }}</strong>
-              <br />
-              <span class="texto-tecnico gestion__referencia">{{ tablero.referencia }}</span>
+              <strong>{{ grupo.nombre }}</strong><br />
+              <span class="texto-secundario gestion__referencia">{{ grupo.descripcion }}</span>
             </td>
-            <td>{{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm</td>
-            <td>{{ tablero.grosor.espesorMm }} mm</td>
-            <td>{{ tablero.acabado.nombre }}</td>
-            <td>{{ euros.format(tablero.precioTablero) }}</td>
-            <td>{{ tablero.stockActual }}</td>
             <td>
-              @if (tablero.activo) {
-                Activo
-              } @else {
-                <span class="texto-secundario">Inactivo</span>
+              @for (formato of grupo.formatos; track formato) {
+                {{ formato }}<br />
               }
             </td>
-            @if (esAdmin()) {
-              <td class="tabla__accion">
-                <button class="boton boton--secundario" type="button" (click)="editar(tablero)">
-                  Editar
-                </button>
-              </td>
-            }
+            <td>
+              <span class="gestion__chips">
+                @for (grosor of grupo.grosores; track grosor) {
+                  <span class="etiqueta">{{ grosor }} mm</span>
+                }
+              </span>
+            </td>
+            <td>desde {{ euros.format(grupo.precioDesde) }}<br /><span class="texto-secundario">+ IVA</span></td>
+            <td>
+              <span class="gestion__chips">
+                @for (acabado of grupo.acabados; track acabado) {
+                  <span class="gestion__acabado">{{ acabado }}</span>
+                }
+              </span>
+            </td>
+            <td [class.gestion__sin-stock]="grupo.stock === 0">{{ grupo.stock }} uds</td>
+            <td class="tabla__accion">
+              <button class="boton boton--secundario" type="button" (click)="abrirGrupo(grupo.tipoId)">
+                {{ estaAbierto(grupo.tipoId) ? 'Ocultar' : 'Ver tableros (' + grupo.tableros.length + ')' }}
+              </button>
+            </td>
           </tr>
+          @if (estaAbierto(grupo.tipoId)) {
+            @for (tablero of grupo.tableros; track tablero.id) {
+              <tr class="gestion__detalle" [class.tabla__fila--aviso]="tablero.stockActual === 0">
+                <td>
+                  {{ tablero.descripcion || tablero.tipoTablero.nombre }}<br />
+                  <span class="texto-tecnico gestion__referencia">{{ tablero.referencia }}</span>
+                </td>
+                <td>{{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm</td>
+                <td>{{ tablero.grosor.espesorMm }} mm</td>
+                <td>{{ euros.format(tablero.precioTablero) }}</td>
+                <td>
+                  {{ tablero.acabado.nombre }}
+                  @if (!tablero.activo) {
+                    <span class="texto-secundario">(inactivo)</span>
+                  }
+                </td>
+                <td>{{ tablero.stockActual }} uds</td>
+                <td class="tabla__accion">
+                  @if (esAdmin()) {
+                    <button class="boton boton--secundario" type="button" (click)="editar(tablero)">
+                      Editar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          }
         }
       </tbody>
     </table>

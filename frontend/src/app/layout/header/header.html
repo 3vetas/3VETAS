@@ -1,5 +1,8 @@
 <header class="cabecera">
-  <a class="cabecera__logo" routerLink="/"><img src="/logos/logo-3vetas-blanco.svg" alt="3VETAS" class="logo"/></a>
+  <a class="cabecera__logo" routerLink="/">
+    <img src="/logos/logo-3vetas-isotopo-blanco.svg" alt="" class="logo" />
+    <span class="cabecera__marca">3VETAS</span>
+  </a>
   <nav class="cabecera__nav" aria-label="Principal">
     <ul class="menu">
       @for (enlace of enlaces; track enlace.ruta) {
@@ -14,23 +17,38 @@
           </a>
         </li>
       }
-      @if (usuario() && usuario()!.rol.nombre !== 'USUARIO') {
-        <li class="menu__item">
-          <a class="menu__enlace" routerLink="/admin" routerLinkActive="menu__enlace--activo">
-            Panel
-          </a>
-        </li>
-      }
     </ul>
   </nav>
+  <span class="cabecera__separador" aria-hidden="true"></span>
+  <a
+    class="cabecera__carrito"
+    routerLink="/carrito"
+    routerLinkActive="cabecera__carrito--activo"
+    [attr.aria-label]="'Carrito, ' + lineas().length + ' proyectos'"
+  >
+    <svg class="cabecera__icono" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle cx="9" cy="19" r="1.5" fill="currentColor" />
+      <circle cx="17" cy="19" r="1.5" fill="currentColor" />
+    </svg>
+    @if (lineas().length > 0) {
+      <span class="cabecera__contador">{{ lineas().length }}</span>
+    }
+  </a>
+  <span class="cabecera__separador" aria-hidden="true"></span>
   @if (usuario(); as usuario) {
-    <div class="cabecera__usuario">
-      <span class="cabecera__nombre">Hola, {{ usuario.persona.nombre }}</span>
-      <button class="boton boton--contorno cabecera__salir" type="button" (click)="cerrarSesion()">
-        Cerrar sesión
-      </button>
-    </div>
+    <a class="cabecera__area" [routerLink]="rutaArea()">
+      <span class="cabecera__nombre">{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</span>
+      <span class="cabecera__rol">{{ textoArea() }}</span>
+    </a>
   } @else {
-    <a class="boton boton--contorno cabecera__acceso" routerLink="/login">Acceder</a>
+    <a class="cabecera__area cabecera__area--acceso" routerLink="/login">→ Área cliente</a>
   }
 </header>
