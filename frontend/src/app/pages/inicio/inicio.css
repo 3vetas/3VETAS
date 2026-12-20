@@ -111,37 +111,154 @@
     MATERIALES
    ========================================================== */
 
+.pasos__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.pasos__cabecera .pasos__numero {
+  margin-bottom: 0;
+}
+
+.pasos__icono {
+  color: var(--color-oliva);
+  font-size: var(--texto-xl);
+}
+
+.pasos__dato {
+  margin: auto 0 0;
+  color: var(--color-oliva);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
+}
+
+.materiales__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--espacio-sm);
+}
+
+.materiales__cabecera .seccion__titulo {
+  margin: 0 0 var(--espacio-xs);
+}
 
 .materiales__introduccion {
+  margin: 0 0 var(--espacio-lg);
+}
 
+.materiales__todo {
   margin-bottom: var(--espacio-lg);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
-.materiales__tipo .tarjeta__imagen {
-  aspect-ratio: 4/3;
-  width: 100%;
-  margin-bottom: var(--espacio-sm);
-  border-radius: var(--radio-sm);
+.materiales__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--espacio-md);
+}
+
+.materiales__tipo {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  border: 2px solid var(--oliva-20);
+  border-radius: var(--radio-md);
+  background-color: var(--color-blanco);
 }
 
-.materiales__tipo .tarjeta__imagen img {
+.materiales__imagen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+.materiales__imagen img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
+  object-fit: cover;
 }
 
-.materiales__tipo .tarjeta__titulo {
-  color: var(--color-texto);
-  font-size: 1.5rem;
-  text-align: center;
-  font-family: var(--fuente-principal);
-  line-height: var(--linea-subtitulo);
+.materiales__grosor {
+  position: absolute;
+  right: var(--espacio-xs);
+  bottom: var(--espacio-xs);
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radio-sm);
+  background-color: rgb(41 37 31 / 80%);
+  color: var(--color-blanco);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
 }
 
-.materiales__catalogo,
-.materiales__tipo {
-  display:flex;
-  flex-direction:column;
-  height:100%;
+.materiales__cuerpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--espacio-xs);
+  padding: var(--espacio-md);
+}
+
+.materiales__linea {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-xs);
+  margin: 0;
+  color: var(--color-texto-secundario);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+}
+
+.materiales__precio {
+  color: var(--color-mostaza);
+  text-transform: none;
+}
+
+.materiales__nombre {
+  margin: 0;
+  font-size: var(--texto-lg);
+}
+
+.materiales__texto {
+  margin: 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.materiales__acabados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2xs);
+}
+
+.materiales__acabado {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--gris-20);
+  border-radius: var(--radio-sm);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
+}
+
+.materiales__boton {
+  margin-top: auto;
+}
+
+.destacado__etiqueta {
+  display: inline-block;
+  margin: 0 0 var(--espacio-sm);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radio-sm);
+  background-color: var(--blanco-50);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
 }
