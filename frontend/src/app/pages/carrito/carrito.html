@@ -259,7 +259,7 @@
         </h2>
         <dl class="datos">
           <div class="datos__fila">
-            <dt class="datos__nombre">Material tableros brutos ({{ totalTableros() }} uds)</dt>
+            <dt class="datos__nombre">Material tableros brutos ({{ totalTableros() }} {{ totalTableros() === 1 ? 'ud' : 'uds' }})</dt>
             <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
           </div>
           <div class="datos__fila">

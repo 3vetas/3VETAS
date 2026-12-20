@@ -8,6 +8,7 @@
 
 .carrito-cabecera__texto {
   display: flex;
+  flex: 1 1 20rem;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--espacio-xs);
@@ -22,7 +23,7 @@
 .pasos {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio-sm);
+  gap: var(--espacio-xs) var(--espacio-sm);
   padding: var(--espacio-sm);
   border-radius: var(--radio-md);
   background-color: var(--color-superficie);
@@ -38,7 +39,7 @@
   background: none;
   color: var(--color-texto-secundario);
   font-family: var(--fuente-tecnica);
-  font-size: var(--texto-sm);
+  font-size: var(--texto-xs);
   text-transform: uppercase;
 }
 

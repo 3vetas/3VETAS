@@ -777,6 +777,20 @@ export class Planificador implements OnInit {
         const opciones = await firstValueFrom(
           this.optimizacionesService.obtenerDeTablero(tableroProyecto.id!),
         );
+        let hayElegida = false;
+        for (const opcion of opciones.data) {
+          if (opcion.seleccionada) {
+            hayElegida = true;
+          }
+        }
+        if (!hayElegida) {
+          for (const opcion of opciones.data) {
+            if (this.etiquetasDe(opcion).includes('Recomendada')) {
+              await firstValueFrom(this.optimizacionesService.elegir(opcion.id!));
+              opcion.seleccionada = true;
+            }
+          }
+        }
         materiales.push({
           id: tableroProyecto.id,
           tipoTableroId: tableroProyecto.tipoTableroId,

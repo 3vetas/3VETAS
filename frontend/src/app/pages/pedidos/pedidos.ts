@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { MisDirecciones } from '../../components/mis-direcciones/mis-direcciones';
+import { TableroCarrito } from '../../models/carrito';
 import {
   EstadoPedido,
   fechaDeLaApi,
@@ -217,6 +218,7 @@ export class Pedidos implements OnInit {
     try {
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
       const materiales: string[] = [];
+      const detalle: TableroCarrito[] = [];
       const optimizacionesIds: number[] = [];
       let numeroTableros = 0;
       let precio = 0;
@@ -241,27 +243,66 @@ export class Pedidos implements OnInit {
           return;
         }
 
+        let nombre = '';
         for (const tablero of tableros) {
           if (
             tablero.tipoTableroId === tableroProyecto.tipoTableroId &&
             tablero.acabadoId === tableroProyecto.acabadoId &&
             tablero.grosorId === tableroProyecto.grosorId
           ) {
-            materiales.push(
+            nombre =
               tablero.tipoTablero.nombre +
-                ' · ' +
-                tablero.acabado.nombre +
-                ' · ' +
-                tablero.grosor.espesorMm +
-                ' mm',
-            );
+              ' · ' +
+              tablero.acabado.nombre +
+              ' · ' +
+              tablero.grosor.espesorMm +
+              ' mm';
             break;
           }
         }
-        optimizacionesIds.push(elegida.id!);
-        for (const detalle of elegida.detalles) {
-          numeroTableros = numeroTableros + detalle.cantidad;
+        materiales.push(nombre);
+
+        let formato = '';
+        let tablerosDeEste = 0;
+        for (const parte of elegida.detalles) {
+          tablerosDeEste = tablerosDeEste + parte.cantidad;
+          for (const tablero of tableros) {
+            if (tablero.id === parte.tableroId) {
+              if (formato !== '') {
+                formato = formato + ' + ';
+              }
+              formato = formato + tablero.formato.anchoMm + ' × ' + tablero.formato.altoMm;
+            }
+          }
         }
+
+        const listaPiezas: string[] = [];
+        let piezas = 0;
+        for (const pieza of tableroProyecto.piezas) {
+          piezas = piezas + pieza.cantidad;
+          listaPiezas.push(
+            pieza.cantidad +
+              ' uds: ' +
+              pieza.descripcion +
+              ' ' +
+              pieza.anchoMm +
+              ' × ' +
+              pieza.altoMm +
+              ' mm',
+          );
+        }
+
+        detalle.push({
+          nombre: nombre,
+          formato: formato + ' mm',
+          tableros: tablerosDeEste,
+          piezas: piezas,
+          eficiencia: elegida.porcentajeAprovechamiento,
+          precio: elegida.costeEstimado,
+          listaPiezas: listaPiezas,
+        });
+        optimizacionesIds.push(elegida.id!);
+        numeroTableros = numeroTableros + tablerosDeEste;
         precio = precio + elegida.costeEstimado;
       }
 
@@ -269,6 +310,7 @@ export class Pedidos implements OnInit {
         proyectoId: proyecto.id,
         nombre: proyecto.nombre,
         materiales: materiales,
+        detalle: detalle,
         piezas: this.contarPiezas(proyecto),
         tableros: numeroTableros,
         optimizacionesIds: optimizacionesIds,
