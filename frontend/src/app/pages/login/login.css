@@ -115,3 +115,17 @@
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-xs);
 }
+
+.acceso-clave--icono .campo__control {
+  width: 100%;
+  padding-left: 2.75rem;
+}
+
+.acceso-clave__icono {
+  position: absolute;
+  top: 50%;
+  left: var(--espacio-sm);
+  color: var(--color-texto-secundario);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
