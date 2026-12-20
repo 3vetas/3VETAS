@@ -108,8 +108,14 @@
                 </p>
                 <p class="area-pedido__nombre">{{ nombreProyecto(pedido.proyectoId) }}</p>
                 <p class="texto-secundario">
-                  {{ pedido.lineas.length }}
-                  {{ pedido.lineas.length === 1 ? 'tablero' : 'tableros' }} con su plano de corte
+                  @if (materialesDe(pedido.proyectoId)) {
+                    {{ materialesDe(pedido.proyectoId) }} ·
+                  }
+                  {{ piezasDe(pedido.proyectoId) }} piezas cortadas
+                  @if (tablerosDePedido(pedido) > 0) {
+                    · {{ tablerosDePedido(pedido) }}
+                    {{ tablerosDePedido(pedido) === 1 ? 'tablero' : 'tableros' }}
+                  }
                 </p>
                 @if (motivoRechazo(pedido)) {
                   <p class="area-pedido__nota">
@@ -120,8 +126,16 @@
               <div class="area-pedido__lado">
                 <span class="area-pedido__etiqueta">
                   {{ pedido.estado === 'entregado' ? 'Importe facturado' : 'Importe total' }}
+                  @if (tablerosDePedido(pedido) > 0) {
+                    ({{ euros.format(pedido.importeFinal / tablerosDePedido(pedido)) }}/ud)
+                  }
                 </span>
-                <strong class="area-pedido__importe">{{ euros.format(pedido.importeFinal) }}</strong>
+                <strong class="area-pedido__importe">
+                  {{ euros.format(pedido.importeFinal) }}
+                  @if (tablerosDePedido(pedido) > 0) {
+                    <span class="area-pedido__uds">({{ tablerosDePedido(pedido) }} uds)</span>
+                  }
+                </strong>
                 <a class="boton boton--primario" [routerLink]="['/pedido', pedido.id]">
                   👁 Ver detalle
                 </a>
@@ -157,13 +171,27 @@
             <article class="area-borrador">
               <p class="area-borrador__linea">
                 <span class="texto-secundario">Guardado: {{ fecha(proyecto.fechaModificacion) }}</span>
-                <span class="etiqueta">
-                  {{ proyecto.tableros.length }}
-                  {{ proyecto.tableros.length === 1 ? 'tablero' : 'tableros' }}
-                </span>
+                @if (rendimientoBorrador(proyecto) !== null) {
+                  <span class="etiqueta">{{ decimales.format(rendimientoBorrador(proyecto)!) }} % rendimiento</span>
+                } @else {
+                  <span class="etiqueta etiqueta--aviso">Sin propuesta</span>
+                }
               </p>
               <h3 class="area-borrador__nombre">{{ proyecto.nombre }}</h3>
-              <p class="texto-secundario">{{ contarPiezas(proyecto) }} piezas totales</p>
+              <p class="texto-secundario">
+                {{ contarPiezas(proyecto) }} piezas totales · {{ proyecto.tableros.length }}
+                {{ proyecto.tableros.length === 1 ? 'tablero' : 'tableros' }}
+              </p>
+              @if (planoBorrador(proyecto); as plano) {
+                <div class="area-borrador__plano">
+                  <app-plano-corte
+                    [formato]="plano.formato"
+                    [unidad]="plano.unidad"
+                    [piezas]="plano.piezas"
+                    [color]="plano.color"
+                  />
+                </div>
+              }
               <div class="area-borrador__acciones">
                 <button class="area-borrador__descartar" type="button" (click)="descartar(proyecto)">
                   Descartar
@@ -194,6 +222,7 @@
       <section class="area-seccion" id="datos">
         <h2 class="area-seccion__titulo">⌖ Mis datos y direcciones</h2>
         <p class="texto-secundario">Datos de facturación y direcciones de envío.</p>
+        <div class="area-datos-columnas">
         @if (usuario(); as yo) {
           <div class="area-datos">
             <div class="area-datos__cabecera">
@@ -282,6 +311,7 @@
         }
         <div class="area-datos" id="direcciones">
           <app-mis-direcciones />
+        </div>
         </div>
       </section>
     </div>

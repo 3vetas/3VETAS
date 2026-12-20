@@ -304,3 +304,23 @@
   margin-right: auto;
   align-self: center;
 }
+
+.area-pedido__uds {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.area-borrador__plano {
+  overflow: hidden;
+  max-height: 9rem;
+  padding: var(--espacio-xs);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-superficie);
+}
+
+.area-datos-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: var(--espacio-sm);
+  align-items: start;
+}

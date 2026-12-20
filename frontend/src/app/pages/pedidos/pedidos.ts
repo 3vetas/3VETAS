@@ -4,7 +4,9 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { MisDirecciones } from '../../components/mis-direcciones/mis-direcciones';
+import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCarrito } from '../../models/carrito';
+import { Formato, TableroCompleto } from '../../models/catalogo';
 import {
   EstadoPedido,
   fechaDeLaApi,
@@ -13,6 +15,7 @@ import {
   Pedido,
   Proyecto,
 } from '../../models/pedido';
+import { Optimizacion, Pieza, UnidadTableroOptimizacion } from '../../models/planificador';
 import { NOMBRES_ROL, Persona } from '../../models/usuario';
 import { AuthService } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
@@ -22,8 +25,15 @@ import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
 import { UsuariosService } from '../../services/usuarios';
 
+interface PlanoPequeno {
+  formato: Formato;
+  unidad: UnidadTableroOptimizacion;
+  piezas: Pieza[];
+  color: string;
+}
+
 @Component({
-  imports: [MisDirecciones, RouterLink],
+  imports: [MisDirecciones, PlanoCorte, RouterLink],
   selector: 'app-pedidos',
   styleUrl: './pedidos.css',
   templateUrl: './pedidos.html',
@@ -42,6 +52,10 @@ export class Pedidos implements OnInit {
   protected readonly pedidos = signal<Pedido[]>([]);
   protected readonly proyectos = signal<Proyecto[]>([]);
   protected readonly cargando = signal(true);
+  protected readonly tablerosCatalogo = signal<TableroCompleto[]>([]);
+  protected readonly optimizacionesPedidos = signal<Optimizacion[]>([]);
+  protected readonly elegidasBorradores = signal<Optimizacion[]>([]);
+  protected readonly decimales = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
   protected readonly error = signal('');
   protected readonly errorBorrador = signal('');
   protected readonly ocupado = signal(false);
@@ -118,30 +132,151 @@ export class Pedidos implements OnInit {
     return total;
   });
 
-  ngOnInit(): void {
-    this.pedidosService.obtenerMisPedidos().subscribe({
-      next: (respuesta) => {
-        const pedidos = respuesta.data;
-        // Del más reciente al más antiguo.
-        pedidos.sort((a, b) => b.fechaPedido.localeCompare(a.fechaPedido));
-        this.pedidos.set(pedidos);
-        this.cargando.set(false);
-      },
-      error: () => {
-        this.error.set('No se han podido cargar tus pedidos. Inténtalo más tarde.');
-        this.cargando.set(false);
-      },
-    });
+  async ngOnInit(): Promise<void> {
+    try {
+      const respuesta = await firstValueFrom(this.pedidosService.obtenerMisPedidos());
+      const pedidos = respuesta.data;
+      // Del más reciente al más antiguo.
+      pedidos.sort((a, b) => b.fechaPedido.localeCompare(a.fechaPedido));
+      this.pedidos.set(pedidos);
+    } catch {
+      this.error.set('No se han podido cargar tus pedidos. Inténtalo más tarde.');
+    }
+    this.cargando.set(false);
 
     // El pedido solo trae el id del proyecto, y el nombre sale de aquí.
-    this.proyectosService.obtenerMisProyectos().subscribe({
-      next: (respuesta) => {
-        this.proyectos.set(respuesta.data);
-      },
-      error: () => {
-        this.proyectos.set([]);
-      },
-    });
+    try {
+      const respuesta = await firstValueFrom(this.proyectosService.obtenerMisProyectos());
+      this.proyectos.set(respuesta.data);
+    } catch {
+      this.proyectos.set([]);
+    }
+
+    await this.cargarDetalles();
+  }
+
+  private async cargarDetalles(): Promise<void> {
+    try {
+      const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
+      this.tablerosCatalogo.set(tableros);
+
+      const deLosPedidos: Optimizacion[] = [];
+      for (const pedido of this.pedidos()) {
+        for (const linea of pedido.lineas) {
+          const respuesta = await firstValueFrom(
+            this.optimizacionesService.obtener(linea.optimizacionId),
+          );
+          deLosPedidos.push(respuesta.data);
+        }
+      }
+      this.optimizacionesPedidos.set(deLosPedidos);
+
+      const deLosBorradores: Optimizacion[] = [];
+      for (const proyecto of this.borradores()) {
+        for (const tablero of proyecto.tableros) {
+          const respuesta = await firstValueFrom(
+            this.optimizacionesService.obtenerDeTablero(tablero.id!),
+          );
+          for (const opcion of respuesta.data) {
+            if (opcion.seleccionada) {
+              deLosBorradores.push(opcion);
+            }
+          }
+        }
+      }
+      this.elegidasBorradores.set(deLosBorradores);
+    } catch {
+      this.tablerosCatalogo.set([]);
+    }
+  }
+
+  protected materialesDe(proyectoId: number): string {
+    const nombres: string[] = [];
+    for (const proyecto of this.proyectos()) {
+      if (proyecto.id === proyectoId) {
+        for (const material of proyecto.tableros) {
+          for (const tablero of this.tablerosCatalogo()) {
+            if (
+              tablero.tipoTableroId === material.tipoTableroId &&
+              tablero.acabadoId === material.acabadoId &&
+              tablero.grosorId === material.grosorId
+            ) {
+              nombres.push(
+                tablero.tipoTablero.nombre +
+                  ' ' +
+                  tablero.acabado.nombre.toLowerCase() +
+                  ' ' +
+                  tablero.grosor.espesorMm +
+                  ' mm',
+              );
+              break;
+            }
+          }
+        }
+      }
+    }
+    return nombres.join(', ');
+  }
+
+  protected piezasDe(proyectoId: number): number {
+    for (const proyecto of this.proyectos()) {
+      if (proyecto.id === proyectoId) {
+        return this.contarPiezas(proyecto);
+      }
+    }
+    return 0;
+  }
+
+  protected tablerosDePedido(pedido: Pedido): number {
+    let total = 0;
+    for (const linea of pedido.lineas) {
+      for (const opcion of this.optimizacionesPedidos()) {
+        if (opcion.id === linea.optimizacionId) {
+          for (const detalle of opcion.detalles) {
+            total = total + detalle.cantidad;
+          }
+        }
+      }
+    }
+    return total;
+  }
+
+  protected rendimientoBorrador(proyecto: Proyecto): number | null {
+    let suma = 0;
+    let cuantos = 0;
+    for (const tablero of proyecto.tableros) {
+      for (const opcion of this.elegidasBorradores()) {
+        if (opcion.tableroProyectoId === tablero.id) {
+          suma = suma + opcion.porcentajeAprovechamiento;
+          cuantos = cuantos + 1;
+        }
+      }
+    }
+    if (cuantos === 0) {
+      return null;
+    }
+    return suma / cuantos;
+  }
+
+  protected planoBorrador(proyecto: Proyecto): PlanoPequeno | null {
+    for (const material of proyecto.tableros) {
+      for (const opcion of this.elegidasBorradores()) {
+        if (opcion.tableroProyectoId === material.id && opcion.detalles.length > 0) {
+          const detalle = opcion.detalles[0];
+          for (const tablero of this.tablerosCatalogo()) {
+            if (tablero.id === detalle.tableroId && detalle.unidades.length > 0) {
+              return {
+                formato: tablero.formato,
+                unidad: detalle.unidades[0],
+                piezas: material.piezas,
+                color: tablero.acabado.colorBase,
+              };
+            }
+          }
+        }
+      }
+    }
+    return null;
   }
 
   protected nombreProyecto(proyectoId: number): string {
