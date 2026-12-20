@@ -24,11 +24,59 @@
   <div class="pagina">
     <div class="ficha">
       <div class="ficha__galeria">
-        @if (imagen(tablero); as ruta) {
-          <img class="ficha__foto" [src]="ruta" alt="" />
-        } @else {
-          <div class="ficha__foto" [style.background-color]="tablero.acabado.colorBase"></div>
-        }
+        <div class="ficha__visor">
+          @if (imagen(tablero) && vista() !== 'color') {
+            <img
+              class="ficha__foto"
+              [class.ficha__foto--canto]="vista() === 'canto'"
+              [class.ficha__foto--cara]="vista() === 'cara'"
+              [src]="imagen(tablero)"
+              alt=""
+            />
+          } @else {
+            <div class="ficha__foto" [style.background-color]="tablero.acabado.colorBase"></div>
+          }
+        </div>
+        <div class="ficha__miniaturas">
+          @if (imagen(tablero); as ruta) {
+            <button
+              class="ficha__miniatura"
+              type="button"
+              [class.ficha__miniatura--actual]="vista() === 'general'"
+              (click)="vista.set('general')"
+            >
+              <img [src]="ruta" alt="" />
+              <span>Vista general</span>
+            </button>
+            <button
+              class="ficha__miniatura"
+              type="button"
+              [class.ficha__miniatura--actual]="vista() === 'canto'"
+              (click)="vista.set('canto')"
+            >
+              <img class="ficha__foto--canto" [src]="ruta" alt="" />
+              <span>Detalle del canto</span>
+            </button>
+            <button
+              class="ficha__miniatura"
+              type="button"
+              [class.ficha__miniatura--actual]="vista() === 'cara'"
+              (click)="vista.set('cara')"
+            >
+              <img class="ficha__foto--cara" [src]="ruta" alt="" />
+              <span>Cara vista</span>
+            </button>
+          }
+          <button
+            class="ficha__miniatura"
+            type="button"
+            [class.ficha__miniatura--actual]="vista() === 'color' || !imagen(tablero)"
+            (click)="vista.set('color')"
+          >
+            <span class="ficha__miniatura-color" [style.background-color]="tablero.acabado.colorBase"></span>
+            <span>Color {{ tablero.acabado.nombre }}</span>
+          </button>
+        </div>
       </div>
 
       <div class="ficha__datos">
@@ -63,7 +111,7 @@
           </span>
         </h2>
         <ul class="ficha__formatos">
-          @for (opcion of formatos(); track opcion.id; let primero = $first) {
+          @for (opcion of formatos(); track opcion.id) {
             <li>
               <a
                 class="ficha__formato"
@@ -77,14 +125,15 @@
                 <span class="ficha__formato-texto">
                   <span class="ficha__medidas">
                     {{ opcion.formato.anchoMm }} × {{ opcion.formato.altoMm }} mm
-                    @if (primero) {
-                      <span class="etiqueta">Estándar habitual</span>
-                    }
+                    <span class="etiqueta">{{ etiquetaFormato(opcion) }}</span>
                     @if (opcion.stockActual === 0) {
                       <span class="etiqueta etiqueta--aviso">Sin stock</span>
                     }
                   </span>
-                  <span class="texto-secundario">Sup. total: {{ superficie(opcion) }}</span>
+                  <span class="texto-secundario">
+                    Sup. total: {{ superficie(opcion) }} · Corte útil:
+                    {{ opcion.formato.anchoMm }} × {{ opcion.formato.altoMm }} mm
+                  </span>
                 </span>
                 <span class="ficha__formato-precio">
                   <strong>{{ euros.format(opcion.precioTablero) }}</strong>
@@ -139,6 +188,16 @@
               + 21 % IVA calculado al finalizar
             </p>
           </div>
+          <div class="ficha__cantidad">
+            <div class="ficha__contador">
+              <button type="button" aria-label="Un tablero menos" (click)="cambiarCantidad(-1)">−</button>
+              <span aria-live="polite">{{ cantidad() }}</span>
+              <button type="button" aria-label="Un tablero más" (click)="cambiarCantidad(1)">+</button>
+            </div>
+            <span class="texto-secundario">
+              {{ cantidad() === 1 ? 'tablero' : 'tableros' }} · {{ euros.format(tablero.precioTablero * cantidad()) }}
+            </span>
+          </div>
           <a
             class="boton boton--primario boton--bloque"
             routerLink="/planificador"
@@ -146,6 +205,17 @@
           >
             ✂ Configurar piezas y cortes a medida
           </a>
+          <button
+            class="boton boton--secundario boton--bloque"
+            type="button"
+            [disabled]="comprando()"
+            (click)="comprarEntero(tablero)"
+          >
+            {{ comprando() ? 'Preparando el pedido…' : '🛒 Comprar tablero completo sin cortar' }}
+          </button>
+          @if (errorCompra()) {
+            <p class="aviso aviso--error">{{ errorCompra() }}</p>
+          }
         </div>
       </div>
     </div>
