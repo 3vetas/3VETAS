@@ -124,12 +124,19 @@ export class Admin implements OnInit {
 
   protected readonly busquedaUsuario = signal('');
   protected readonly filtroRol = signal(0);
+  protected readonly filtroActivo = signal('');
 
   protected readonly usuariosFiltrados = computed(() => {
     const texto = this.busquedaUsuario().trim().toLowerCase();
     const resultado: Usuario[] = [];
     for (const usuario of this.usuarios()) {
       if (this.filtroRol() !== 0 && usuario.rol.id !== this.filtroRol()) {
+        continue;
+      }
+      if (this.filtroActivo() === 'activo' && !usuario.activo) {
+        continue;
+      }
+      if (this.filtroActivo() === 'inactivo' && usuario.activo) {
         continue;
       }
       const buscable = (

@@ -13,6 +13,7 @@
 
 .gestion__titulo {
   margin: 0 0 var(--espacio-2xs);
+  font-size: var(--texto-lg);
 }
 
 .gestion__texto {
@@ -33,4 +34,31 @@
 
 .gestion__referencia {
   font-size: var(--texto-xs);
+}
+
+.gestion__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2xs);
+}
+
+.gestion__acabado {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--gris-20);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-xs);
+}
+
+.gestion__sin-stock {
+  color: var(--color-teja);
+  font-weight: 700;
+}
+
+.gestion__detalle td {
+  background-color: var(--color-superficie-clara);
+  font-size: var(--texto-sm);
+}
+
+.gestion__tabla td:nth-child(2) {
+  white-space: nowrap;
 }

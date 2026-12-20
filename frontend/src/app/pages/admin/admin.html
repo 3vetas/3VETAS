@@ -27,7 +27,7 @@
     }
   </div>
 
-  <div class="cifras">
+  <div class="cifras" id="resumen">
     @if (esAdmin()) {
       <div class="cifra">
         <span class="cifra__titulo">Facturación mes</span>
@@ -87,6 +87,11 @@
       <nav aria-label="Secciones del panel">
         <ul class="menu-lateral">
           @if (esAdmin()) {
+            <li class="menu-lateral__item">
+              <a class="menu-lateral__enlace" routerLink="/admin" fragment="resumen">
+                Resumen general <span class="etiqueta">●</span>
+              </a>
+            </li>
             <li class="menu-lateral__item">
               <a class="menu-lateral__enlace" routerLink="/admin" fragment="usuarios">
                 Usuarios y roles <span class="etiqueta">{{ usuarios().length }}</span>
@@ -387,6 +392,16 @@
                 @for (rol of roles; track rol.id) {
                   <option [value]="rol.id">{{ nombresRol[rol.nombre] }}</option>
                 }
+              </select>
+              <select
+                class="campo__control"
+                aria-label="Filtrar por estado"
+                #activoFiltro
+                (change)="filtroActivo.set(activoFiltro.value)"
+              >
+                <option value="">Todos los estados</option>
+                <option value="activo">Activos</option>
+                <option value="inactivo">Inactivos</option>
               </select>
             </div>
             @if (errorRol()) {

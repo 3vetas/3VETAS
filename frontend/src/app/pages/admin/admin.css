@@ -16,6 +16,7 @@
 }
 
 .cifras {
+  scroll-margin-top: var(--espacio-md);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: var(--espacio-sm);
@@ -236,7 +237,7 @@
 
 .panel-filtros {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: var(--espacio-sm);
 }
 
