@@ -26,7 +26,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCarrito } from '../../models/carrito';
-import { Formato, TableroCompleto } from '../../models/catalogo';
+import { Acabado, Formato, Grosor, TableroCompleto } from '../../models/catalogo';
 import { Proyecto, ProyectoRequest } from '../../models/pedido';
 import {
   MaterialCompleto,
@@ -195,6 +195,118 @@ export class Planificador implements OnInit {
         t.grosorId === this.grosorId(),
     ),
   );
+
+  protected acabadosDelTipo(tipoId: number): Acabado[] {
+    const lista: Acabado[] = [];
+    for (const tablero of this.tableros()) {
+      if (tablero.tipoTableroId === tipoId) {
+        let repetido = false;
+        for (const acabado of lista) {
+          if (acabado.id === tablero.acabadoId) {
+            repetido = true;
+          }
+        }
+        if (!repetido) {
+          lista.push(tablero.acabado);
+        }
+      }
+    }
+    return lista;
+  }
+
+  protected grosoresDe(tipoId: number, acabadoId: number): Grosor[] {
+    const lista: Grosor[] = [];
+    for (const tablero of this.tableros()) {
+      if (tablero.tipoTableroId === tipoId && tablero.acabadoId === acabadoId) {
+        let repetido = false;
+        for (const grosor of lista) {
+          if (grosor.id === tablero.grosorId) {
+            repetido = true;
+          }
+        }
+        if (!repetido) {
+          lista.push(tablero.grosor);
+        }
+      }
+    }
+    return lista;
+  }
+
+  protected async cambiarTablero(campo: 'tipo' | 'acabado' | 'grosor', valor: number): Promise<void> {
+    const indice = this.activo();
+    const material = this.materiales()[indice];
+    let tipoId = material.tipoTableroId;
+    let acabadoId = material.acabadoId;
+    let grosorId = material.grosorId;
+
+    if (campo === 'tipo') {
+      tipoId = valor;
+      acabadoId = this.acabadosDelTipo(tipoId)[0].id;
+      grosorId = this.grosoresDe(tipoId, acabadoId)[0].id;
+    } else if (campo === 'acabado') {
+      acabadoId = valor;
+      grosorId = this.grosoresDe(tipoId, acabadoId)[0].id;
+    } else {
+      grosorId = valor;
+    }
+
+    for (let i = 0; i < this.materiales().length; i++) {
+      const otro = this.materiales()[i];
+      if (
+        i !== indice &&
+        otro.tipoTableroId === tipoId &&
+        otro.acabadoId === acabadoId &&
+        otro.grosorId === grosorId
+      ) {
+        this.errorApi.set('Ese tablero ya está en el proyecto. Cambia a su tarjeta para editarlo.');
+        return;
+      }
+    }
+
+    let delCatalogo: TableroCompleto | undefined = undefined;
+    for (const tablero of this.tableros()) {
+      if (
+        tablero.tipoTableroId === tipoId &&
+        tablero.acabadoId === acabadoId &&
+        tablero.grosorId === grosorId
+      ) {
+        delCatalogo = tablero;
+      }
+    }
+    if (!delCatalogo) {
+      return;
+    }
+
+    this.empezar();
+    try {
+      if (material.id) {
+        await firstValueFrom(
+          this.proyectosService.cambiarTablero(material.id, {
+            tipoTableroId: tipoId,
+            acabadoId: acabadoId,
+            grosorId: grosorId,
+          }),
+        );
+      }
+      const nuevo = delCatalogo;
+      this.cambiarMaterial(indice, (m) => ({
+        ...m,
+        tipoTableroId: tipoId,
+        acabadoId: acabadoId,
+        grosorId: grosorId,
+        tipoTablero: nuevo.tipoTablero,
+        acabado: nuevo.acabado,
+        grosor: nuevo.grosor,
+        optimizaciones: [],
+        errorCalculo: '',
+        tableroVisible: 0,
+      }));
+      await this.calcular(indice);
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+    this.ocupado.set(false);
+  }
 
   // Las piezas que aún no están en la API llevan un id provisional negativo.
   private idProvisional = -1;

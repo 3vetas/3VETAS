@@ -154,30 +154,66 @@
             </div>
           </div>
 
-          <dl class="plan-material">
+          <div class="plan-material">
+            <div class="campo plan-material__dato--ancho">
+              <label class="campo__etiqueta" for="material-tipo">Tipo de tablero</label>
+              <select
+                class="campo__control"
+                id="material-tipo"
+                #materialTipo
+                [disabled]="ocupado()"
+                (change)="cambiarTablero('tipo', +materialTipo.value)"
+              >
+                @for (tipo of tipos(); track tipo.id) {
+                  <option [value]="tipo.id" [selected]="tipo.id === material.tipoTableroId">
+                    {{ tipo.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="campo">
+              <label class="campo__etiqueta" for="material-acabado">Acabado</label>
+              <select
+                class="campo__control"
+                id="material-acabado"
+                #materialAcabado
+                [disabled]="ocupado()"
+                (change)="cambiarTablero('acabado', +materialAcabado.value)"
+              >
+                @for (acabado of acabadosDelTipo(material.tipoTableroId); track acabado.id) {
+                  <option [value]="acabado.id" [selected]="acabado.id === material.acabadoId">
+                    {{ acabado.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="campo">
+              <label class="campo__etiqueta" for="material-grosor">Espesor / grosor</label>
+              <select
+                class="campo__control"
+                id="material-grosor"
+                #materialGrosor
+                [disabled]="ocupado()"
+                (change)="cambiarTablero('grosor', +materialGrosor.value)"
+              >
+                @for (grosor of grosoresDe(material.tipoTableroId, material.acabadoId); track grosor.id) {
+                  <option [value]="grosor.id" [selected]="grosor.id === material.grosorId">
+                    {{ grosor.espesorMm }} mm
+                  </option>
+                }
+              </select>
+            </div>
             <div class="plan-material__dato plan-material__dato--ancho">
-              <dt>Tipo de tablero</dt>
-              <dd>{{ material.tipoTablero.nombre }}</dd>
-            </div>
-            <div class="plan-material__dato">
-              <dt>Acabado</dt>
-              <dd>{{ material.acabado.nombre }}</dd>
-            </div>
-            <div class="plan-material__dato">
-              <dt>Espesor / grosor</dt>
-              <dd>{{ material.grosor.espesorMm }} mm</dd>
-            </div>
-            <div class="plan-material__dato">
-              <dt>Dimensiones brutas</dt>
-              <dd>
+              <span class="plan-material__etiqueta">Dimensiones brutas</span>
+              <strong>
                 @if (bloque.tableros[bloque.visible]; as tablero) {
                   {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm
                 } @else {
                   —
                 }
-              </dd>
+              </strong>
             </div>
-          </dl>
+          </div>
           <button
             class="plan-enlace"
             type="button"

@@ -207,14 +207,14 @@
   grid-column: 1 / -1;
 }
 
-.plan-material dt {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
+.plan-material__dato {
+  display: flex;
+  flex-direction: column;
 }
 
-.plan-material dd {
-  margin: 0;
-  font-weight: 600;
+.plan-material__etiqueta {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
 }
 
 .plan-enlace {
