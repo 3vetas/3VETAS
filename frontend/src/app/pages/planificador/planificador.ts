@@ -542,25 +542,34 @@ export class Planificador implements OnInit {
     if (!this.puedeCalcular()) {
       return;
     }
+    const proyectoId = this.proyectoId();
+    if (proyectoId !== null) {
+      await this.actualizarNombre(proyectoId);
+      return;
+    }
     this.empezar();
     try {
-      const proyectoId = this.proyectoId();
-      if (proyectoId === null) {
-        await this.crearProyectoEnLaApi();
-      } else if (this.proyectoForm.nombre().valid()) {
-        await firstValueFrom(
-          this.proyectosService.actualizar(
-            proyectoId,
-            this.proyecto().nombre,
-            this.proyecto().descripcion,
-          ),
-        );
-        this.carritoService.cambiarNombre(proyectoId, this.proyecto().nombre);
-      }
+      await this.crearProyectoEnLaApi();
     } catch (error) {
       this.errorApi.set(mensajeDeError(error));
     }
     this.ocupado.set(false);
+  }
+
+  private async actualizarNombre(proyectoId: number): Promise<void> {
+    if (!this.proyectoForm.nombre().valid()) {
+      return;
+    }
+    const nombre = this.proyecto().nombre;
+    this.errorApi.set('');
+    try {
+      await firstValueFrom(
+        this.proyectosService.actualizar(proyectoId, nombre, this.proyecto().descripcion),
+      );
+      this.carritoService.cambiarNombre(proyectoId, nombre);
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
   }
 
   protected cancelarEdicion(): void {
