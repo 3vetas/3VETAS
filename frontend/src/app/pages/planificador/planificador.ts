@@ -321,6 +321,9 @@ export class Planificador implements OnInit {
     this.piezaNueva,
     (p) => {
       required(p.descripcion, { message: 'Escribe una descripción.' });
+      maxLength(p.descripcion, 255, {
+        message: 'La descripción no puede tener más de 255 caracteres.',
+      });
       enteroPositivo(p.anchoMm, 'El largo');
       enteroPositivo(p.altoMm, 'El ancho');
       enteroPositivo(p.cantidad, 'La cantidad');
