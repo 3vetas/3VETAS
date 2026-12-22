@@ -492,6 +492,9 @@
         <span class="plan-resumen__detalle">+ IVA · precio aproximado</span>
       </div>
       <div class="plan-resumen__acciones">
+        @if (avisoCarrito()) {
+          <p class="aviso">{{ avisoCarrito() }}</p>
+        }
         <button
           class="boton boton--primario"
           type="button"

@@ -32,6 +32,28 @@ export class CarritoService {
     this.guardar();
   }
 
+  contiene(proyectoId: number): boolean {
+    for (const linea of this.lineas()) {
+      if (linea.proyectoId === proyectoId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  cambiarNombre(proyectoId: number, nombre: string): void {
+    const lineas: LineaCarrito[] = [];
+    for (const linea of this.lineas()) {
+      if (linea.proyectoId === proyectoId) {
+        lineas.push({ ...linea, nombre: nombre });
+      } else {
+        lineas.push(linea);
+      }
+    }
+    this.lineas.set(lineas);
+    this.guardar();
+  }
+
   vaciar(): void {
     this.lineas.set([]);
     this.guardar();

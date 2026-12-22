@@ -91,6 +91,7 @@ export class Planificador implements OnInit {
   // Mientras hay una petición en marcha, los botones se desactivan para no mezclar cambios.
   protected readonly ocupado = signal(false);
   protected readonly errorApi = signal('');
+  protected readonly avisoCarrito = signal('');
 
   readonly tablero = input<string>();
   readonly abrir = input<string>();
@@ -495,6 +496,7 @@ export class Planificador implements OnInit {
     try {
       if (material.id) {
         await firstValueFrom(this.proyectosService.borrarTablero(material.id));
+        this.quitarDelCarrito();
       }
 
       const materiales: Material[] = [];
@@ -526,6 +528,7 @@ export class Planificador implements OnInit {
       return;
     }
     this.errorApi.set('');
+    this.avisoCarrito.set('');
     this.dejarDeEditar();
     this.proyectoForm().reset({ nombre: '', descripcion: '' });
     this.materiales.set([]);
@@ -552,6 +555,7 @@ export class Planificador implements OnInit {
             this.proyecto().descripcion,
           ),
         );
+        this.carritoService.cambiarNombre(proyectoId, this.proyecto().nombre);
       }
     } catch (error) {
       this.errorApi.set(mensajeDeError(error));
@@ -591,6 +595,7 @@ export class Planificador implements OnInit {
       for (const pieza of material.piezas) {
         if (material.id && pieza.id > 0) {
           await firstValueFrom(this.proyectosService.borrarPieza(pieza.id));
+          this.quitarDelCarrito();
         }
       }
       this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [] }));
@@ -643,6 +648,7 @@ export class Planificador implements OnInit {
     this.empezar();
     try {
       await firstValueFrom(this.optimizacionesService.elegir(opcion.id!));
+      this.quitarDelCarrito();
       this.cambiarMaterial(indiceMaterial, (m) => {
         const optimizaciones: Optimizacion[] = [];
         for (const otra of m.optimizaciones) {
@@ -696,6 +702,16 @@ export class Planificador implements OnInit {
       total = total + pieza.cantidad;
     }
     return total;
+  }
+
+  private quitarDelCarrito(): void {
+    const proyectoId = this.proyectoId();
+    if (proyectoId !== null && this.carritoService.contiene(proyectoId)) {
+      this.carritoService.quitar(proyectoId);
+      this.avisoCarrito.set(
+        'Has cambiado el proyecto y ha salido del carrito. Confírmalo otra vez para añadirlo.',
+      );
+    }
   }
 
   private empezar(): void {
@@ -798,6 +814,7 @@ export class Planificador implements OnInit {
     if (!material.id) {
       return;
     }
+    this.quitarDelCarrito();
     if (material.piezas.length === 0) {
       this.cambiarMaterial(indice, (m) => ({ ...m, optimizaciones: [], errorCalculo: '' }));
       return;
