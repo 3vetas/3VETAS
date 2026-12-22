@@ -513,22 +513,20 @@ export class Planificador implements OnInit {
     this.ocupado.set(false);
   }
 
-  // Borra el borrador de la API y empieza un proyecto nuevo.
-  protected async limpiar(): Promise<void> {
-    const proyectoId = this.proyectoId();
-    this.empezar();
-    try {
-      if (proyectoId !== null) {
-        await firstValueFrom(this.proyectosService.borrar(proyectoId));
-      }
-    } catch {
-      // Si no se puede borrar (por ejemplo, porque ya no existe), se empieza igual.
+  // Empieza un proyecto nuevo. El anterior se queda en los borradores del área de cliente.
+  protected limpiar(): void {
+    if (
+      this.proyectoId() === null &&
+      !confirm('Este proyecto no está guardado y se va a perder. ¿Quieres empezar otro?')
+    ) {
+      return;
     }
+    this.errorApi.set('');
     this.proyectoForm().reset({ nombre: '', descripcion: '' });
     this.materiales.set([]);
     this.activo.set(0);
     this.proyectoId.set(null);
-    this.ocupado.set(false);
+    this.router.navigateByUrl('/planificador');
   }
 
   // Se llama al salir del campo del nombre o de la descripción.
