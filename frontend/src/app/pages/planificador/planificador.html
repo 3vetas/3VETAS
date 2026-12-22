@@ -162,7 +162,7 @@
                 id="material-tipo"
                 #materialTipo
                 [disabled]="ocupado()"
-                (change)="cambiarTablero('tipo', +materialTipo.value)"
+                (change)="cambiarTablero('tipo', materialTipo)"
               >
                 @for (tipo of tipos(); track tipo.id) {
                   <option [value]="tipo.id" [selected]="tipo.id === material.tipoTableroId">
@@ -178,7 +178,7 @@
                 id="material-acabado"
                 #materialAcabado
                 [disabled]="ocupado()"
-                (change)="cambiarTablero('acabado', +materialAcabado.value)"
+                (change)="cambiarTablero('acabado', materialAcabado)"
               >
                 @for (acabado of acabadosDelTipo(material.tipoTableroId); track acabado.id) {
                   <option [value]="acabado.id" [selected]="acabado.id === material.acabadoId">
@@ -194,7 +194,7 @@
                 id="material-grosor"
                 #materialGrosor
                 [disabled]="ocupado()"
-                (change)="cambiarTablero('grosor', +materialGrosor.value)"
+                (change)="cambiarTablero('grosor', materialGrosor)"
               >
                 @for (grosor of grosoresDe(material.tipoTableroId, material.acabadoId); track grosor.id) {
                   <option [value]="grosor.id" [selected]="grosor.id === material.grosorId">

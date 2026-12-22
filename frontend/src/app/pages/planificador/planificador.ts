@@ -233,9 +233,19 @@ export class Planificador implements OnInit {
     return lista;
   }
 
-  protected async cambiarTablero(campo: 'tipo' | 'acabado' | 'grosor', valor: number): Promise<void> {
+  protected async cambiarTablero(
+    campo: 'tipo' | 'acabado' | 'grosor',
+    select: HTMLSelectElement,
+  ): Promise<void> {
+    const valor = Number(select.value);
     const indice = this.activo();
     const material = this.materiales()[indice];
+    let anterior = material.grosorId;
+    if (campo === 'tipo') {
+      anterior = material.tipoTableroId;
+    } else if (campo === 'acabado') {
+      anterior = material.acabadoId;
+    }
     let tipoId = material.tipoTableroId;
     let acabadoId = material.acabadoId;
     let grosorId = material.grosorId;
@@ -260,6 +270,7 @@ export class Planificador implements OnInit {
         otro.grosorId === grosorId
       ) {
         this.errorApi.set('Ese tablero ya está en el proyecto. Cambia a su tarjeta para editarlo.');
+        select.value = String(anterior);
         return;
       }
     }
@@ -305,6 +316,7 @@ export class Planificador implements OnInit {
       await this.calcular(indice);
     } catch (error) {
       this.errorApi.set(mensajeDeError(error));
+      select.value = String(anterior);
     }
     this.ocupado.set(false);
   }
