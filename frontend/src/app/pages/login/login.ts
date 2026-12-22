@@ -71,7 +71,7 @@ export class Login implements OnInit, OnDestroy {
               this.authService.verificar(this.credenciales().correo, this.codigo().codigo),
             );
             const usuario = respuesta.data;
-            this.authService.usuario.set(usuario);
+            this.authService.guardarUsuario(usuario);
             this.authService.aviso.set('');
 
             if (usuario.rol.nombre === 'USUARIO') {

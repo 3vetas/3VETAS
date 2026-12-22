@@ -513,6 +513,7 @@ export class Pedidos implements OnInit {
     this.authService.usuario.set(null);
     this.carritoService.vaciar();
     sessionStorage.removeItem('planificador');
+    sessionStorage.removeItem('usuario');
     this.router.navigateByUrl('/');
   }
 }
