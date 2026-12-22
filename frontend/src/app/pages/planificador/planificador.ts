@@ -471,6 +471,9 @@ export class Planificador implements OnInit {
   }
 
   protected verPestana(indice: number): void {
+    if (indice !== this.activo()) {
+      this.dejarDeEditar();
+    }
     this.activo.set(indice);
   }
 
@@ -501,6 +504,7 @@ export class Planificador implements OnInit {
         }
       }
       this.materiales.set(materiales);
+      this.dejarDeEditar();
 
       if (indice > 0) {
         this.activo.set(indice - 1);
@@ -522,6 +526,7 @@ export class Planificador implements OnInit {
       return;
     }
     this.errorApi.set('');
+    this.dejarDeEditar();
     this.proyectoForm().reset({ nombre: '', descripcion: '' });
     this.materiales.set([]);
     this.activo.set(0);
@@ -557,6 +562,12 @@ export class Planificador implements OnInit {
   protected cancelarEdicion(): void {
     this.piezaEditada.set(-1);
     this.piezaForm().reset(piezaVacia());
+  }
+
+  private dejarDeEditar(): void {
+    if (this.piezaEditada() !== -1) {
+      this.cancelarEdicion();
+    }
   }
 
   protected editarPieza(indicePieza: number): void {
@@ -616,6 +627,11 @@ export class Planificador implements OnInit {
         ...m,
         piezas: m.piezas.filter((_, i) => i !== indicePieza),
       }));
+      if (indicePieza === this.piezaEditada()) {
+        this.cancelarEdicion();
+      } else if (indicePieza < this.piezaEditada()) {
+        this.piezaEditada.set(this.piezaEditada() - 1);
+      }
       await this.despuesDeCambiarPiezas(indice);
     } catch (error) {
       this.errorApi.set(mensajeDeError(error));
@@ -933,6 +949,7 @@ export class Planificador implements OnInit {
   }
 
   private anadirMaterial(tablero: TableroCompleto): void {
+    this.dejarDeEditar();
     for (let i = 0; i < this.materiales().length; i++) {
       if (esDelMaterial(tablero, this.materiales()[i])) {
         this.activo.set(i);
