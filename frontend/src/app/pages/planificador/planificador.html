@@ -288,6 +288,9 @@
                 <p class="aviso aviso--error">{{ error.message }}</p>
               }
             }
+            @if (errorPieza()) {
+              <p class="aviso aviso--error">{{ errorPieza() }}</p>
+            }
             <div class="acciones">
               <button class="boton boton--primario boton--bloque" type="submit" [disabled]="ocupado()">
                 {{ piezaEditada() === -1 ? '⊞ Añadir pieza al lote' : 'Guardar pieza' }}

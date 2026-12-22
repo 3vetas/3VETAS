@@ -313,6 +313,7 @@ export class Planificador implements OnInit {
   private idProvisional = -1;
 
   protected readonly piezaEditada = signal(-1);
+  protected readonly errorPieza = signal('');
 
   private readonly modalTablero = viewChild.required<ElementRef<HTMLDialogElement>>('modalTablero');
   private readonly piezaNueva = signal(piezaVacia());
@@ -327,13 +328,15 @@ export class Planificador implements OnInit {
     {
       submission: {
         action: async () => {
+          let guardada = false;
           if (this.piezaEditada() === -1) {
-            await this.anadirPieza();
+            guardada = await this.anadirPieza();
           } else {
-            await this.guardarPiezaEditada();
+            guardada = await this.guardarPiezaEditada();
           }
-          this.piezaEditada.set(-1);
-          this.piezaForm().reset(piezaVacia());
+          if (guardada) {
+            this.cancelarEdicion();
+          }
         },
       },
     },
@@ -573,6 +576,7 @@ export class Planificador implements OnInit {
   }
 
   protected cancelarEdicion(): void {
+    this.errorPieza.set('');
     this.piezaEditada.set(-1);
     this.piezaForm().reset(piezaVacia());
   }
@@ -586,6 +590,7 @@ export class Planificador implements OnInit {
   protected editarPieza(indicePieza: number): void {
     const pieza = this.materiales()[this.activo()].piezas[indicePieza];
 
+    this.errorPieza.set('');
     this.piezaEditada.set(indicePieza);
     this.piezaForm().reset({
       descripcion: pieza.descripcion,
@@ -726,11 +731,13 @@ export class Planificador implements OnInit {
   private empezar(): void {
     this.ocupado.set(true);
     this.errorApi.set('');
+    this.errorPieza.set('');
   }
 
-  private async anadirPieza(): Promise<void> {
+  private async anadirPieza(): Promise<boolean> {
     const indice = this.activo();
     const material = this.materiales()[indice];
+    let guardada = true;
     this.empezar();
     try {
       let pieza: Pieza = { ...this.piezaNueva(), id: this.idProvisional-- };
@@ -743,16 +750,20 @@ export class Planificador implements OnInit {
       this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [...m.piezas, pieza] }));
       await this.despuesDeCambiarPiezas(indice);
     } catch (error) {
-      this.errorApi.set(mensajeDeError(error));
+      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: material.piezas }));
+      this.errorPieza.set(mensajeDeError(error));
+      guardada = false;
     }
     this.ocupado.set(false);
+    return guardada;
   }
 
-  private async guardarPiezaEditada(): Promise<void> {
+  private async guardarPiezaEditada(): Promise<boolean> {
     const indice = this.activo();
     const indicePieza = this.piezaEditada();
     const material = this.materiales()[indice];
     const pieza: Pieza = { ...this.piezaNueva(), id: material.piezas[indicePieza].id };
+    let guardada = true;
     this.empezar();
     try {
       if (material.id && pieza.id > 0) {
@@ -765,9 +776,12 @@ export class Planificador implements OnInit {
       });
       await this.despuesDeCambiarPiezas(indice);
     } catch (error) {
-      this.errorApi.set(mensajeDeError(error));
+      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: material.piezas }));
+      this.errorPieza.set(mensajeDeError(error));
+      guardada = false;
     }
     this.ocupado.set(false);
+    return guardada;
   }
 
   // Guarda en la API lo que falte del proyecto o del tablero y vuelve a pedir sus propuestas.
