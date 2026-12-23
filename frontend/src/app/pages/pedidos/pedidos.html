@@ -96,6 +96,9 @@
         } @else if (error()) {
           <p class="aviso aviso--error">{{ error() }}</p>
         } @else {
+          @if (errorDetalles()) {
+            <p class="aviso aviso--error">{{ errorDetalles() }}</p>
+          }
           @for (pedido of filtrados(); track pedido.id) {
             <article class="area-pedido" [class.area-pedido--aviso]="pedido.estado === 'pendiente' || pedido.estado === 'rechazado'">
               <div class="area-pedido__datos">
@@ -173,6 +176,8 @@
                 <span class="texto-secundario">Guardado: {{ fecha(proyecto.fechaModificacion) }}</span>
                 @if (rendimientoBorrador(proyecto) !== null) {
                   <span class="etiqueta">{{ decimales.format(rendimientoBorrador(proyecto)!) }} % rendimiento</span>
+                } @else if (borradoresConFallo().includes(proyecto.id)) {
+                  <span class="etiqueta etiqueta--aviso">Propuesta no cargada</span>
                 } @else {
                   <span class="etiqueta etiqueta--aviso">Sin propuesta</span>
                 }

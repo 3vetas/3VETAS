@@ -59,6 +59,8 @@ export class Pedidos implements OnInit {
   protected readonly elegidasBorradores = signal<Optimizacion[]>([]);
   protected readonly decimales = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
   protected readonly error = signal('');
+  protected readonly errorDetalles = signal('');
+  protected readonly borradoresConFallo = signal<number[]>([]);
   protected readonly errorBorrador = signal('');
   protected readonly ocupado = signal(false);
 
@@ -152,45 +154,65 @@ export class Pedidos implements OnInit {
       this.proyectos.set(respuesta.data);
     } catch {
       this.proyectos.set([]);
+      this.errorBorrador.set('No se han podido cargar tus proyectos. Inténtalo más tarde.');
     }
 
     await this.cargarDetalles();
   }
 
   private async cargarDetalles(): Promise<void> {
+    const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
+    this.tablerosCatalogo.set(tableros);
     try {
-      const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
-      this.tablerosCatalogo.set(tableros);
       const opciones = await firstValueFrom(this.catalogo.obtenerOpciones());
       this.opciones.set(opciones);
+    } catch {
+      this.errorDetalles.set('No se han podido cargar los materiales. Inténtalo más tarde.');
+    }
 
-      const deLosPedidos: Optimizacion[] = [];
-      for (const pedido of this.pedidos()) {
-        for (const linea of pedido.lineas) {
-          const respuesta = await firstValueFrom(
-            this.optimizacionesService.obtener(linea.optimizacionId),
-          );
-          deLosPedidos.push(respuesta.data);
-        }
+    const peticiones: Promise<void>[] = [];
+    for (const pedido of this.pedidos()) {
+      peticiones.push(this.cargarPedido(pedido));
+    }
+    for (const proyecto of this.borradores()) {
+      peticiones.push(this.cargarBorrador(proyecto));
+    }
+    await Promise.all(peticiones);
+  }
+
+  private async cargarPedido(pedido: Pedido): Promise<void> {
+    try {
+      const optimizaciones: Optimizacion[] = [];
+      for (const linea of pedido.lineas) {
+        const respuesta = await firstValueFrom(
+          this.optimizacionesService.obtener(linea.optimizacionId),
+        );
+        optimizaciones.push(respuesta.data);
       }
-      this.optimizacionesPedidos.set(deLosPedidos);
+      this.optimizacionesPedidos.set([...this.optimizacionesPedidos(), ...optimizaciones]);
+    } catch {
+      this.errorDetalles.set(
+        'No se han podido cargar los tableros de algunos pedidos. Inténtalo más tarde.',
+      );
+    }
+  }
 
-      const deLosBorradores: Optimizacion[] = [];
-      for (const proyecto of this.borradores()) {
-        for (const tablero of proyecto.tableros) {
-          const respuesta = await firstValueFrom(
-            this.optimizacionesService.obtenerDeTablero(tablero.id!),
-          );
-          for (const opcion of respuesta.data) {
-            if (opcion.seleccionada) {
-              deLosBorradores.push(opcion);
-            }
+  private async cargarBorrador(proyecto: Proyecto): Promise<void> {
+    try {
+      const elegidas: Optimizacion[] = [];
+      for (const tablero of proyecto.tableros) {
+        const respuesta = await firstValueFrom(
+          this.optimizacionesService.obtenerDeTablero(tablero.id!),
+        );
+        for (const opcion of respuesta.data) {
+          if (opcion.seleccionada) {
+            elegidas.push(opcion);
           }
         }
       }
-      this.elegidasBorradores.set(deLosBorradores);
+      this.elegidasBorradores.set([...this.elegidasBorradores(), ...elegidas]);
     } catch {
-      this.tablerosCatalogo.set([]);
+      this.borradoresConFallo.set([...this.borradoresConFallo(), proyecto.id]);
     }
   }
 
