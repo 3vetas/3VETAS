@@ -49,6 +49,7 @@ export class GestionTableros implements OnInit {
     grosores: [],
   });
   protected readonly cargando = signal(true);
+  protected readonly errorCarga = this.catalogo.errorCarga;
   protected readonly errorApi = signal('');
   protected readonly aviso = signal('');
 

@@ -79,6 +79,7 @@ export class Planificador implements OnInit {
   });
 
   protected readonly sinSesion = this.catalogoService.sinSesion;
+  protected readonly errorCarga = this.catalogoService.errorCarga;
 
   private readonly proyectosService = inject(ProyectosService);
   private readonly optimizacionesService = inject(OptimizacionesService);

@@ -2,6 +2,8 @@
   <p class="seccion__vacio">Cargando el tablero…</p>
 } @else if (sinSesion()) {
   <p class="aviso"><a routerLink="/login">Inicia sesión</a> para ver los tableros del catálogo.</p>
+} @else if (errorCarga()) {
+  <p class="aviso aviso--error">No se ha podido cargar el catálogo. Inténtalo más tarde.</p>
 } @else if (tablero(); as tablero) {
   <div class="ficha-barra">
     <nav class="migas" aria-label="Ruta de navegación">

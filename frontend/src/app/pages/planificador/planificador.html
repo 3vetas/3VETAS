@@ -30,6 +30,9 @@
       <a routerLink="/login">Inicia sesión</a> para elegir los tableros del catálogo.
     </p>
   }
+  @if (errorCarga()) {
+    <p class="aviso aviso--error">No se ha podido cargar el catálogo. Inténtalo más tarde.</p>
+  }
   @if (materiales().length > 0) {
     @if (!usuario()) {
       <p class="aviso"><a routerLink="/login">Inicia sesión</a> para ver las propuestas de corte.</p>

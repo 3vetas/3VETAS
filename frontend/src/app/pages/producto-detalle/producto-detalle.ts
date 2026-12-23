@@ -43,6 +43,7 @@ export class ProductoDetalle {
   private readonly tablerosCargados = toSignal(this.catalogo.obtenerTableros());
   protected readonly cargando = computed(() => this.tablerosCargados() === undefined);
   protected readonly sinSesion = this.catalogo.sinSesion;
+  protected readonly errorCarga = this.catalogo.errorCarga;
 
   private readonly tableros = computed(() => {
     const tableros = this.tablerosCargados();

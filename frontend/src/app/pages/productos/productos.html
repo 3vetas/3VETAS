@@ -204,6 +204,10 @@
           <li class="aviso">
             <a routerLink="/login">Inicia sesión</a> para ver los tableros del catálogo.
           </li>
+        } @else if (errorCarga()) {
+          <li class="aviso aviso--error">
+            No se ha podido cargar el catálogo. Inténtalo más tarde.
+          </li>
         } @else {
           <li class="seccion__vacio">No hay tableros con estos filtros.</li>
         }

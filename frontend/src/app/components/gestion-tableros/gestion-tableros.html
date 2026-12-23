@@ -147,6 +147,8 @@
 
 @if (cargando()) {
   <p class="seccion__vacio">Cargando el catálogo…</p>
+} @else if (errorCarga()) {
+  <p class="aviso aviso--error">No se ha podido cargar el catálogo. Inténtalo más tarde.</p>
 } @else if (tableros().length === 0) {
   <p class="seccion__vacio">Todavía no hay tableros en el catálogo.</p>
 } @else {
