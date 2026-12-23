@@ -41,6 +41,7 @@ export class PedidoDetalle implements OnInit {
   // Se queda vacío si no existe ningún pedido con ese id.
   protected readonly pedido = signal<PedidoCompleto | undefined>(undefined);
   protected readonly cargando = signal(true);
+  protected readonly errorCarga = signal('');
   protected readonly cancelando = signal(false);
   protected readonly errorCancelar = signal('');
 
@@ -90,8 +91,14 @@ export class PedidoDetalle implements OnInit {
         opciones: opciones,
       });
       this.pedido.set(completo);
-    } catch {
-      this.pedido.set(undefined);
+    } catch (error) {
+      let noExiste = false;
+      if (error instanceof HttpErrorResponse) {
+        noExiste = error.status === 400 || error.status === 403 || error.status === 404;
+      }
+      if (!noExiste) {
+        this.errorCarga.set('No se ha podido cargar el pedido. Inténtalo más tarde.');
+      }
     }
     this.cargando.set(false);
   }

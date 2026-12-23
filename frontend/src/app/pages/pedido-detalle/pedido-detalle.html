@@ -175,6 +175,8 @@
       <a class="boton boton--secundario" routerLink="/pedidos">Volver a mis pedidos</a>
     </div>
   </section>
+} @else if (errorCarga()) {
+  <p class="aviso aviso--error">{{ errorCarga() }}</p>
 } @else {
   <app-no-encontrada />
 }
