@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -37,7 +37,7 @@ export class ProductoDetalle {
   protected readonly usuario = inject(AuthService).usuario;
 
   protected readonly vista = signal<'general' | 'canto' | 'cara' | 'color'>('general');
-  protected readonly cantidad = signal(1);
+  protected readonly cantidad = linkedSignal({ source: this.id, computation: () => 1 });
   protected readonly comprando = signal(false);
   protected readonly errorCompra = signal('');
   private readonly tablerosCargados = toSignal(this.catalogo.obtenerTableros());
@@ -115,8 +115,9 @@ export class ProductoDetalle {
   }
 
   protected cambiarCantidad(cambio: number): void {
+    const tablero = this.tablero();
     const nueva = this.cantidad() + cambio;
-    if (nueva >= 1 && nueva <= 50) {
+    if (tablero && nueva >= 1 && nueva <= 50 && nueva <= tablero.stockActual) {
       this.cantidad.set(nueva);
     }
   }
@@ -131,6 +132,7 @@ export class ProductoDetalle {
     const nombre =
       tablero.tipoTablero.nombre + ' · ' + tablero.acabado.nombre + ' · ' + tablero.grosor.espesorMm + ' mm';
     const medidas = tablero.formato.anchoMm + ' × ' + tablero.formato.altoMm + ' mm';
+    let proyectoId: number | null = null;
     this.comprando.set(true);
     this.errorCompra.set('');
     try {
@@ -157,6 +159,7 @@ export class ProductoDetalle {
         }),
       );
       const proyecto = respuesta.data;
+      proyectoId = proyecto.id;
       const opciones = await firstValueFrom(
         this.optimizacionesService.calcular(proyecto.tableros[0].id!),
       );
@@ -168,6 +171,7 @@ export class ProductoDetalle {
         }
       }
       if (!elegida) {
+        await this.borrarProyecto(proyecto.id);
         this.errorCompra.set('No se ha podido preparar el pedido con este formato.');
         this.comprando.set(false);
         return;
@@ -196,6 +200,9 @@ export class ProductoDetalle {
       });
       this.router.navigateByUrl('/carrito');
     } catch (error) {
+      if (proyectoId !== null) {
+        await this.borrarProyecto(proyectoId);
+      }
       let mensaje = 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
       if (error instanceof HttpErrorResponse && error.error && error.error.message) {
         mensaje = error.error.message;
@@ -203,6 +210,14 @@ export class ProductoDetalle {
       this.errorCompra.set(mensaje);
     }
     this.comprando.set(false);
+  }
+
+  private async borrarProyecto(id: number): Promise<void> {
+    try {
+      await firstValueFrom(this.proyectosService.borrar(id));
+    } catch {
+      return;
+    }
   }
 
   protected superficie(tablero: TableroCompleto): string {
