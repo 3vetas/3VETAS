@@ -6,10 +6,11 @@ import { firstValueFrom } from 'rxjs';
 import { MisDirecciones } from '../../components/mis-direcciones/mis-direcciones';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCarrito } from '../../models/carrito';
-import { Formato, TableroCompleto } from '../../models/catalogo';
+import { Formato, OpcionesCatalogo, TableroCompleto } from '../../models/catalogo';
 import {
   EstadoPedido,
   fechaDeLaApi,
+  nombreMaterial,
   NOMBRES_ESTADO,
   numeroPedido,
   Pedido,
@@ -53,6 +54,7 @@ export class Pedidos implements OnInit {
   protected readonly proyectos = signal<Proyecto[]>([]);
   protected readonly cargando = signal(true);
   protected readonly tablerosCatalogo = signal<TableroCompleto[]>([]);
+  private readonly opciones = signal<OpcionesCatalogo | null>(null);
   protected readonly optimizacionesPedidos = signal<Optimizacion[]>([]);
   protected readonly elegidasBorradores = signal<Optimizacion[]>([]);
   protected readonly decimales = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
@@ -159,6 +161,8 @@ export class Pedidos implements OnInit {
     try {
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
       this.tablerosCatalogo.set(tableros);
+      const opciones = await firstValueFrom(this.catalogo.obtenerOpciones());
+      this.opciones.set(opciones);
 
       const deLosPedidos: Optimizacion[] = [];
       for (const pedido of this.pedidos()) {
@@ -191,27 +195,15 @@ export class Pedidos implements OnInit {
   }
 
   protected materialesDe(proyectoId: number): string {
+    const opciones = this.opciones();
+    if (!opciones) {
+      return '';
+    }
     const nombres: string[] = [];
     for (const proyecto of this.proyectos()) {
       if (proyecto.id === proyectoId) {
         for (const material of proyecto.tableros) {
-          for (const tablero of this.tablerosCatalogo()) {
-            if (
-              tablero.tipoTableroId === material.tipoTableroId &&
-              tablero.acabadoId === material.acabadoId &&
-              tablero.grosorId === material.grosorId
-            ) {
-              nombres.push(
-                tablero.tipoTablero.nombre +
-                  ' ' +
-                  tablero.acabado.nombre.toLowerCase() +
-                  ' ' +
-                  tablero.grosor.espesorMm +
-                  ' mm',
-              );
-              break;
-            }
-          }
+          nombres.push(nombreMaterial(material, opciones));
         }
       }
     }

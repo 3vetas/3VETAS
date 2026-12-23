@@ -72,6 +72,7 @@ export class PedidoDetalle implements OnInit {
       }
 
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
+      const opciones = await firstValueFrom(this.catalogo.obtenerOpciones());
 
       let persona = usuario.persona;
       if (pedido.personaId !== usuario.persona.id) {
@@ -86,6 +87,7 @@ export class PedidoDetalle implements OnInit {
         proyectos: [respuestaProyecto.data],
         optimizaciones: optimizaciones,
         tableros: tableros,
+        opciones: opciones,
       });
       this.pedido.set(completo);
     } catch {

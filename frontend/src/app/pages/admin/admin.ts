@@ -5,10 +5,11 @@ import { firstValueFrom } from 'rxjs';
 
 import { GestionTableros } from '../../components/gestion-tableros/gestion-tableros';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
-import { TableroCompleto } from '../../models/catalogo';
+import { OpcionesCatalogo, TableroCompleto } from '../../models/catalogo';
 import {
   completarPedido,
   EstadoPedido,
+  nombreMaterial,
   NOMBRES_ESTADO,
   numeroPedido,
   Pedido,
@@ -54,6 +55,7 @@ export class Admin implements OnInit {
   protected readonly roles = ROLES;
   protected readonly nombresRol = NOMBRES_ROL;
   protected readonly tableros = signal<TableroCompleto[]>([]);
+  private readonly opciones = signal<OpcionesCatalogo | null>(null);
 
   protected readonly estados = Object.keys(NOMBRES_ESTADO) as EstadoPedido[];
   protected readonly nombresEstado = NOMBRES_ESTADO;
@@ -250,6 +252,8 @@ export class Admin implements OnInit {
     try {
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
       this.tableros.set(tableros);
+      const opciones = await firstValueFrom(this.catalogo.obtenerOpciones());
+      this.opciones.set(opciones);
 
       if (this.esAdmin()) {
         const respuestaProyectos = await firstValueFrom(this.proyectosService.obtenerProyectos());
@@ -296,7 +300,8 @@ export class Admin implements OnInit {
     this.errorEstado.set('');
 
     const proyecto = this.buscarProyecto(pedido.proyectoId);
-    if (!proyecto) {
+    const opciones = this.opciones();
+    if (!proyecto || !opciones) {
       return;
     }
 
@@ -315,6 +320,7 @@ export class Admin implements OnInit {
         proyectos: [proyecto],
         optimizaciones: optimizaciones,
         tableros: this.tableros(),
+        opciones: opciones,
       });
       if (this.seleccionadoId() === pedido.id) {
         this.revision.set(completo);
@@ -367,28 +373,13 @@ export class Admin implements OnInit {
 
   protected materiales(pedido: Pedido): string {
     const proyecto = this.buscarProyecto(pedido.proyectoId);
-    if (!proyecto) {
+    const opciones = this.opciones();
+    if (!proyecto || !opciones) {
       return '—';
     }
     const nombres: string[] = [];
     for (const material of proyecto.tableros) {
-      for (const t of this.tableros()) {
-        if (
-          t.tipoTableroId === material.tipoTableroId &&
-          t.acabadoId === material.acabadoId &&
-          t.grosorId === material.grosorId
-        ) {
-          nombres.push(
-            t.tipoTablero.nombre +
-              ' ' +
-              t.acabado.nombre.toLowerCase() +
-              ' ' +
-              t.grosor.espesorMm +
-              ' mm',
-          );
-          break;
-        }
-      }
+      nombres.push(nombreMaterial(material, opciones));
     }
     return nombres.join(', ');
   }
