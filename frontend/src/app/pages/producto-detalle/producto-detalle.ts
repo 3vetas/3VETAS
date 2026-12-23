@@ -89,6 +89,24 @@ export class ProductoDetalle {
     return imagenDelTablero(tablero);
   }
 
+  protected nombreMaterial(tablero: TableroCompleto): string {
+    return (
+      tablero.tipoTablero.nombre +
+      ' · ' +
+      tablero.acabado.nombre +
+      ' · ' +
+      tablero.grosor.espesorMm +
+      ' mm'
+    );
+  }
+
+  protected titulo(tablero: TableroCompleto): string {
+    if (tablero.descripcion) {
+      return tablero.descripcion;
+    }
+    return this.nombreMaterial(tablero);
+  }
+
   protected diferencia(opcion: TableroCompleto, actual: TableroCompleto): string {
     if (opcion.id === actual.id) {
       return 'Base / ud.';
@@ -130,8 +148,7 @@ export class ProductoDetalle {
     }
 
     const cantidad = this.cantidad();
-    const nombre =
-      tablero.tipoTablero.nombre + ' · ' + tablero.acabado.nombre + ' · ' + tablero.grosor.espesorMm + ' mm';
+    const nombre = this.nombreMaterial(tablero);
     const medidas = tablero.formato.anchoMm + ' × ' + tablero.formato.altoMm + ' mm';
     let proyectoId: number | null = null;
     this.comprando.set(true);
@@ -139,7 +156,7 @@ export class ProductoDetalle {
     try {
       const respuesta = await firstValueFrom(
         this.proyectosService.crear({
-          nombre: 'Tablero entero ' + tablero.descripcion,
+          nombre: 'Tablero entero ' + this.titulo(tablero),
           descripcion: 'Tableros completos sin cortar',
           tableros: [
             {

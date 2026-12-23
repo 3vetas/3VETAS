@@ -11,7 +11,7 @@
       <span>›</span>
       <a routerLink="/productos">Catálogo de tableros</a>
       <span>›</span>
-      <span class="migas__actual">{{ tablero.descripcion }}</span>
+      <span class="migas__actual">{{ titulo(tablero) }}</span>
     </nav>
     <div class="ficha-barra__datos">
       @if (tablero.stockActual > 0) {
@@ -85,7 +85,7 @@
         <p class="ficha__marca">
           {{ tablero.acabado.fabricante }} · {{ tablero.acabado.familia }}
         </p>
-        <h1 class="ficha__nombre">{{ tablero.descripcion }}</h1>
+        <h1 class="ficha__nombre">{{ titulo(tablero) }}</h1>
         <p class="ficha__descripcion">{{ tablero.tipoTablero.descripcion }}</p>
 
         <h2 class="ficha__subtitulo">
