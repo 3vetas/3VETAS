@@ -172,7 +172,11 @@
       >
         Descargar factura
       </button>
-      <a class="boton boton--secundario" routerLink="/pedidos">Volver a mis pedidos</a>
+      @if (esCliente()) {
+        <a class="boton boton--secundario" routerLink="/pedidos">Volver a mis pedidos</a>
+      } @else {
+        <a class="boton boton--secundario" routerLink="/admin">Volver al panel</a>
+      }
     </div>
   </section>
 } @else if (errorCarga()) {

@@ -43,6 +43,9 @@ export class PedidoDetalle implements OnInit {
   protected readonly cargando = signal(true);
   protected readonly errorCarga = signal('');
   protected readonly cancelando = signal(false);
+  protected readonly esCliente = computed(
+    () => this.authService.usuario()?.rol.nombre === 'USUARIO',
+  );
   protected readonly errorCancelar = signal('');
 
   // El pedido solo trae ids, así que también hay que pedir su proyecto, las optimizaciones que
