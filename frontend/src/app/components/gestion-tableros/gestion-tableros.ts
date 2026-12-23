@@ -143,7 +143,7 @@ export class GestionTableros implements OnInit {
         if (Number.isNaN(precio) || precio < 0) {
           return { kind: 'precio', message: 'El precio tiene que ser 0 o más.' };
         }
-        if (Math.round(precio * 100) !== precio * 100) {
+        if (Math.abs(precio * 100 - Math.round(precio * 100)) > 0.001) {
           return { kind: 'precio', message: 'El precio solo puede tener 2 decimales.' };
         }
         return undefined;
