@@ -231,7 +231,11 @@ export class GestionTableros implements OnInit {
       this.editandoId.set(null);
       this.cargar();
     } catch (error) {
-      this.errorApi.set(mensajeDeError(error));
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        this.errorApi.set('Ya hay un tablero con la referencia ' + peticion.referencia + '.');
+      } else {
+        this.errorApi.set(mensajeDeError(error));
+      }
     }
   }
 
