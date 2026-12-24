@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, linkedSignal, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -42,6 +50,7 @@ export class Admin implements OnInit {
   private readonly catalogo = inject(Catalogo);
   private readonly carritoService = inject(CarritoService);
   private readonly router = inject(Router);
+  private readonly gestionTableros = viewChild(GestionTableros);
 
   protected readonly pedidos = signal<Pedido[]>([]);
   protected readonly cargandoPedidos = signal(true);
@@ -285,12 +294,18 @@ export class Admin implements OnInit {
     }
     this.cargandoPedidos.set(false);
 
-    // Selecciona el primer pedido pendiente.
-    for (const pedido of this.pedidos()) {
-      if (pedido.estado === 'pendiente') {
-        this.seleccionar(pedido);
-        break;
+    // Si no hay ninguno elegido, selecciona el primer pedido pendiente.
+    let elegido = this.seleccionado();
+    if (!elegido) {
+      for (const pedido of this.pedidos()) {
+        if (pedido.estado === 'pendiente') {
+          elegido = pedido;
+          break;
+        }
       }
+    }
+    if (elegido) {
+      this.seleccionar(elegido);
     }
   }
 
@@ -509,6 +524,7 @@ export class Admin implements OnInit {
     this.cargandoPedidos.set(true);
     this.errorPedidos.set('');
     this.ngOnInit();
+    this.gestionTableros()?.cargar();
   }
 
   protected cerrarSesion(): void {

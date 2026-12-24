@@ -235,7 +235,7 @@ export class GestionTableros implements OnInit {
     }
   }
 
-  private cargar(): void {
+  cargar(): void {
     this.catalogo.obtenerTableros().subscribe((tableros) => {
       this.tableros.set(tableros);
       this.cargando.set(false);
