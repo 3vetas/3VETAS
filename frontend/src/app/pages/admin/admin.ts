@@ -9,6 +9,7 @@ import { OpcionesCatalogo, TableroCompleto } from '../../models/catalogo';
 import {
   completarPedido,
   EstadoPedido,
+  fechaDeLaApi,
   nombreMaterial,
   NOMBRES_ESTADO,
   numeroPedido,
@@ -184,7 +185,7 @@ export class Admin implements OnInit {
     const hoy = new Date();
     let total = 0;
     for (const pedido of this.pedidos()) {
-      const fecha = new Date(pedido.fechaPedido);
+      const fecha = fechaDeLaApi(pedido.fechaPedido);
       if (
         fecha.getMonth() === hoy.getMonth() &&
         fecha.getFullYear() === hoy.getFullYear() &&
