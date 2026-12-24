@@ -109,7 +109,7 @@
       <button
         class="plan-tarjeta plan-tarjeta--nueva"
         type="button"
-        [disabled]="ocupado()"
+        [disabled]="ocupado() || tipos().length === 0"
         (click)="abrirModalTablero()"
       >
         <span class="plan-tarjeta__mas" aria-hidden="true">+</span>
