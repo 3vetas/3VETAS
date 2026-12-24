@@ -146,6 +146,9 @@ export class PedidoDetalle implements OnInit {
   }
 
   protected sePuedeCancelar(pedido: PedidoCompleto): boolean {
+    if (pedido.personaId !== this.authService.usuario()?.persona.id) {
+      return false;
+    }
     if (pedido.estado !== 'pendiente' && pedido.estado !== 'aceptado') {
       return false;
     }
@@ -155,6 +158,9 @@ export class PedidoDetalle implements OnInit {
   protected cancelar(): void {
     const pedido = this.pedido();
     if (!pedido) {
+      return;
+    }
+    if (!confirm('¿Seguro que quieres cancelar el pedido ' + numeroPedido(pedido) + '?')) {
       return;
     }
     this.cancelando.set(true);
