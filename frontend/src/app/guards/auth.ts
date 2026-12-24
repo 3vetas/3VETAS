@@ -19,6 +19,23 @@ export const sesionGuard: CanActivateFn = () => {
   );
 };
 
+export const invitadoGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return authService.comprobarSesion().pipe(
+    map((usuario) => {
+      if (!usuario) {
+        return true;
+      }
+      if (usuario.rol.nombre === 'USUARIO') {
+        return router.parseUrl('/');
+      }
+      return router.parseUrl('/admin');
+    }),
+  );
+};
+
 // Para el panel del taller: solo PRODUCCION y ADMIN.
 export const tallerGuard: CanActivateFn = () => {
   const authService = inject(AuthService);

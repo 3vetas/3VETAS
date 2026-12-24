@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { sesionGuard, tallerGuard } from './guards/auth';
+import { invitadoGuard, sesionGuard, tallerGuard } from './guards/auth';
 import { Admin } from './pages/admin/admin';
 import { Carrito } from './pages/carrito/carrito';
 import { Inicio } from './pages/inicio/inicio';
@@ -18,7 +18,12 @@ export const routes: Routes = [
   { path: 'index', redirectTo: '', pathMatch: 'full' },
   { path: 'productos', component: Productos, title: 'Catálogo · 3Vetas' },
   { path: 'productos/:id', component: ProductoDetalle, title: 'Tablero · 3Vetas' },
-  { path: 'login', component: Login, title: 'Acceso · 3Vetas' },
+  {
+    path: 'login',
+    component: Login,
+    title: 'Acceso · 3Vetas',
+    canActivate: [invitadoGuard],
+  },
   { path: 'registro', redirectTo: 'login' },
   {
     path: 'recuperar-contrasena',
