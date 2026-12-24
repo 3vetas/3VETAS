@@ -428,6 +428,7 @@
                           class="campo__control"
                           #rolSelect
                           [attr.aria-label]="'Rol de ' + usuario.email"
+                          [disabled]="usuario.id === usuarioActual()?.id"
                           (change)="cambiarRol(usuario, rolSelect)"
                         >
                           @for (rol of roles; track rol.id) {

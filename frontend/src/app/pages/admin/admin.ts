@@ -449,7 +449,18 @@ export class Admin implements OnInit {
 
   protected cambiarRol(usuario: Usuario, rolSelect: HTMLSelectElement): void {
     this.errorRol.set('');
-    this.usuariosService.cambiarRol(usuario.id, Number(rolSelect.value)).subscribe({
+    const rolId = Number(rolSelect.value);
+    let nombreRol = '';
+    for (const rol of this.roles) {
+      if (rol.id === rolId) {
+        nombreRol = this.nombresRol[rol.nombre];
+      }
+    }
+    if (!confirm('¿Cambiar el rol de ' + usuario.email + ' a ' + nombreRol + '?')) {
+      rolSelect.value = String(usuario.rol.id);
+      return;
+    }
+    this.usuariosService.cambiarRol(usuario.id, rolId).subscribe({
       next: (respuesta) => {
         const cambiado = respuesta.data;
         const usuarios: Usuario[] = [];
