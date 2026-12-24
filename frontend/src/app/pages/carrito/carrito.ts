@@ -24,7 +24,7 @@ export class Carrito implements OnInit {
 
   protected readonly pasos = ['Carrito & verificación', 'Entrega taller', 'Facturación', 'Solicitud'];
   protected readonly textosBoton = [
-    'Enviar solicitud al taller',
+    'Continuar a la entrega',
     'Continuar a facturación',
     'Revisar la solicitud',
   ];
