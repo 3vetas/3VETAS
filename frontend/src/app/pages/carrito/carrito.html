@@ -40,11 +40,14 @@
           <div class="carrito-banner">
             <p class="carrito-banner__titulo">
               ✓ {{ lineas().length === 1 ? 'Proyecto verificado' : 'Proyectos verificados' }}
-              <span class="etiqueta">Rendimiento global: {{ decimales.format(eficienciaGlobal()) }} %</span>
+              <span class="etiqueta"
+                >Rendimiento global: {{ decimales.format(eficienciaGlobal()) }} %</span
+              >
             </p>
             <p class="carrito-banner__datos">
               {{ totalMateriales() }} {{ totalMateriales() === 1 ? 'material' : 'materiales' }} /
-              {{ totalTableros() }} {{ totalTableros() === 1 ? 'tablero bruto' : 'tableros brutos' }}
+              {{ totalTableros() }}
+              {{ totalTableros() === 1 ? 'tablero bruto' : 'tableros brutos' }}
             </p>
             <p class="carrito-banner__texto">
               Cada tablero lleva la propuesta de corte que elegiste en el planificador, con 4 mm de
@@ -78,7 +81,10 @@
               <dl class="carrito-proyecto__datos">
                 <div>
                   <dt>Materiales técnicos</dt>
-                  <dd>{{ linea.materiales.length }} {{ linea.materiales.length === 1 ? 'material' : 'materiales distintos' }}</dd>
+                  <dd>
+                    {{ linea.materiales.length }}
+                    {{ linea.materiales.length === 1 ? 'material' : 'materiales distintos' }}
+                  </dd>
                 </div>
                 <div>
                   <dt>Tableros brutos</dt>
@@ -108,7 +114,9 @@
                       {{ tablero.piezas === 1 ? 'pieza cortada' : 'piezas cortadas' }}
                     </p>
                     <div class="carrito-tablero__precio">
-                      <span class="etiqueta">Eficiencia: {{ decimales.format(tablero.eficiencia) }} %</span>
+                      <span class="etiqueta"
+                        >Eficiencia: {{ decimales.format(tablero.eficiencia) }} %</span
+                      >
                       <strong>{{ euros.format(tablero.precio) }}</strong>
                       <span class="texto-secundario">
                         {{ euros.format(tablero.precio / tablero.tableros) }} / tablero
@@ -144,7 +152,11 @@
                 >
                   ☰ Abrir en el planificador
                 </a>
-                <button class="carrito-proyecto__quitar" type="button" (click)="quitar(linea.proyectoId)">
+                <button
+                  class="carrito-proyecto__quitar"
+                  type="button"
+                  (click)="quitar(linea.proyectoId)"
+                >
                   Quitar del carrito
                 </button>
                 <span class="carrito-proyecto__listas">
@@ -197,7 +209,9 @@
         <section class="carrito-paso">
           <h2 class="carrito-paso__titulo">3. Facturación</h2>
           <div class="campo">
-            <label class="campo__etiqueta" for="direccion-facturacion">Dirección de facturación</label>
+            <label class="campo__etiqueta" for="direccion-facturacion"
+              >Dirección de facturación</label
+            >
             @if (direccionesFacturacion().length > 0) {
               <select
                 class="campo__control"
@@ -239,7 +253,9 @@
               </div>
               <div class="datos__fila">
                 <dt class="datos__nombre">Envío</dt>
-                <dd class="datos__valor">{{ textoDireccionElegida(direccionesEnvio(), direccionEnvioId()) }}</dd>
+                <dd class="datos__valor">
+                  {{ textoDireccionElegida(direccionesEnvio(), direccionEnvioId()) }}
+                </dd>
               </div>
               <div class="datos__fila">
                 <dt class="datos__nombre">Facturación</dt>
@@ -250,8 +266,8 @@
             </dl>
             <p class="aviso">
               Es una solicitud, no un pedido confirmado. El taller comprobará las medidas y el
-              material antes de aceptarla. Cada proyecto se envía como un pedido aparte, con un corte
-              de {{ euros.format(costeCortePorProyecto) }}.
+              material antes de aceptarla. Cada proyecto se envía como un pedido aparte, con un
+              corte de {{ euros.format(costeCortePorProyecto) }}.
             </p>
           }
           @if (pedidosCreados().length > 0) {
@@ -276,11 +292,17 @@
         </h2>
         <dl class="datos">
           <div class="datos__fila">
-            <dt class="datos__nombre">Material tableros brutos ({{ totalTableros() }} {{ totalTableros() === 1 ? 'ud' : 'uds' }})</dt>
+            <dt class="datos__nombre">
+              Material tableros brutos ({{ totalTableros() }}
+              {{ totalTableros() === 1 ? 'ud' : 'uds' }})
+            </dt>
             <dd class="datos__valor">{{ euros.format(totalMaterial()) }}</dd>
           </div>
           <div class="datos__fila">
-            <dt class="datos__nombre">Servicio de corte ({{ lineas().length }} {{ lineas().length === 1 ? 'proyecto' : 'proyectos' }})</dt>
+            <dt class="datos__nombre">
+              Servicio de corte ({{ lineas().length }}
+              {{ lineas().length === 1 ? 'proyecto' : 'proyectos' }})
+            </dt>
             <dd class="datos__valor">{{ euros.format(costeCorte()) }}</dd>
           </div>
           <div class="datos__fila">
@@ -316,7 +338,11 @@
           </button>
         }
         @if (paso() > 1) {
-          <button class="boton boton--secundario boton--bloque" type="button" (click)="irAPaso(paso() - 1)">
+          <button
+            class="boton boton--secundario boton--bloque"
+            type="button"
+            (click)="irAPaso(paso() - 1)"
+          >
             ← Volver
           </button>
         }
@@ -324,8 +350,14 @@
 
       <section class="carrito-compromisos">
         <h2 class="carrito-compromisos__titulo">⛉ Compromisos técnicos 3Vetas</h2>
-        <p><strong>Corte de alta precisión</strong><br />Corte en escuadra con 4 mm de sierra entre piezas.</p>
-        <p><strong>Validación por el taller</strong><br />Revisamos el plano antes de empezar a cortar.</p>
+        <p>
+          <strong>Corte de alta precisión</strong><br />Corte en escuadra con 4 mm de sierra entre
+          piezas.
+        </p>
+        <p>
+          <strong>Validación por el taller</strong><br />Revisamos el plano antes de empezar a
+          cortar.
+        </p>
       </section>
 
       <p class="carrito-dudas">

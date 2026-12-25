@@ -20,40 +20,36 @@
   background:
     radial-gradient(
       circle at 80% 50%,
-      rgba(0,0,0,.03) 0%,
-      rgba(0,0,0,.015) 40%,
+      rgba(0, 0, 0, 0.03) 0%,
+      rgba(0, 0, 0, 0.015) 40%,
       transparent 70%
     ),
-    linear-gradient(
-      135deg,
-      #ffffff 0%,
-      #fafafa 100%
-    );
+    linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
 }
 
-.portada__titulo{
+.portada__titulo {
   font-size: 3rem;
   line-height: var(--linea-titulo);
   font-weight: 700;
 }
 
-.portada__texto{
+.portada__texto {
   font-size: var(--texto-lg);
 }
 
 .portada__imagen {
   position: absolute;
-  inset:0;
+  inset: 0;
   height: 100%;
   background-image: url('/images/portada/hero-3vetas.webp');
   background-repeat: no-repeat;
   background-position: right center;
   background-size: min(65vw, 1100px);
   pointer-events: none;
-  opacity: .95;
+  opacity: 0.95;
 }
 
-.portada__titulo span{
+.portada__titulo span {
   color: var(--color-mostaza);
 }
 
@@ -62,7 +58,7 @@
 .portada__acciones {
   position: relative;
   z-index: 1;
-  }
+}
 
 @media (max-width: 768px) {
   .portada {
@@ -112,7 +108,7 @@
   margin-bottom: var(--espacio-lg);
   width: var(--espacio-xl);
   height: var(--espacio-xl);
-  background-color:var(--color-blanco);
+  background-color: var(--color-blanco);
   border: 2px solid var(--mostaza-50);
   border-radius: 0.35rem;
   font-family: var(--fuente-tecnica);

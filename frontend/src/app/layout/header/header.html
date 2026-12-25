@@ -47,7 +47,9 @@
   <span class="cabecera__separador" aria-hidden="true"></span>
   @if (usuario(); as usuario) {
     <a class="cabecera__area" [routerLink]="rutaArea()">
-      <span class="cabecera__nombre">{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</span>
+      <span class="cabecera__nombre"
+        >{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</span
+      >
       <span class="cabecera__rol">{{ textoArea() }}</span>
     </a>
   } @else {

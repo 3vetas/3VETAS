@@ -336,7 +336,9 @@ export class Pedidos implements OnInit {
   }
 
   protected descartar(proyecto: Proyecto): void {
-    if (!confirm('¿Seguro que quieres descartar «' + proyecto.nombre + '»? No se puede recuperar.')) {
+    if (
+      !confirm('¿Seguro que quieres descartar «' + proyecto.nombre + '»? No se puede recuperar.')
+    ) {
       return;
     }
     this.errorBorrador.set('');

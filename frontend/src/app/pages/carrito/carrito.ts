@@ -22,7 +22,12 @@ export class Carrito implements OnInit {
 
   protected readonly lineas = this.carritoService.lineas;
 
-  protected readonly pasos = ['Carrito & verificación', 'Entrega taller', 'Facturación', 'Solicitud'];
+  protected readonly pasos = [
+    'Carrito & verificación',
+    'Entrega taller',
+    'Facturación',
+    'Solicitud',
+  ];
   protected readonly textosBoton = [
     'Continuar a la entrega',
     'Continuar a facturación',

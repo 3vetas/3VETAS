@@ -134,11 +134,7 @@
 
     <div class="acciones acciones--derecha">
       <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
-      <button
-        class="boton boton--primario"
-        type="submit"
-        [disabled]="tableroForm().submitting()"
-      >
+      <button class="boton boton--primario" type="submit" [disabled]="tableroForm().submitting()">
         Guardar tablero
       </button>
     </div>
@@ -169,7 +165,8 @@
         @for (grupo of grupos(); track grupo.tipoId) {
           <tr>
             <td>
-              <strong>{{ grupo.nombre }}</strong><br />
+              <strong>{{ grupo.nombre }}</strong
+              ><br />
               <span class="texto-secundario gestion__referencia">{{ grupo.descripcion }}</span>
             </td>
             <td>
@@ -184,7 +181,11 @@
                 }
               </span>
             </td>
-            <td>desde {{ euros.format(grupo.precioDesde) }}<br /><span class="texto-secundario">+ IVA</span></td>
+            <td>
+              desde {{ euros.format(grupo.precioDesde) }}<br /><span class="texto-secundario"
+                >+ IVA</span
+              >
+            </td>
             <td>
               <span class="gestion__chips">
                 @for (acabado of grupo.acabados; track acabado) {
@@ -194,8 +195,16 @@
             </td>
             <td [class.gestion__sin-stock]="grupo.stock === 0">{{ grupo.stock }} uds</td>
             <td class="tabla__accion">
-              <button class="boton boton--secundario" type="button" (click)="abrirGrupo(grupo.tipoId)">
-                {{ estaAbierto(grupo.tipoId) ? 'Ocultar' : 'Ver tableros (' + grupo.tableros.length + ')' }}
+              <button
+                class="boton boton--secundario"
+                type="button"
+                (click)="abrirGrupo(grupo.tipoId)"
+              >
+                {{
+                  estaAbierto(grupo.tipoId)
+                    ? 'Ocultar'
+                    : 'Ver tableros (' + grupo.tableros.length + ')'
+                }}
               </button>
             </td>
           </tr>

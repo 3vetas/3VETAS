@@ -46,7 +46,9 @@
         <p><strong>Soporte de taller directo</strong></p>
         <p class="texto-secundario">Mesa técnica Zumarraga: +34 943 XX XX XX</p>
       </div>
-      <button class="area-menu__salir" type="button" (click)="cerrarSesion()">↪ Cerrar sesión</button>
+      <button class="area-menu__salir" type="button" (click)="cerrarSesion()">
+        ↪ Cerrar sesión
+      </button>
     </aside>
 
     <div class="panel__contenido">
@@ -100,7 +102,12 @@
             <p class="aviso aviso--error">{{ errorDetalles() }}</p>
           }
           @for (pedido of filtrados(); track pedido.id) {
-            <article class="area-pedido" [class.area-pedido--aviso]="pedido.estado === 'pendiente' || pedido.estado === 'rechazado'">
+            <article
+              class="area-pedido"
+              [class.area-pedido--aviso]="
+                pedido.estado === 'pendiente' || pedido.estado === 'rechazado'
+              "
+            >
               <div class="area-pedido__datos">
                 <p class="area-pedido__linea">
                   <strong>{{ numeroPedido(pedido) }}</strong>
@@ -174,9 +181,13 @@
           @for (proyecto of borradores(); track proyecto.id) {
             <article class="area-borrador">
               <p class="area-borrador__linea">
-                <span class="texto-secundario">Guardado: {{ fecha(proyecto.fechaModificacion) }}</span>
+                <span class="texto-secundario"
+                  >Guardado: {{ fecha(proyecto.fechaModificacion) }}</span
+                >
                 @if (rendimientoBorrador(proyecto) !== null) {
-                  <span class="etiqueta">{{ decimales.format(rendimientoBorrador(proyecto)!) }} % rendimiento</span>
+                  <span class="etiqueta"
+                    >{{ decimales.format(rendimientoBorrador(proyecto)!) }} % rendimiento</span
+                  >
                 } @else if (borradoresConFallo().includes(proyecto.id)) {
                   <span class="etiqueta etiqueta--aviso">Propuesta no cargada</span>
                 } @else {
@@ -201,7 +212,11 @@
                 </div>
               }
               <div class="area-borrador__acciones">
-                <button class="area-borrador__descartar" type="button" (click)="descartar(proyecto)">
+                <button
+                  class="area-borrador__descartar"
+                  type="button"
+                  (click)="descartar(proyecto)"
+                >
                   Descartar
                 </button>
                 <a
@@ -231,95 +246,101 @@
         <h2 class="area-seccion__titulo">⌖ Mis datos y direcciones</h2>
         <p class="texto-secundario">Datos de facturación y direcciones de envío.</p>
         <div class="area-datos-columnas">
-        @if (usuario(); as yo) {
-          <div class="area-datos">
-            <div class="area-datos__cabecera">
-              <h3 class="area-datos__titulo">▦ Datos fiscales y facturación</h3>
-              @if (!editandoDatos()) {
-                <button class="area-enlace" type="button" (click)="editarDatos()">Modificar datos</button>
+          @if (usuario(); as yo) {
+            <div class="area-datos">
+              <div class="area-datos__cabecera">
+                <h3 class="area-datos__titulo">▦ Datos fiscales y facturación</h3>
+                @if (!editandoDatos()) {
+                  <button class="area-enlace" type="button" (click)="editarDatos()">
+                    Modificar datos
+                  </button>
+                }
+              </div>
+              @if (editandoDatos()) {
+                <form class="formulario" (submit)="$event.preventDefault(); guardarDatos()">
+                  <div class="formulario__fila">
+                    <div class="campo">
+                      <label class="campo__etiqueta" for="datos-nombre">Nombre</label>
+                      <input
+                        class="campo__control"
+                        id="datos-nombre"
+                        [value]="nombre()"
+                        (input)="nombre.set($any($event.target).value)"
+                      />
+                    </div>
+                    <div class="campo">
+                      <label class="campo__etiqueta" for="datos-apellidos">Apellidos</label>
+                      <input
+                        class="campo__control"
+                        id="datos-apellidos"
+                        [value]="apellidos()"
+                        (input)="apellidos.set($any($event.target).value)"
+                      />
+                    </div>
+                  </div>
+                  <div class="formulario__fila">
+                    <div class="campo">
+                      <label class="campo__etiqueta" for="datos-dni">NIF / DNI</label>
+                      <input
+                        class="campo__control"
+                        id="datos-dni"
+                        [value]="dni()"
+                        (input)="dni.set($any($event.target).value)"
+                      />
+                    </div>
+                    <div class="campo">
+                      <label class="campo__etiqueta" for="datos-telefono">Teléfono</label>
+                      <input
+                        class="campo__control"
+                        id="datos-telefono"
+                        [value]="telefono()"
+                        (input)="telefono.set($any($event.target).value)"
+                      />
+                    </div>
+                  </div>
+                  @if (errorDatos()) {
+                    <p class="aviso aviso--error">{{ errorDatos() }}</p>
+                  }
+                  <div class="acciones">
+                    <button
+                      class="boton boton--secundario"
+                      type="button"
+                      (click)="editandoDatos.set(false)"
+                    >
+                      Cancelar
+                    </button>
+                    <button class="boton boton--primario" type="submit">Guardar datos</button>
+                  </div>
+                </form>
+              } @else {
+                <dl class="datos">
+                  <div class="datos__fila">
+                    <dt class="datos__nombre">Nombre</dt>
+                    <dd class="datos__valor">{{ yo.persona.nombre }} {{ yo.persona.apellidos }}</dd>
+                  </div>
+                  <div class="datos__fila">
+                    <dt class="datos__nombre">NIF / DNI</dt>
+                    <dd class="datos__valor">{{ yo.persona.dni || '—' }}</dd>
+                  </div>
+                  <div class="datos__fila">
+                    <dt class="datos__nombre">Correo electrónico</dt>
+                    <dd class="datos__valor">{{ yo.email }}</dd>
+                  </div>
+                  <div class="datos__fila">
+                    <dt class="datos__nombre">Teléfono directo</dt>
+                    <dd class="datos__valor">{{ yo.persona.telefono || '—' }}</dd>
+                  </div>
+                  <div class="datos__fila">
+                    <dt class="datos__nombre">Régimen de IVA</dt>
+                    <dd class="datos__valor">General (21 %)</dd>
+                  </div>
+                </dl>
               }
             </div>
-            @if (editandoDatos()) {
-              <form class="formulario" (submit)="$event.preventDefault(); guardarDatos()">
-                <div class="formulario__fila">
-                  <div class="campo">
-                    <label class="campo__etiqueta" for="datos-nombre">Nombre</label>
-                    <input
-                      class="campo__control"
-                      id="datos-nombre"
-                      [value]="nombre()"
-                      (input)="nombre.set($any($event.target).value)"
-                    />
-                  </div>
-                  <div class="campo">
-                    <label class="campo__etiqueta" for="datos-apellidos">Apellidos</label>
-                    <input
-                      class="campo__control"
-                      id="datos-apellidos"
-                      [value]="apellidos()"
-                      (input)="apellidos.set($any($event.target).value)"
-                    />
-                  </div>
-                </div>
-                <div class="formulario__fila">
-                  <div class="campo">
-                    <label class="campo__etiqueta" for="datos-dni">NIF / DNI</label>
-                    <input
-                      class="campo__control"
-                      id="datos-dni"
-                      [value]="dni()"
-                      (input)="dni.set($any($event.target).value)"
-                    />
-                  </div>
-                  <div class="campo">
-                    <label class="campo__etiqueta" for="datos-telefono">Teléfono</label>
-                    <input
-                      class="campo__control"
-                      id="datos-telefono"
-                      [value]="telefono()"
-                      (input)="telefono.set($any($event.target).value)"
-                    />
-                  </div>
-                </div>
-                @if (errorDatos()) {
-                  <p class="aviso aviso--error">{{ errorDatos() }}</p>
-                }
-                <div class="acciones">
-                  <button class="boton boton--secundario" type="button" (click)="editandoDatos.set(false)">
-                    Cancelar
-                  </button>
-                  <button class="boton boton--primario" type="submit">Guardar datos</button>
-                </div>
-              </form>
-            } @else {
-              <dl class="datos">
-                <div class="datos__fila">
-                  <dt class="datos__nombre">Nombre</dt>
-                  <dd class="datos__valor">{{ yo.persona.nombre }} {{ yo.persona.apellidos }}</dd>
-                </div>
-                <div class="datos__fila">
-                  <dt class="datos__nombre">NIF / DNI</dt>
-                  <dd class="datos__valor">{{ yo.persona.dni || '—' }}</dd>
-                </div>
-                <div class="datos__fila">
-                  <dt class="datos__nombre">Correo electrónico</dt>
-                  <dd class="datos__valor">{{ yo.email }}</dd>
-                </div>
-                <div class="datos__fila">
-                  <dt class="datos__nombre">Teléfono directo</dt>
-                  <dd class="datos__valor">{{ yo.persona.telefono || '—' }}</dd>
-                </div>
-                <div class="datos__fila">
-                  <dt class="datos__nombre">Régimen de IVA</dt>
-                  <dd class="datos__valor">General (21 %)</dd>
-                </div>
-              </dl>
-            }
+          }
+          <div class="area-datos" id="direcciones">
+            <app-mis-direcciones />
           </div>
-        }
-        <div class="area-datos" id="direcciones">
-          <app-mis-direcciones />
-        </div>
         </div>
       </section>
     </div>
