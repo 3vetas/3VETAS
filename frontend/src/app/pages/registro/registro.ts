@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   email,
@@ -14,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { RegistroRequest } from '../../models/usuario';
 import { AuthService } from '../../services/auth';
+import { mensajeDeError } from '../../services/errores';
 
 const LONGITUD_MINIMA_CONTRASENA = 8;
 
@@ -107,11 +107,4 @@ export class Registro implements OnInit {
       },
     });
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

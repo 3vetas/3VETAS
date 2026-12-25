@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -9,6 +8,7 @@ import { Optimizacion } from '../../models/planificador';
 import { AuthService } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 import { imagenDelTablero } from '../../services/imagenes';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { ProyectosService } from '../../services/proyectos';
@@ -223,11 +223,7 @@ export class ProductoDetalle {
       if (proyectoId !== null) {
         await this.borrarProyecto(proyectoId);
       }
-      let mensaje = 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
-      if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-        mensaje = error.error.message;
-      }
-      this.errorCompra.set(mensaje);
+      this.errorCompra.set(mensajeDeError(error));
     }
     this.comprando.set(false);
   }

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -21,6 +20,7 @@ import { NOMBRES_ROL, Persona } from '../../models/usuario';
 import { AuthService } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
@@ -533,11 +533,4 @@ export class Pedidos implements OnInit {
     sessionStorage.removeItem('usuario');
     this.router.navigateByUrl('/');
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

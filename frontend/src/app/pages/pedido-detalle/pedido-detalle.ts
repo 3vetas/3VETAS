@@ -15,6 +15,7 @@ import {
 import { Optimizacion } from '../../models/planificador';
 import { AuthService } from '../../services/auth';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
@@ -186,11 +187,4 @@ export class PedidoDetalle implements OnInit {
   protected imprimir(): void {
     window.print();
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

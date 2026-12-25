@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -30,6 +29,7 @@ import { NOMBRES_ROL, Persona, ROLES, Usuario } from '../../models/usuario';
 import { AuthService } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
@@ -545,11 +545,4 @@ export class Admin implements OnInit {
     sessionStorage.removeItem('usuario');
     this.router.navigateByUrl('/');
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

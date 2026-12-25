@@ -4,6 +4,7 @@ import { form, FormField, FormRoot, maxLength, pattern, required } from '@angula
 import { firstValueFrom } from 'rxjs';
 
 import { Direccion, DireccionRequest } from '../../models/usuario';
+import { mensajeDeError } from '../../services/errores';
 import { UsuariosService } from '../../services/usuarios';
 
 @Component({
@@ -153,11 +154,4 @@ function direccionVacia(): DireccionRequest {
     provincia: '',
     pais: 'España',
   };
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

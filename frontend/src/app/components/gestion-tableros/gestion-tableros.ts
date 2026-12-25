@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { OpcionesCatalogo, TableroCompleto, TableroRequest } from '../../models/catalogo';
 import { AuthService } from '../../services/auth';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 
 // Los desplegables guardan el id como texto; se pasa a número al enviar.
 interface DatosTablero {
@@ -258,11 +259,4 @@ function tableroVacio(): DatosTablero {
     precioTablero: 0,
     activo: true,
   };
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }
