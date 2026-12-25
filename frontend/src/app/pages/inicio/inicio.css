@@ -64,12 +64,30 @@
   z-index: 1;
   }
 
+@media (max-width: 768px) {
+  .portada {
+    padding: 3rem 2rem;
+  }
+
+  .portada__imagen {
+    position: static;
+    height: 14rem;
+    margin-top: var(--espacio-lg);
+    background-position: center;
+    background-size: contain;
+  }
+}
+
 /* ==========================================================
     PASOS
    ========================================================== */
 
 .pasos {
   padding: var(--espacio-lg) var(--espacio-xl);
+}
+
+.pasos .seccion__titulo {
+  margin: 0 0 var(--espacio-xs);
 }
 
 .pasos__paso {
