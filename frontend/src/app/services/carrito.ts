@@ -54,6 +54,21 @@ export class CarritoService {
     this.guardar();
   }
 
+  cerrarEnPlanificador(proyectoId: number): void {
+    const texto = sessionStorage.getItem('planificador');
+    if (!texto) {
+      return;
+    }
+    try {
+      const guardado = JSON.parse(texto);
+      if (guardado.proyectoId === proyectoId) {
+        sessionStorage.removeItem('planificador');
+      }
+    } catch {
+      sessionStorage.removeItem('planificador');
+    }
+  }
+
   vaciar(): void {
     this.lineas.set([]);
     this.guardar();

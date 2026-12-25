@@ -194,6 +194,7 @@ export class Carrito implements OnInit {
         );
         this.pedidosCreados.set([...this.pedidosCreados(), numeroPedido(respuesta.data)]);
         this.carritoService.quitar(linea.proyectoId);
+        this.carritoService.cerrarEnPlanificador(linea.proyectoId);
       } catch (error) {
         this.errorEnvio.set(
           'No se ha podido enviar «' + linea.nombre + '»: ' + mensajeDeError(error),

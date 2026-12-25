@@ -352,6 +352,7 @@ export class Pedidos implements OnInit {
         }
         this.proyectos.set(proyectos);
         this.carritoService.quitar(proyecto.id);
+        this.carritoService.cerrarEnPlanificador(proyecto.id);
       },
       error: (error) => {
         this.errorBorrador.set('No se ha podido descartar el proyecto: ' + mensajeDeError(error));
