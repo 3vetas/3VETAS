@@ -24,7 +24,9 @@
     class="cabecera__carrito"
     routerLink="/carrito"
     routerLinkActive="cabecera__carrito--activo"
-    [attr.aria-label]="'Carrito, ' + lineas().length + ' proyectos'"
+    [attr.aria-label]="
+      'Carrito, ' + lineas().length + (lineas().length === 1 ? ' proyecto' : ' proyectos')
+    "
   >
     <svg class="cabecera__icono" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
       <path

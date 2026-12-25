@@ -52,7 +52,9 @@
       <h2 class="plan-tableros__titulo" id="titulo-tableros">
         Tableros en este proyecto ({{ materiales().length }}
         {{ materiales().length === 1 ? 'material configurado' : 'materiales configurados' }})
-        <span class="etiqueta">{{ totalPiezas() }} piezas en total</span>
+        <span class="etiqueta">
+          {{ totalPiezas() }} {{ totalPiezas() === 1 ? 'pieza' : 'piezas' }} en total
+        </span>
       </h2>
       @if (totales(); as total) {
         <p class="plan-tableros__totales">
@@ -86,7 +88,8 @@
             {{ bloque.material.grosor.espesorMm }} mm
           </span>
           <span class="plan-tarjeta__datos">
-            {{ contarPiezas(bloque.material.piezas) }} piezas
+            {{ contarPiezas(bloque.material.piezas) }}
+            {{ contarPiezas(bloque.material.piezas) === 1 ? 'pieza' : 'piezas' }}
             @if (bloque.elegida) {
               · {{ contarTableros(bloque.elegida) }}
               {{ contarTableros(bloque.elegida) === 1 ? 'tablero requerido' : 'tableros requeridos' }}
@@ -310,7 +313,8 @@
         <section class="plan-caja">
           <div class="plan-despiece__cabecera">
             <h2 class="plan-caja__titulo">
-              ☰ Despiece cargado ({{ contarPiezas(material.piezas) }} piezas)
+              ☰ Despiece cargado ({{ contarPiezas(material.piezas) }}
+              {{ contarPiezas(material.piezas) === 1 ? 'pieza' : 'piezas' }})
             </h2>
             <p class="plan-despiece__area">
               Área neta: <strong>{{ decimales.format(areaNeta(material.piezas)) }} m²</strong>
@@ -487,7 +491,9 @@
       <div class="plan-resumen__dato">
         <span class="plan-resumen__etiqueta">Tableros necesarios</span>
         <strong>{{ total ? total.tableros + (total.tableros === 1 ? ' unidad' : ' unidades') : '—' }}</strong>
-        <span class="plan-resumen__detalle">{{ totalPiezas() }} piezas en total</span>
+        <span class="plan-resumen__detalle">
+          {{ totalPiezas() }} {{ totalPiezas() === 1 ? 'pieza' : 'piezas' }} en total
+        </span>
       </div>
       <div class="plan-resumen__total">
         <span class="plan-resumen__etiqueta">

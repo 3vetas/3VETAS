@@ -513,7 +513,9 @@
                     <td>{{ nombreCliente(pedido) }}</td>
                     <td>
                       {{ materiales(pedido) }}<br />
-                      <span class="texto-secundario">({{ piezas(pedido) }} piezas)</span>
+                      <span class="texto-secundario">
+                        ({{ piezas(pedido) }} {{ piezas(pedido) === '1' ? 'pieza' : 'piezas' }})
+                      </span>
                     </td>
                     <td>{{ euros.format(pedido.baseImponible) }}</td>
                     <td>{{ euros.format(pedido.importeIva) }}</td>

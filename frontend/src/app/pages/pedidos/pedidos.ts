@@ -434,7 +434,7 @@ export class Pedidos implements OnInit {
           piezas = piezas + pieza.cantidad;
           listaPiezas.push(
             pieza.cantidad +
-              ' uds: ' +
+              (pieza.cantidad === 1 ? ' ud: ' : ' uds: ') +
               pieza.descripcion +
               ' ' +
               pieza.anchoMm +

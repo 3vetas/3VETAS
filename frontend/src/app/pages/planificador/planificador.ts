@@ -449,7 +449,7 @@ export class Planificador implements OnInit {
         for (const pieza of material.piezas) {
           piezas.push(
             pieza.cantidad +
-              ' uds: ' +
+              (pieza.cantidad === 1 ? ' ud: ' : ' uds: ') +
               pieza.descripcion +
               ' ' +
               pieza.anchoMm +

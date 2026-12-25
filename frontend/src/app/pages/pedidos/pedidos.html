@@ -114,7 +114,8 @@
                   @if (materialesDe(pedido.proyectoId)) {
                     {{ materialesDe(pedido.proyectoId) }} ·
                   }
-                  {{ piezasDe(pedido.proyectoId) }} piezas cortadas
+                  {{ piezasDe(pedido.proyectoId) }}
+                  {{ piezasDe(pedido.proyectoId) === 1 ? 'pieza cortada' : 'piezas cortadas' }}
                   @if (tablerosDePedido(pedido) > 0) {
                     · {{ tablerosDePedido(pedido) }}
                     {{ tablerosDePedido(pedido) === 1 ? 'tablero' : 'tableros' }}
@@ -184,7 +185,9 @@
               </p>
               <h3 class="area-borrador__nombre">{{ proyecto.nombre }}</h3>
               <p class="texto-secundario">
-                {{ contarPiezas(proyecto) }} piezas totales · {{ proyecto.tableros.length }}
+                {{ contarPiezas(proyecto) }}
+                {{ contarPiezas(proyecto) === 1 ? 'pieza' : 'piezas' }} en total ·
+                {{ proyecto.tableros.length }}
                 {{ proyecto.tableros.length === 1 ? 'tablero' : 'tableros' }}
               </p>
               @if (planoBorrador(proyecto); as plano) {

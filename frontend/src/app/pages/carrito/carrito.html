@@ -104,7 +104,8 @@
                     <p class="carrito-tablero__formato">
                       Formato bruto: {{ tablero.formato }} · {{ tablero.tableros }}
                       {{ tablero.tableros === 1 ? 'tablero bruto' : 'tableros brutos' }} ·
-                      {{ tablero.piezas }} piezas cortadas
+                      {{ tablero.piezas }}
+                      {{ tablero.piezas === 1 ? 'pieza cortada' : 'piezas cortadas' }}
                     </p>
                     <div class="carrito-tablero__precio">
                       <span class="etiqueta">Eficiencia: {{ decimales.format(tablero.eficiencia) }} %</span>
