@@ -560,7 +560,11 @@
         >
           Empezar otro proyecto
         </button>
-        @if (proyectoId() !== null && !puedeIrAlCarrito()) {
+        @if (proyectoId() !== null && !proyectoForm.nombre().valid()) {
+          <p class="plan-resumen__detalle">
+            Para añadirlo al carrito, ponle un nombre al proyecto.
+          </p>
+        } @else if (proyectoId() !== null && !puedeIrAlCarrito()) {
           <p class="plan-resumen__detalle">
             Para añadirlo al carrito, todos los tableros necesitan piezas y una propuesta.
           </p>

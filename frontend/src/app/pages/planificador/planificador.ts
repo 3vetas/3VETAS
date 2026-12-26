@@ -409,6 +409,9 @@ export class Planificador implements OnInit {
     if (this.proyectoId() === null || this.materiales().length === 0) {
       return false;
     }
+    if (!this.proyectoForm.nombre().valid()) {
+      return false;
+    }
     for (const bloque of this.bloques()) {
       if (!bloque.material.id || !bloque.elegida) {
         return false;
