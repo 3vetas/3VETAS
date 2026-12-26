@@ -555,6 +555,12 @@ export class Planificador implements OnInit {
 
   protected async quitarTablero(indice: number): Promise<void> {
     const material = this.materiales()[indice];
+    if (
+      material.piezas.length > 0 &&
+      !confirm('¿Seguro que quieres quitar este tablero con todas sus piezas?')
+    ) {
+      return;
+    }
     this.empezar();
     try {
       if (material.id) {
@@ -662,6 +668,9 @@ export class Planificador implements OnInit {
   }
 
   protected async vaciarLista(): Promise<void> {
+    if (!confirm('¿Seguro que quieres borrar todas las piezas de este tablero?')) {
+      return;
+    }
     const indice = this.activo();
     const material = this.materiales()[indice];
     this.empezar();
