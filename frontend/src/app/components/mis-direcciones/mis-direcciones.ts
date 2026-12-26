@@ -30,20 +30,24 @@ export class MisDirecciones implements OnInit {
     this.datos,
     (d) => {
       required(d.direccion, { message: 'Escribe la dirección.' });
+      pattern(d.direccion, /\S/, { message: 'Escribe la dirección.' });
       maxLength(d.direccion, 255, {
         message: 'La dirección no puede tener más de 255 caracteres.',
       });
       required(d.cp, { message: 'Escribe el código postal.' });
       pattern(d.cp, /^[0-9]{5}$/, { message: 'El código postal tiene que tener 5 números.' });
       required(d.municipio, { message: 'Escribe el municipio.' });
+      pattern(d.municipio, /\S/, { message: 'Escribe el municipio.' });
       maxLength(d.municipio, 120, {
         message: 'El municipio no puede tener más de 120 caracteres.',
       });
       required(d.provincia, { message: 'Escribe la provincia.' });
+      pattern(d.provincia, /\S/, { message: 'Escribe la provincia.' });
       maxLength(d.provincia, 120, {
         message: 'La provincia no puede tener más de 120 caracteres.',
       });
       required(d.pais, { message: 'Escribe el país.' });
+      pattern(d.pais, /\S/, { message: 'Escribe el país.' });
       maxLength(d.pais, 120, { message: 'El país no puede tener más de 120 caracteres.' });
     },
     {

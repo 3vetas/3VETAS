@@ -1,6 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { form, FormField, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
+import {
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  pattern,
+  required,
+  validate,
+} from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
 import { OpcionesCatalogo, TableroCompleto, TableroRequest } from '../../models/catalogo';
@@ -137,6 +145,7 @@ export class GestionTableros implements OnInit {
       required(t.formatoId, { message: 'Elige el formato.' });
       required(t.grosorId, { message: 'Elige el grosor.' });
       required(t.referencia, { message: 'Escribe la referencia.' });
+      pattern(t.referencia, /\S/, { message: 'Escribe la referencia.' });
       maxLength(t.referencia, 100, {
         message: 'La referencia no puede tener más de 100 caracteres.',
       });

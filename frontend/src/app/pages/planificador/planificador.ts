@@ -16,6 +16,7 @@ import {
   FormField,
   FormRoot,
   maxLength,
+  pattern,
   required,
   SchemaPath,
   validate,
@@ -101,6 +102,7 @@ export class Planificador implements OnInit {
   private readonly proyecto = signal({ nombre: '', descripcion: '' });
   protected readonly proyectoForm = form(this.proyecto, (p) => {
     required(p.nombre, { message: 'Ponle un nombre al proyecto.' });
+    pattern(p.nombre, /\S/, { message: 'Ponle un nombre al proyecto.' });
     maxLength(p.nombre, 150, { message: 'El nombre no puede tener más de 150 caracteres.' });
   });
 
@@ -358,6 +360,7 @@ export class Planificador implements OnInit {
     this.piezaNueva,
     (p) => {
       required(p.descripcion, { message: 'Escribe una descripción.' });
+      pattern(p.descripcion, /\S/, { message: 'Escribe una descripción.' });
       maxLength(p.descripcion, 255, {
         message: 'La descripción no puede tener más de 255 caracteres.',
       });

@@ -6,6 +6,7 @@ import {
   FormRoot,
   maxLength,
   minLength,
+  pattern,
   required,
   validate,
 } from '@angular/forms/signals';
@@ -43,8 +44,10 @@ export class Registro implements OnInit {
     this.cuenta,
     (c) => {
       required(c.nombre, { message: 'Escribe tu nombre.' });
+      pattern(c.nombre, /\S/, { message: 'Escribe tu nombre.' });
       maxLength(c.nombre, 100, { message: 'El nombre no puede tener más de 100 caracteres.' });
       required(c.apellidos, { message: 'Escribe tus apellidos.' });
+      pattern(c.apellidos, /\S/, { message: 'Escribe tus apellidos.' });
       maxLength(c.apellidos, 150, {
         message: 'Los apellidos no pueden tener más de 150 caracteres.',
       });
