@@ -191,6 +191,10 @@
                   </option>
                 }
               </select>
+            } @else if (errorDirecciones()) {
+              <small class="campo__error">
+                No se han podido cargar tus direcciones. Inténtalo más tarde.
+              </small>
             } @else {
               <small class="campo__error">
                 No tienes ninguna dirección de envío.
@@ -228,6 +232,10 @@
                   </option>
                 }
               </select>
+            } @else if (errorDirecciones()) {
+              <small class="campo__error">
+                No se han podido cargar tus direcciones. Inténtalo más tarde.
+              </small>
             } @else {
               <small class="campo__error">
                 No tienes ninguna dirección de facturación.

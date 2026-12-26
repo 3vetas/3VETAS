@@ -18,6 +18,7 @@ export class MisDirecciones implements OnInit {
 
   protected readonly direcciones = signal<Direccion[]>([]);
   protected readonly cargando = signal(true);
+  protected readonly errorCarga = signal(false);
   protected readonly errorApi = signal('');
 
   protected readonly formularioAbierto = signal(false);
@@ -138,9 +139,16 @@ export class MisDirecciones implements OnInit {
   }
 
   private cargar(): void {
-    this.usuariosService.obtenerMisDirecciones().subscribe((direcciones) => {
-      this.direcciones.set(direcciones);
-      this.cargando.set(false);
+    this.usuariosService.obtenerMisDirecciones().subscribe({
+      next: (direcciones) => {
+        this.direcciones.set(direcciones);
+        this.errorCarga.set(false);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.errorCarga.set(true);
+        this.cargando.set(false);
+      },
     });
   }
 }

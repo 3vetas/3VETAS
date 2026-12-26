@@ -111,6 +111,8 @@
 
 @if (cargando()) {
   <p class="seccion__vacio">Cargando tus direcciones…</p>
+} @else if (errorCarga()) {
+  <p class="aviso aviso--error">No se han podido cargar tus direcciones. Inténtalo más tarde.</p>
 } @else if (direcciones().length === 0) {
   <p class="seccion__vacio">
     Todavía no tienes direcciones. Añade una de envío y otra de facturación para poder hacer

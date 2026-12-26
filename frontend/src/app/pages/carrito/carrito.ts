@@ -71,6 +71,7 @@ export class Carrito implements OnInit {
   // Números de los pedidos creados en el último envío, por ejemplo «#0012».
   protected readonly pedidosCreados = signal<string[]>([]);
 
+  protected readonly errorDirecciones = signal(false);
   protected readonly direccionesEnvio = signal<Direccion[]>([]);
   protected readonly direccionesFacturacion = signal<Direccion[]>([]);
   protected readonly direccionEnvioId = signal<number | null>(null);
@@ -102,25 +103,30 @@ export class Carrito implements OnInit {
   protected readonly decimales = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 
   ngOnInit(): void {
-    this.usuariosService.obtenerMisDirecciones().subscribe((direcciones) => {
-      const envio: Direccion[] = [];
-      const facturacion: Direccion[] = [];
-      for (const direccion of direcciones) {
-        if (direccion.tipo === 'envio') {
-          envio.push(direccion);
-        } else {
-          facturacion.push(direccion);
+    this.usuariosService.obtenerMisDirecciones().subscribe({
+      next: (direcciones) => {
+        const envio: Direccion[] = [];
+        const facturacion: Direccion[] = [];
+        for (const direccion of direcciones) {
+          if (direccion.tipo === 'envio') {
+            envio.push(direccion);
+          } else {
+            facturacion.push(direccion);
+          }
         }
-      }
-      this.direccionesEnvio.set(envio);
-      this.direccionesFacturacion.set(facturacion);
+        this.direccionesEnvio.set(envio);
+        this.direccionesFacturacion.set(facturacion);
 
-      if (envio.length > 0) {
-        this.direccionEnvioId.set(envio[0].id);
-      }
-      if (facturacion.length > 0) {
-        this.direccionFacturacionId.set(facturacion[0].id);
-      }
+        if (envio.length > 0) {
+          this.direccionEnvioId.set(envio[0].id);
+        }
+        if (facturacion.length > 0) {
+          this.direccionFacturacionId.set(facturacion[0].id);
+        }
+      },
+      error: () => {
+        this.errorDirecciones.set(true);
+      },
     });
   }
 
