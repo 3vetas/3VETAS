@@ -52,18 +52,18 @@ export class Carrito implements OnInit {
   });
 
   protected readonly eficienciaGlobal = computed(() => {
-    let suma = 0;
-    let cuantos = 0;
+    let utilizada = 0;
+    let total = 0;
     for (const linea of this.lineas()) {
       for (const tablero of linea.detalle ?? []) {
-        suma = suma + tablero.eficiencia;
-        cuantos = cuantos + 1;
+        utilizada = utilizada + tablero.superficieUtilizada;
+        total = total + tablero.superficieUtilizada + tablero.superficieDesperdiciada;
       }
     }
-    if (cuantos === 0) {
+    if (total === 0) {
       return 0;
     }
-    return suma / cuantos;
+    return (utilizada / total) * 100;
   });
 
   protected readonly enviando = signal(false);

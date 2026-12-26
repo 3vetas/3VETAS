@@ -257,20 +257,20 @@ export class Pedidos implements OnInit {
   }
 
   protected rendimientoBorrador(proyecto: Proyecto): number | null {
-    let suma = 0;
-    let cuantos = 0;
+    let utilizada = 0;
+    let total = 0;
     for (const tablero of proyecto.tableros) {
       for (const opcion of this.elegidasBorradores()) {
         if (opcion.tableroProyectoId === tablero.id) {
-          suma = suma + opcion.porcentajeAprovechamiento;
-          cuantos = cuantos + 1;
+          utilizada = utilizada + opcion.superficieUtilizada;
+          total = total + opcion.superficieUtilizada + opcion.superficieDesperdiciada;
         }
       }
     }
-    if (cuantos === 0) {
+    if (total === 0) {
       return null;
     }
-    return suma / cuantos;
+    return (utilizada / total) * 100;
   }
 
   protected planoBorrador(proyecto: Proyecto): PlanoPequeno | null {
@@ -446,6 +446,8 @@ export class Pedidos implements OnInit {
           tableros: tablerosDeEste,
           piezas: piezas,
           eficiencia: elegida.porcentajeAprovechamiento,
+          superficieUtilizada: elegida.superficieUtilizada,
+          superficieDesperdiciada: elegida.superficieDesperdiciada,
           precio: elegida.costeEstimado,
           listaPiezas: listaPiezas,
         });

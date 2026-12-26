@@ -161,7 +161,10 @@ export class Planificador implements OnInit {
 
   // Formatean en español sin cambiar el locale de toda la aplicación.
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
-  protected readonly porcentaje = new Intl.NumberFormat('es-ES', { style: 'percent' });
+  protected readonly porcentaje = new Intl.NumberFormat('es-ES', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
   protected readonly decimales = new Intl.NumberFormat('es-ES', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -488,6 +491,8 @@ export class Planificador implements OnInit {
           tableros: this.contarTableros(bloque.elegida),
           piezas: this.contarPiezas(material.piezas),
           eficiencia: bloque.elegida.porcentajeAprovechamiento,
+          superficieUtilizada: bloque.elegida.superficieUtilizada,
+          superficieDesperdiciada: bloque.elegida.superficieDesperdiciada,
           precio: bloque.elegida.costeEstimado,
           listaPiezas: piezas,
         });

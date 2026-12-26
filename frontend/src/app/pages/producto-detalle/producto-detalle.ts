@@ -207,6 +207,8 @@ export class ProductoDetalle {
             tableros: cantidad,
             piezas: cantidad,
             eficiencia: elegida.porcentajeAprovechamiento,
+            superficieUtilizada: elegida.superficieUtilizada,
+            superficieDesperdiciada: elegida.superficieDesperdiciada,
             precio: elegida.costeEstimado,
             listaPiezas: [
               cantidad + (cantidad === 1 ? ' ud: ' : ' uds: ') + 'Tablero entero ' + medidas,
