@@ -229,7 +229,7 @@
                 <button
                   class="boton boton--primario"
                   type="button"
-                  [disabled]="ocupado()"
+                  [disabled]="ocupado() || proyecto.tableros.length === 0"
                   (click)="convertirAPedido(proyecto)"
                 >
                   🛒 Convertir a pedido
