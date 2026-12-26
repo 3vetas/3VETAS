@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, output, signal } from '@angular/core';
 import {
   form,
   FormField,
@@ -49,6 +49,8 @@ interface GrupoTableros {
 export class GestionTableros implements OnInit {
   private readonly catalogo = inject(Catalogo);
   private readonly authService = inject(AuthService);
+
+  readonly guardado = output<void>();
 
   protected readonly tableros = signal<TableroCompleto[]>([]);
   protected readonly opciones = signal<OpcionesCatalogo>({
@@ -243,6 +245,7 @@ export class GestionTableros implements OnInit {
       this.formularioAbierto.set(false);
       this.editandoId.set(null);
       this.cargar();
+      this.guardado.emit();
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 409) {
         this.errorApi.set('Ya hay un tablero con la referencia ' + peticion.referencia + '.');

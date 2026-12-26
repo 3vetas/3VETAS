@@ -527,6 +527,12 @@ export class Admin implements OnInit {
     this.gestionTableros()?.cargar();
   }
 
+  protected recargarTableros(): void {
+    this.catalogo.obtenerTableros().subscribe((tableros) => {
+      this.tableros.set(tableros);
+    });
+  }
+
   protected cerrarSesion(): void {
     this.authService.logout().subscribe({
       next: () => {

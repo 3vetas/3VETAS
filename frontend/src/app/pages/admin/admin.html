@@ -466,7 +466,7 @@
       }
 
       <section class="panel-caja" id="catalogo">
-        <app-gestion-tableros />
+        <app-gestion-tableros (guardado)="recargarTableros()" />
       </section>
 
       @if (esAdmin()) {
