@@ -79,7 +79,7 @@
           <button
             class="boton boton--primario boton--bloque"
             type="submit"
-            [disabled]="loginForm().submitting()"
+            [disabled]="loginForm().submitting() || paso() === 'codigo'"
           >
             Iniciar sesión →
           </button>

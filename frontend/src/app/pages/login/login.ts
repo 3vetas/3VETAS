@@ -1,5 +1,13 @@
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
+import {
+  disabled,
+  email,
+  form,
+  FormField,
+  FormRoot,
+  pattern,
+  required,
+} from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -33,6 +41,8 @@ export class Login implements OnInit, OnDestroy {
       required(c.correo, { message: 'Escribe tu correo electrónico.' });
       email(c.correo, { message: 'El correo electrónico no es válido.' });
       required(c.contrasena, { message: 'Escribe tu contraseña.' });
+      disabled(c.correo, () => this.paso() === 'codigo');
+      disabled(c.contrasena, () => this.paso() === 'codigo');
     },
     {
       submission: {
