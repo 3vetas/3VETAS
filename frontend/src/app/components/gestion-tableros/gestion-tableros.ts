@@ -217,6 +217,7 @@ export class GestionTableros implements OnInit {
   }
 
   protected cancelar(): void {
+    this.errorApi.set('');
     this.formularioAbierto.set(false);
     this.editandoId.set(null);
   }
