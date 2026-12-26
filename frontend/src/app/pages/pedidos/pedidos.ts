@@ -7,6 +7,7 @@ import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCarrito } from '../../models/carrito';
 import { Formato, OpcionesCatalogo, TableroCompleto } from '../../models/catalogo';
 import {
+  completarMaterial,
   EstadoPedido,
   fechaDeLaApi,
   nombreMaterial,
@@ -372,6 +373,7 @@ export class Pedidos implements OnInit {
     this.ocupado.set(true);
     try {
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
+      const opciones = await firstValueFrom(this.catalogo.obtenerOpciones());
       const materiales: string[] = [];
       const detalle: TableroCarrito[] = [];
       const optimizacionesIds: number[] = [];
@@ -398,23 +400,14 @@ export class Pedidos implements OnInit {
           return;
         }
 
-        let nombre = '';
-        for (const tablero of tableros) {
-          if (
-            tablero.tipoTableroId === tableroProyecto.tipoTableroId &&
-            tablero.acabadoId === tableroProyecto.acabadoId &&
-            tablero.grosorId === tableroProyecto.grosorId
-          ) {
-            nombre =
-              tablero.tipoTablero.nombre +
-              ' · ' +
-              tablero.acabado.nombre +
-              ' · ' +
-              tablero.grosor.espesorMm +
-              ' mm';
-            break;
-          }
-        }
+        const material = completarMaterial(tableroProyecto, opciones);
+        const nombre =
+          material.tipoTablero.nombre +
+          ' · ' +
+          material.acabado.nombre +
+          ' · ' +
+          material.grosor.espesorMm +
+          ' mm';
         materiales.push(nombre);
 
         let formato = '';

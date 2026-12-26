@@ -26,7 +26,7 @@ import { firstValueFrom } from 'rxjs';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCarrito } from '../../models/carrito';
 import { Acabado, Formato, Grosor, TableroCompleto } from '../../models/catalogo';
-import { Proyecto, ProyectoRequest } from '../../models/pedido';
+import { completarMaterial, Proyecto, ProyectoRequest } from '../../models/pedido';
 import {
   MaterialCompleto,
   Optimizacion,
@@ -232,6 +232,27 @@ export class Planificador implements OnInit {
       }
     }
     return lista;
+  }
+
+  protected contieneId(lista: { id: number }[], id: number): boolean {
+    for (const item of lista) {
+      if (item.id === id) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  protected fueraDelCatalogo(material: Material): boolean {
+    if (this.tableros().length === 0) {
+      return false;
+    }
+    for (const tablero of this.tableros()) {
+      if (esDelMaterial(tablero, material)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   protected async cambiarTablero(
@@ -938,27 +959,12 @@ export class Planificador implements OnInit {
   private async cargarProyecto(id: number): Promise<void> {
     this.empezar();
     try {
-      const tableros = await firstValueFrom(this.catalogoService.obtenerTableros());
+      const opcionesCatalogo = await firstValueFrom(this.catalogoService.obtenerOpciones());
       const respuesta = await firstValueFrom(this.proyectosService.obtenerProyecto(id));
       const proyecto = respuesta.data;
 
       const materiales: Material[] = [];
       for (const tableroProyecto of proyecto.tableros) {
-        let delCatalogo: TableroCompleto | undefined = undefined;
-        for (const tablero of tableros) {
-          if (
-            tablero.tipoTableroId === tableroProyecto.tipoTableroId &&
-            tablero.acabadoId === tableroProyecto.acabadoId &&
-            tablero.grosorId === tableroProyecto.grosorId
-          ) {
-            delCatalogo = tablero;
-            break;
-          }
-        }
-        if (!delCatalogo) {
-          continue;
-        }
-
         const opciones = await firstValueFrom(
           this.optimizacionesService.obtenerDeTablero(tableroProyecto.id!),
         );
@@ -977,14 +983,7 @@ export class Planificador implements OnInit {
           }
         }
         materiales.push({
-          id: tableroProyecto.id,
-          tipoTableroId: tableroProyecto.tipoTableroId,
-          acabadoId: tableroProyecto.acabadoId,
-          grosorId: tableroProyecto.grosorId,
-          tipoTablero: delCatalogo.tipoTablero,
-          acabado: delCatalogo.acabado,
-          grosor: delCatalogo.grosor,
-          piezas: tableroProyecto.piezas,
+          ...completarMaterial(tableroProyecto, opcionesCatalogo),
           optimizaciones: opciones.data,
           errorCalculo: '',
           tableroVisible: 0,

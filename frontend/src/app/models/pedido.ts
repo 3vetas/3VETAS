@@ -150,7 +150,7 @@ export function completarPedido(pedido: Pedido, datos: DatosPedido): PedidoCompl
   };
 }
 
-function completarMaterial(
+export function completarMaterial(
   material: TableroProyecto,
   opciones: OpcionesCatalogo,
 ): MaterialCompleto {
