@@ -134,11 +134,7 @@
 
     <div class="acciones acciones--derecha">
       <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
-      <button
-        class="boton boton--primario"
-        type="submit"
-        [disabled]="tableroForm().submitting()"
-      >
+      <button class="boton boton--primario" type="submit" [disabled]="tableroForm().submitting()">
         Guardar tablero
       </button>
     </div>
@@ -147,6 +143,8 @@
 
 @if (cargando()) {
   <p class="seccion__vacio">Cargando el catálogo…</p>
+} @else if (errorCarga()) {
+  <p class="aviso aviso--error">No se ha podido cargar el catálogo. Inténtalo más tarde.</p>
 } @else if (tableros().length === 0) {
   <p class="seccion__vacio">Todavía no hay tableros en el catálogo.</p>
 } @else {
@@ -167,7 +165,8 @@
         @for (grupo of grupos(); track grupo.tipoId) {
           <tr>
             <td>
-              <strong>{{ grupo.nombre }}</strong><br />
+              <strong>{{ grupo.nombre }}</strong
+              ><br />
               <span class="texto-secundario gestion__referencia">{{ grupo.descripcion }}</span>
             </td>
             <td>
@@ -182,7 +181,11 @@
                 }
               </span>
             </td>
-            <td>desde {{ euros.format(grupo.precioDesde) }}<br /><span class="texto-secundario">+ IVA</span></td>
+            <td>
+              desde {{ euros.format(grupo.precioDesde) }}<br /><span class="texto-secundario"
+                >+ IVA</span
+              >
+            </td>
             <td>
               <span class="gestion__chips">
                 @for (acabado of grupo.acabados; track acabado) {
@@ -190,10 +193,20 @@
                 }
               </span>
             </td>
-            <td [class.gestion__sin-stock]="grupo.stock === 0">{{ grupo.stock }} uds</td>
+            <td [class.gestion__sin-stock]="grupo.stock === 0">
+              {{ grupo.stock }} {{ grupo.stock === 1 ? 'ud' : 'uds' }}
+            </td>
             <td class="tabla__accion">
-              <button class="boton boton--secundario" type="button" (click)="abrirGrupo(grupo.tipoId)">
-                {{ estaAbierto(grupo.tipoId) ? 'Ocultar' : 'Ver tableros (' + grupo.tableros.length + ')' }}
+              <button
+                class="boton boton--secundario"
+                type="button"
+                (click)="abrirGrupo(grupo.tipoId)"
+              >
+                {{
+                  estaAbierto(grupo.tipoId)
+                    ? 'Ocultar'
+                    : 'Ver tableros (' + grupo.tableros.length + ')'
+                }}
               </button>
             </td>
           </tr>
@@ -213,7 +226,7 @@
                     <span class="texto-secundario">(inactivo)</span>
                   }
                 </td>
-                <td>{{ tablero.stockActual }} uds</td>
+                <td>{{ tablero.stockActual }} {{ tablero.stockActual === 1 ? 'ud' : 'uds' }}</td>
                 <td class="tabla__accion">
                   @if (esAdmin()) {
                     <button class="boton boton--secundario" type="button" (click)="editar(tablero)">

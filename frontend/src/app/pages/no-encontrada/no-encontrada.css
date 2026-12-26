@@ -6,11 +6,11 @@
 
 .no-encontrada__imagen {
   position: absolute;
-  inset:0;
+  inset: 0;
   height: 80%;
   background-image: url('/logos/logo-3vetas-isotopo-fondo.svg');
   background-repeat: no-repeat;
   background-position: center;
   pointer-events: none;
-  opacity: .50;
+  opacity: 0.5;
 }

@@ -4,10 +4,14 @@ import { catchError, map, Observable, of } from 'rxjs';
 
 import { ApiResponse } from '../models/api';
 import { LoginResponse, RegistroRequest, Usuario } from '../models/usuario';
+import { CarritoService } from './carrito';
+
+const CLAVE_USUARIO = 'usuario';
 
 @Service()
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly carritoService = inject(CarritoService);
 
   readonly usuario = signal<Usuario | null>(null);
   readonly aviso = signal('');
@@ -60,7 +64,7 @@ export class AuthService {
     }
     return this.http.get<ApiResponse<Usuario>>('/api/usuarios/me').pipe(
       map((respuesta) => {
-        this.usuario.set(respuesta.data);
+        this.guardarUsuario(respuesta.data);
         return respuesta.data;
       }),
       catchError(() => {
@@ -68,6 +72,16 @@ export class AuthService {
         return of(null);
       }),
     );
+  }
+
+  guardarUsuario(usuario: Usuario): void {
+    const anterior = sessionStorage.getItem(CLAVE_USUARIO);
+    if (anterior !== null && anterior !== String(usuario.id)) {
+      this.carritoService.vaciar();
+      sessionStorage.removeItem('planificador');
+    }
+    sessionStorage.setItem(CLAVE_USUARIO, String(usuario.id));
+    this.usuario.set(usuario);
   }
 
   sesionCaducada(): void {

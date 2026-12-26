@@ -4,6 +4,7 @@ import { form, FormField, FormRoot, maxLength, pattern, required } from '@angula
 import { firstValueFrom } from 'rxjs';
 
 import { Direccion, DireccionRequest } from '../../models/usuario';
+import { mensajeDeError } from '../../services/errores';
 import { UsuariosService } from '../../services/usuarios';
 
 @Component({
@@ -17,6 +18,7 @@ export class MisDirecciones implements OnInit {
 
   protected readonly direcciones = signal<Direccion[]>([]);
   protected readonly cargando = signal(true);
+  protected readonly errorCarga = signal(false);
   protected readonly errorApi = signal('');
 
   protected readonly formularioAbierto = signal(false);
@@ -28,20 +30,24 @@ export class MisDirecciones implements OnInit {
     this.datos,
     (d) => {
       required(d.direccion, { message: 'Escribe la dirección.' });
+      pattern(d.direccion, /\S/, { message: 'Escribe la dirección.' });
       maxLength(d.direccion, 255, {
         message: 'La dirección no puede tener más de 255 caracteres.',
       });
       required(d.cp, { message: 'Escribe el código postal.' });
       pattern(d.cp, /^[0-9]{5}$/, { message: 'El código postal tiene que tener 5 números.' });
       required(d.municipio, { message: 'Escribe el municipio.' });
+      pattern(d.municipio, /\S/, { message: 'Escribe el municipio.' });
       maxLength(d.municipio, 120, {
         message: 'El municipio no puede tener más de 120 caracteres.',
       });
       required(d.provincia, { message: 'Escribe la provincia.' });
+      pattern(d.provincia, /\S/, { message: 'Escribe la provincia.' });
       maxLength(d.provincia, 120, {
         message: 'La provincia no puede tener más de 120 caracteres.',
       });
       required(d.pais, { message: 'Escribe el país.' });
+      pattern(d.pais, /\S/, { message: 'Escribe el país.' });
       maxLength(d.pais, 120, { message: 'El país no puede tener más de 120 caracteres.' });
     },
     {
@@ -86,6 +92,7 @@ export class MisDirecciones implements OnInit {
   }
 
   protected cancelar(): void {
+    this.errorApi.set('');
     this.formularioAbierto.set(false);
     this.editandoId.set(null);
   }
@@ -97,6 +104,9 @@ export class MisDirecciones implements OnInit {
     this.errorApi.set('');
     try {
       await firstValueFrom(this.usuariosService.borrarDireccion(direccion.id));
+      if (this.editandoId() === direccion.id) {
+        this.cancelar();
+      }
       this.cargar();
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 409) {
@@ -137,9 +147,16 @@ export class MisDirecciones implements OnInit {
   }
 
   private cargar(): void {
-    this.usuariosService.obtenerMisDirecciones().subscribe((direcciones) => {
-      this.direcciones.set(direcciones);
-      this.cargando.set(false);
+    this.usuariosService.obtenerMisDirecciones().subscribe({
+      next: (direcciones) => {
+        this.direcciones.set(direcciones);
+        this.errorCarga.set(false);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.errorCarga.set(true);
+        this.cargando.set(false);
+      },
     });
   }
 }
@@ -153,11 +170,4 @@ function direccionVacia(): DireccionRequest {
     provincia: '',
     pais: 'España',
   };
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

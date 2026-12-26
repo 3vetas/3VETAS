@@ -2,7 +2,6 @@
     PRODUCTOS - CATÁLOGO
    ========================================================== */
 
-
 /* ==========================================================
     CABECERA
    ========================================================== */
@@ -50,17 +49,16 @@
   line-height: var(--linea-texto);
 }
 
-
 /* ==========================================================
     LAYOUT GENERAL
    ========================================================== */
 
 .productos__contenido {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: var(--espacio-lg);
-    padding: var(--espacio-lg);
-    align-items: start;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--espacio-lg);
+  padding: var(--espacio-lg);
+  align-items: start;
 }
 
 /* ==========================================================
@@ -206,12 +204,11 @@
   background: var(--color-blanco);
   border: 1px solid var(--oliva-20);
   border-radius: var(--radio-md);
-  transition:
-    box-shadow var(--transicion-rapida);
+  transition: box-shadow var(--transicion-rapida);
 }
 
 .tarjeta-tablero:hover {
-  box-shadow: var(--sombra-media);;
+  box-shadow: var(--sombra-media);
 }
 
 .tarjeta-tablero__imagen {
@@ -367,8 +364,7 @@
   flex-direction: row;
   gap: var(--espacio-xs);
   align-items: stretch;
-  margin:
-      0 var(--espacio-sm) var(--espacio-sm);
+  margin: 0 var(--espacio-sm) var(--espacio-sm);
 }
 
 .tarjeta-tablero .boton--icono {
@@ -440,20 +436,16 @@
    ========================================================== */
 
 @media (max-width: 992px) {
-
   .productos__contenido {
     grid-template-columns: 1fr;
   }
 
   .catalogo__lista {
-    grid-template-columns:
-      repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
-
 }
 
 @media (max-width: 576px) {
-
   .productos__cabecera,
   .productos__contenido {
     padding: var(--espacio-sm);
@@ -466,5 +458,4 @@
   .paginacion {
     justify-content: center;
   }
-
 }

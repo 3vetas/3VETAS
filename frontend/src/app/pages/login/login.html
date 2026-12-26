@@ -47,7 +47,9 @@
           <div class="campo">
             <div class="acceso-etiqueta">
               <label class="campo__etiqueta" for="login-contrasena">Contraseña</label>
-              <a class="acceso-enlace" routerLink="/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
+              <a class="acceso-enlace" routerLink="/recuperar-contrasena"
+                >¿Olvidaste tu contraseña?</a
+              >
             </div>
             <div class="acceso-clave acceso-clave--icono">
               <span class="acceso-clave__icono" aria-hidden="true">⚿</span>
@@ -77,7 +79,7 @@
           <button
             class="boton boton--primario boton--bloque"
             type="submit"
-            [disabled]="loginForm().submitting()"
+            [disabled]="loginForm().submitting() || paso() === 'codigo'"
           >
             Iniciar sesión →
           </button>
@@ -92,7 +94,8 @@
           </div>
           <p class="acceso-tarjeta__texto">
             Hemos enviado un código numérico temporal a
-            <strong>{{ loginForm.correo().value() }}</strong>.
+            <strong>{{ loginForm.correo().value() }}</strong
+            >.
           </p>
           <form class="formulario" [formRoot]="codigoForm">
             <div class="acceso-codigo">
@@ -138,7 +141,9 @@
               >
                 ⛉ Confirmar código y entrar
               </button>
-              <button class="boton boton--secundario" type="button" (click)="volver()">Volver</button>
+              <button class="boton boton--secundario" type="button" (click)="volver()">
+                Volver
+              </button>
             </div>
           </form>
         </article>

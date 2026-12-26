@@ -1,11 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { COSTE_CORTE, IVA, numeroPedido } from '../../models/pedido';
+import { COSTE_CORTE, numeroPedido, PORCENTAJE_IVA } from '../../models/pedido';
 import { Direccion } from '../../models/usuario';
 import { CarritoService } from '../../services/carrito';
+import { mensajeDeError } from '../../services/errores';
 import { PedidosService } from '../../services/pedidos';
 import { UsuariosService } from '../../services/usuarios';
 
@@ -22,9 +22,14 @@ export class Carrito implements OnInit {
 
   protected readonly lineas = this.carritoService.lineas;
 
-  protected readonly pasos = ['Carrito & verificación', 'Entrega taller', 'Facturación', 'Solicitud'];
+  protected readonly pasos = [
+    'Carrito & verificación',
+    'Entrega taller',
+    'Facturación',
+    'Solicitud',
+  ];
   protected readonly textosBoton = [
-    'Enviar solicitud al taller',
+    'Continuar a la entrega',
     'Continuar a facturación',
     'Revisar la solicitud',
   ];
@@ -47,18 +52,18 @@ export class Carrito implements OnInit {
   });
 
   protected readonly eficienciaGlobal = computed(() => {
-    let suma = 0;
-    let cuantos = 0;
+    let utilizada = 0;
+    let total = 0;
     for (const linea of this.lineas()) {
       for (const tablero of linea.detalle ?? []) {
-        suma = suma + tablero.eficiencia;
-        cuantos = cuantos + 1;
+        utilizada = utilizada + tablero.superficieUtilizada;
+        total = total + tablero.superficieUtilizada + tablero.superficieDesperdiciada;
       }
     }
-    if (cuantos === 0) {
+    if (total === 0) {
       return 0;
     }
-    return suma / cuantos;
+    return (utilizada / total) * 100;
   });
 
   protected readonly enviando = signal(false);
@@ -66,6 +71,7 @@ export class Carrito implements OnInit {
   // Números de los pedidos creados en el último envío, por ejemplo «#0012».
   protected readonly pedidosCreados = signal<string[]>([]);
 
+  protected readonly errorDirecciones = signal(false);
   protected readonly direccionesEnvio = signal<Direccion[]>([]);
   protected readonly direccionesFacturacion = signal<Direccion[]>([]);
   protected readonly direccionEnvioId = signal<number | null>(null);
@@ -82,9 +88,14 @@ export class Carrito implements OnInit {
 
   protected readonly baseImponible = computed(() => this.totalMaterial() + this.costeCorte());
 
-  protected readonly importeIva = computed(
-    () => Math.round(this.baseImponible() * IVA * 100) / 100,
-  );
+  protected readonly importeIva = computed(() => {
+    let centimos = 0;
+    for (const linea of this.lineas()) {
+      const base = Math.round((linea.precioEstimado + COSTE_CORTE) * 100);
+      centimos = centimos + Math.round((base * PORCENTAJE_IVA) / 100);
+    }
+    return centimos / 100;
+  });
 
   protected readonly total = computed(() => this.baseImponible() + this.importeIva());
 
@@ -92,25 +103,30 @@ export class Carrito implements OnInit {
   protected readonly decimales = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 
   ngOnInit(): void {
-    this.usuariosService.obtenerMisDirecciones().subscribe((direcciones) => {
-      const envio: Direccion[] = [];
-      const facturacion: Direccion[] = [];
-      for (const direccion of direcciones) {
-        if (direccion.tipo === 'envio') {
-          envio.push(direccion);
-        } else {
-          facturacion.push(direccion);
+    this.usuariosService.obtenerMisDirecciones().subscribe({
+      next: (direcciones) => {
+        const envio: Direccion[] = [];
+        const facturacion: Direccion[] = [];
+        for (const direccion of direcciones) {
+          if (direccion.tipo === 'envio') {
+            envio.push(direccion);
+          } else {
+            facturacion.push(direccion);
+          }
         }
-      }
-      this.direccionesEnvio.set(envio);
-      this.direccionesFacturacion.set(facturacion);
+        this.direccionesEnvio.set(envio);
+        this.direccionesFacturacion.set(facturacion);
 
-      if (envio.length > 0) {
-        this.direccionEnvioId.set(envio[0].id);
-      }
-      if (facturacion.length > 0) {
-        this.direccionFacturacionId.set(facturacion[0].id);
-      }
+        if (envio.length > 0) {
+          this.direccionEnvioId.set(envio[0].id);
+        }
+        if (facturacion.length > 0) {
+          this.direccionFacturacionId.set(facturacion[0].id);
+        }
+      },
+      error: () => {
+        this.errorDirecciones.set(true);
+      },
     });
   }
 
@@ -189,6 +205,7 @@ export class Carrito implements OnInit {
         );
         this.pedidosCreados.set([...this.pedidosCreados(), numeroPedido(respuesta.data)]);
         this.carritoService.quitar(linea.proyectoId);
+        this.carritoService.cerrarEnPlanificador(linea.proyectoId);
       } catch (error) {
         this.errorEnvio.set(
           'No se ha podido enviar «' + linea.nombre + '»: ' + mensajeDeError(error),
@@ -199,11 +216,4 @@ export class Carrito implements OnInit {
 
     this.enviando.set(false);
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

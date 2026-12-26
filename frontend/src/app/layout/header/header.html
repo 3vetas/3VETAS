@@ -19,33 +19,39 @@
       }
     </ul>
   </nav>
-  <span class="cabecera__separador" aria-hidden="true"></span>
-  <a
-    class="cabecera__carrito"
-    routerLink="/carrito"
-    routerLinkActive="cabecera__carrito--activo"
-    [attr.aria-label]="'Carrito, ' + lineas().length + ' proyectos'"
-  >
-    <svg class="cabecera__icono" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      <path
-        d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <circle cx="9" cy="19" r="1.5" fill="currentColor" />
-      <circle cx="17" cy="19" r="1.5" fill="currentColor" />
-    </svg>
-    @if (lineas().length > 0) {
-      <span class="cabecera__contador">{{ lineas().length }}</span>
-    }
-  </a>
+  @if (puedeComprar()) {
+    <span class="cabecera__separador" aria-hidden="true"></span>
+    <a
+      class="cabecera__carrito"
+      routerLink="/carrito"
+      routerLinkActive="cabecera__carrito--activo"
+      [attr.aria-label]="
+        'Carrito, ' + lineas().length + (lineas().length === 1 ? ' proyecto' : ' proyectos')
+      "
+    >
+      <svg class="cabecera__icono" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path
+          d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="9" cy="19" r="1.5" fill="currentColor" />
+        <circle cx="17" cy="19" r="1.5" fill="currentColor" />
+      </svg>
+      @if (lineas().length > 0) {
+        <span class="cabecera__contador">{{ lineas().length }}</span>
+      }
+    </a>
+  }
   <span class="cabecera__separador" aria-hidden="true"></span>
   @if (usuario(); as usuario) {
     <a class="cabecera__area" [routerLink]="rutaArea()">
-      <span class="cabecera__nombre">{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</span>
+      <span class="cabecera__nombre"
+        >{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</span
+      >
       <span class="cabecera__rol">{{ textoArea() }}</span>
     </a>
   } @else {

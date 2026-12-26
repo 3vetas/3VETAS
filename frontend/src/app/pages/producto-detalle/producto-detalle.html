@@ -2,6 +2,8 @@
   <p class="seccion__vacio">Cargando el tablero…</p>
 } @else if (sinSesion()) {
   <p class="aviso"><a routerLink="/login">Inicia sesión</a> para ver los tableros del catálogo.</p>
+} @else if (errorCarga()) {
+  <p class="aviso aviso--error">No se ha podido cargar el catálogo. Inténtalo más tarde.</p>
 } @else if (tablero(); as tablero) {
   <div class="ficha-barra">
     <nav class="migas" aria-label="Ruta de navegación">
@@ -9,11 +11,13 @@
       <span>›</span>
       <a routerLink="/productos">Catálogo de tableros</a>
       <span>›</span>
-      <span class="migas__actual">{{ tablero.descripcion }}</span>
+      <span class="migas__actual">{{ titulo(tablero) }}</span>
     </nav>
     <div class="ficha-barra__datos">
       @if (tablero.stockActual > 0) {
-        <span class="ficha-barra__stock">● Stock central Zumarraga: {{ tablero.stockActual }} ud.</span>
+        <span class="ficha-barra__stock"
+          >● Stock central Zumarraga: {{ tablero.stockActual }} ud.</span
+        >
       } @else {
         <span class="ficha-barra__stock ficha-barra__stock--agotado">● Sin stock</span>
       }
@@ -73,21 +77,23 @@
             [class.ficha__miniatura--actual]="vista() === 'color' || !imagen(tablero)"
             (click)="vista.set('color')"
           >
-            <span class="ficha__miniatura-color" [style.background-color]="tablero.acabado.colorBase"></span>
+            <span
+              class="ficha__miniatura-color"
+              [style.background-color]="tablero.acabado.colorBase"
+            ></span>
             <span>Color {{ tablero.acabado.nombre }}</span>
           </button>
         </div>
       </div>
 
       <div class="ficha__datos">
-        <p class="ficha__marca">
-          {{ tablero.acabado.fabricante }} · {{ tablero.acabado.familia }}
-        </p>
-        <h1 class="ficha__nombre">{{ tablero.descripcion }}</h1>
+        <p class="ficha__marca">{{ tablero.acabado.fabricante }} · {{ tablero.acabado.familia }}</p>
+        <h1 class="ficha__nombre">{{ titulo(tablero) }}</h1>
         <p class="ficha__descripcion">{{ tablero.tipoTablero.descripcion }}</p>
 
         <h2 class="ficha__subtitulo">
-          Grosor del tablero <span class="texto-secundario">({{ tablero.grosor.espesorMm }} mm)</span>
+          Grosor del tablero
+          <span class="texto-secundario">({{ tablero.grosor.espesorMm }} mm)</span>
         </h2>
         <ul class="ficha__grosores">
           @for (opcion of grosores(); track opcion.grosor.id) {
@@ -107,7 +113,8 @@
         <h2 class="ficha__subtitulo">
           Tamaño de tablero
           <span class="etiqueta">
-            {{ formatos().length }} {{ formatos().length === 1 ? 'formato' : 'formatos de fábrica' }}
+            {{ formatos().length }}
+            {{ formatos().length === 1 ? 'formato' : 'formatos de fábrica' }}
           </span>
         </h2>
         <ul class="ficha__formatos">
@@ -144,15 +151,16 @@
           }
         </ul>
         <p class="ficha__nota">
-          ⓘ <strong>Nota técnica de suministro:</strong> la disponibilidad de medidas cambia según el
-          tablero. Algunos materiales tienen un único formato de fábrica y otros varios, para
+          ⓘ <strong>Nota técnica de suministro:</strong> la disponibilidad de medidas cambia según
+          el tablero. Algunos materiales tienen un único formato de fábrica y otros varios, para
           aprovechar mejor el despiece y reducir mermas en el taller.
         </p>
 
         <h2 class="ficha__subtitulo">
           Acabado / revestimiento
           <span class="etiqueta">
-            {{ acabados().length }} {{ acabados().length === 1 ? 'opción' : 'opciones disponibles' }}
+            {{ acabados().length }}
+            {{ acabados().length === 1 ? 'opción' : 'opciones disponibles' }}
           </span>
         </h2>
         <ul class="ficha__acabados">
@@ -164,9 +172,13 @@
                 [attr.aria-current]="opcion.tableroId === tablero.id ? 'page' : null"
                 [routerLink]="['/productos', opcion.tableroId]"
               >
-                <span class="ficha__muestra" [style.background-color]="opcion.acabado.colorBase"></span>
+                <span
+                  class="ficha__muestra"
+                  [style.background-color]="opcion.acabado.colorBase"
+                ></span>
                 <span>
-                  <strong>{{ opcion.acabado.nombre }}</strong><br />
+                  <strong>{{ opcion.acabado.nombre }}</strong
+                  ><br />
                   <span class="texto-secundario">{{ opcion.acabado.familia }}</span>
                 </span>
               </a>
@@ -188,16 +200,28 @@
               + 21 % IVA calculado al finalizar
             </p>
           </div>
-          <div class="ficha__cantidad">
-            <div class="ficha__contador">
-              <button type="button" aria-label="Un tablero menos" (click)="cambiarCantidad(-1)">−</button>
-              <span aria-live="polite">{{ cantidad() }}</span>
-              <button type="button" aria-label="Un tablero más" (click)="cambiarCantidad(1)">+</button>
+          @if (puedeComprar()) {
+            <div class="ficha__cantidad">
+              <div class="ficha__contador">
+                <button type="button" aria-label="Un tablero menos" (click)="cambiarCantidad(-1)">
+                  −
+                </button>
+                <span aria-live="polite">{{ cantidad() }}</span>
+                <button
+                  type="button"
+                  aria-label="Un tablero más"
+                  [disabled]="cantidad() >= 50 || cantidad() >= tablero.stockActual"
+                  (click)="cambiarCantidad(1)"
+                >
+                  +
+                </button>
+              </div>
+              <span class="texto-secundario">
+                {{ cantidad() === 1 ? 'tablero' : 'tableros' }} ·
+                {{ euros.format(tablero.precioTablero * cantidad()) }}
+              </span>
             </div>
-            <span class="texto-secundario">
-              {{ cantidad() === 1 ? 'tablero' : 'tableros' }} · {{ euros.format(tablero.precioTablero * cantidad()) }}
-            </span>
-          </div>
+          }
           <a
             class="boton boton--primario boton--bloque"
             routerLink="/planificador"
@@ -205,14 +229,16 @@
           >
             ✂ Configurar piezas y cortes a medida
           </a>
-          <button
-            class="boton boton--secundario boton--bloque"
-            type="button"
-            [disabled]="comprando()"
-            (click)="comprarEntero(tablero)"
-          >
-            {{ comprando() ? 'Preparando el pedido…' : '🛒 Comprar tablero completo sin cortar' }}
-          </button>
+          @if (puedeComprar()) {
+            <button
+              class="boton boton--secundario boton--bloque"
+              type="button"
+              [disabled]="comprando() || tablero.stockActual === 0"
+              (click)="comprarEntero(tablero)"
+            >
+              {{ comprando() ? 'Preparando el pedido…' : '🛒 Comprar tablero completo sin cortar' }}
+            </button>
+          }
           @if (errorCompra()) {
             <p class="aviso aviso--error">{{ errorCompra() }}</p>
           }
