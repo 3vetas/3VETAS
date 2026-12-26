@@ -158,7 +158,7 @@ En el frontend, desde `frontend`:
 npm test
 ```
 
-El script está configurado con el ejecutor de pruebas de Angular y Vitest. Actualmente no hay archivos de pruebas frontend en el repositorio. Estos comandos describen cómo solicitar las pruebas; no implican que se hayan ejecutado o superado.
+El script está configurado con el ejecutor de pruebas de Angular y Vitest. El frontend contiene pruebas de servicios, guards, interceptor, componentes y páginas. Estos comandos describen cómo solicitar las pruebas; no implican que se hayan ejecutado o superado.
 
 ## 13. Despliegue en producción
 
