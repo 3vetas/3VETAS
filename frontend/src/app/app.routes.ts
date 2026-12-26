@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { invitadoGuard, sesionGuard, tallerGuard } from './guards/auth';
+import { clienteGuard, invitadoGuard, sesionGuard, tallerGuard } from './guards/auth';
 import { Admin } from './pages/admin/admin';
 import { Carrito } from './pages/carrito/carrito';
 import { Inicio } from './pages/inicio/inicio';
@@ -35,13 +35,13 @@ export const routes: Routes = [
     path: 'carrito',
     component: Carrito,
     title: 'Carrito · 3Vetas',
-    canActivate: [sesionGuard],
+    canActivate: [clienteGuard],
   },
   {
     path: 'pedidos',
     component: Pedidos,
     title: 'Mis pedidos · 3Vetas',
-    canActivate: [sesionGuard],
+    canActivate: [clienteGuard],
   },
   {
     path: 'pedido/:id',

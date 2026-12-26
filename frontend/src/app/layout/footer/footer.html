@@ -16,7 +16,9 @@
       <ul class="pie__lista">
         <li><a routerLink="/productos">Catálogo de maderas</a></li>
         <li><a routerLink="/planificador">Optimizador de despiece</a></li>
-        <li><a routerLink="/carrito">Carrito y solicitud</a></li>
+        @if (puedeComprar()) {
+          <li><a routerLink="/carrito">Carrito y solicitud</a></li>
+        }
       </ul>
     </section>
 

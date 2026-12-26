@@ -570,17 +570,21 @@
         @if (avisoCarrito()) {
           <p class="aviso">{{ avisoCarrito() }}</p>
         }
-        <button
-          class="boton boton--primario"
-          type="button"
-          [disabled]="!puedeIrAlCarrito() || ocupado()"
-          (click)="anadirAlCarrito()"
-        >
-          🛒 Confirmar y añadir proyecto completo
-          @if (total) {
-            ({{ euros.format(total.precio) }})
-          }
-        </button>
+        @if (usuario() && !esCliente()) {
+          <p class="plan-resumen__detalle">Solo los clientes pueden enviar pedidos al taller.</p>
+        } @else {
+          <button
+            class="boton boton--primario"
+            type="button"
+            [disabled]="!puedeIrAlCarrito() || ocupado()"
+            (click)="anadirAlCarrito()"
+          >
+            🛒 Confirmar y añadir proyecto completo
+            @if (total) {
+              ({{ euros.format(total.precio) }})
+            }
+          </button>
+        }
         <button
           class="plan-enlace"
           type="button"
@@ -589,11 +593,11 @@
         >
           Empezar otro proyecto
         </button>
-        @if (proyectoId() !== null && !proyectoForm.nombre().valid()) {
+        @if (esCliente() && proyectoId() !== null && !proyectoForm.nombre().valid()) {
           <p class="plan-resumen__detalle">
             Para añadirlo al carrito, ponle un nombre al proyecto.
           </p>
-        } @else if (proyectoId() !== null && !puedeIrAlCarrito()) {
+        } @else if (esCliente() && proyectoId() !== null && !puedeIrAlCarrito()) {
           <p class="plan-resumen__detalle">
             Para añadirlo al carrito, todos los tableros necesitan piezas y una propuesta.
           </p>

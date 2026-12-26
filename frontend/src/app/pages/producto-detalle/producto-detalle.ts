@@ -133,6 +133,11 @@ export class ProductoDetalle {
     return 'Formato ampliado';
   }
 
+  protected puedeComprar(): boolean {
+    const usuario = this.usuario();
+    return !usuario || usuario.rol.nombre === 'USUARIO';
+  }
+
   protected cambiarCantidad(cambio: number): void {
     const tablero = this.tablero();
     const nueva = this.cantidad() + cambio;

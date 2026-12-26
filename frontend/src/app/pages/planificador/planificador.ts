@@ -428,6 +428,10 @@ export class Planificador implements OnInit {
     return this.proyectoForm.nombre().valid();
   }
 
+  protected esCliente(): boolean {
+    return this.usuario()?.rol.nombre === 'USUARIO';
+  }
+
   // La API solo acepta el pedido con una propuesta elegida por cada tablero del proyecto.
   protected puedeIrAlCarrito(): boolean {
     if (this.proyectoId() === null || this.materiales().length === 0) {

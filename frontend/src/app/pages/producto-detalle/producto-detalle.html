@@ -200,26 +200,28 @@
               + 21 % IVA calculado al finalizar
             </p>
           </div>
-          <div class="ficha__cantidad">
-            <div class="ficha__contador">
-              <button type="button" aria-label="Un tablero menos" (click)="cambiarCantidad(-1)">
-                −
-              </button>
-              <span aria-live="polite">{{ cantidad() }}</span>
-              <button
-                type="button"
-                aria-label="Un tablero más"
-                [disabled]="cantidad() >= 50 || cantidad() >= tablero.stockActual"
-                (click)="cambiarCantidad(1)"
-              >
-                +
-              </button>
+          @if (puedeComprar()) {
+            <div class="ficha__cantidad">
+              <div class="ficha__contador">
+                <button type="button" aria-label="Un tablero menos" (click)="cambiarCantidad(-1)">
+                  −
+                </button>
+                <span aria-live="polite">{{ cantidad() }}</span>
+                <button
+                  type="button"
+                  aria-label="Un tablero más"
+                  [disabled]="cantidad() >= 50 || cantidad() >= tablero.stockActual"
+                  (click)="cambiarCantidad(1)"
+                >
+                  +
+                </button>
+              </div>
+              <span class="texto-secundario">
+                {{ cantidad() === 1 ? 'tablero' : 'tableros' }} ·
+                {{ euros.format(tablero.precioTablero * cantidad()) }}
+              </span>
             </div>
-            <span class="texto-secundario">
-              {{ cantidad() === 1 ? 'tablero' : 'tableros' }} ·
-              {{ euros.format(tablero.precioTablero * cantidad()) }}
-            </span>
-          </div>
+          }
           <a
             class="boton boton--primario boton--bloque"
             routerLink="/planificador"
@@ -227,14 +229,16 @@
           >
             ✂ Configurar piezas y cortes a medida
           </a>
-          <button
-            class="boton boton--secundario boton--bloque"
-            type="button"
-            [disabled]="comprando() || tablero.stockActual === 0"
-            (click)="comprarEntero(tablero)"
-          >
-            {{ comprando() ? 'Preparando el pedido…' : '🛒 Comprar tablero completo sin cortar' }}
-          </button>
+          @if (puedeComprar()) {
+            <button
+              class="boton boton--secundario boton--bloque"
+              type="button"
+              [disabled]="comprando() || tablero.stockActual === 0"
+              (click)="comprarEntero(tablero)"
+            >
+              {{ comprando() ? 'Preparando el pedido…' : '🛒 Comprar tablero completo sin cortar' }}
+            </button>
+          }
           @if (errorCompra()) {
             <p class="aviso aviso--error">{{ errorCompra() }}</p>
           }

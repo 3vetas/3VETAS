@@ -4,7 +4,7 @@ import { map } from 'rxjs';
 
 import { AuthService } from '../services/auth';
 
-// Para las páginas que necesitan la sesión iniciada: carrito y pedidos.
+// Para las páginas que necesitan la sesión iniciada: el detalle de un pedido.
 export const sesionGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
@@ -15,6 +15,23 @@ export const sesionGuard: CanActivateFn = () => {
         return true;
       }
       return router.parseUrl('/login');
+    }),
+  );
+};
+
+export const clienteGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return authService.comprobarSesion().pipe(
+    map((usuario) => {
+      if (!usuario) {
+        return router.parseUrl('/login');
+      }
+      if (usuario.rol.nombre === 'USUARIO') {
+        return true;
+      }
+      return router.parseUrl('/admin');
     }),
   );
 };
