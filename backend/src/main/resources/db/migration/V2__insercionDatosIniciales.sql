@@ -288,7 +288,7 @@ INSERT INTO DISTRIBUCION_PIEZAS (ID, ID_unidad_tablero, ID_pieza, numero_unidad,
 
 -- 6. Insertar los pedidos y su historial de estados.
 INSERT INTO PEDIDOS (ID, ID_persona, ID_proyecto, ID_direccion_envio, ID_direccion_facturacion, estado, coste_corte, base_imponible, descuento, importe_iva, importe_final, fecha_pedido, fecha_actualizacion) VALUES
-  (2, 1, 102, 11, 12, 'enviado', 10.00, 127.00, 0.00, 26.67, 153.67, '2026-09-15 12:00:00', '2026-09-20 11:00:00'),
+  (2, 1, 102, 11, 12, 'entregado', 10.00, 127.00, 0.00, 26.67, 153.67, '2026-09-15 12:00:00', '2026-09-20 11:00:00'),
   (4, 1, 104, 11, 12, 'en_produccion', 10.00, 87.00, 0.00, 18.27, 105.27, '2026-10-20 10:15:00', '2026-10-27 08:30:00'),
   (7, 1, 107, 11, 12, 'rechazado', 10.00, 44.00, 0.00, 9.24, 53.24, '2026-10-29 18:40:00', '2026-10-30 09:05:00'),
   (8, 2, 108, 21, 22, 'pendiente', 10.00, 99.00, 0.00, 20.79, 119.79, '2026-11-01 17:25:00', '2026-11-01 17:25:00'),
@@ -306,7 +306,7 @@ INSERT INTO PEDIDO_ESTADOS (ID, ID_pedido, estado, comentario, ID_usuario, fecha
   (21, 2, 'aceptado', NULL, 3, '2026-09-15 12:00:00'),
   (22, 2, 'en_produccion', NULL, 3, '2026-09-17 08:00:00'),
   (23, 2, 'finalizado', NULL, 3, '2026-09-18 13:30:00'),
-  (24, 2, 'enviado', NULL, 3, '2026-09-20 11:00:00'),
+  (24, 2, 'entregado', NULL, 3, '2026-09-20 11:00:00'),
   (41, 4, 'aceptado', NULL, 3, '2026-10-20 10:15:00'),
   (42, 4, 'en_produccion', NULL, 3, '2026-10-27 08:30:00'),
   (71, 7, 'pendiente', NULL, 3, '2026-10-29 18:40:00'),
