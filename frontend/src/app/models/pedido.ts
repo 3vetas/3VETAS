@@ -1,4 +1,4 @@
-import { Formato, TableroCompleto } from './catalogo';
+import { Formato, OpcionesCatalogo, TableroCompleto } from './catalogo';
 import {
   MaterialCompleto,
   Optimizacion,
@@ -29,7 +29,7 @@ export const NOMBRES_ESTADO: Record<EstadoPedido, string> = {
 };
 
 export const COSTE_CORTE = 10;
-export const IVA = 0.21;
+export const PORCENTAJE_IVA = 21;
 export const PLAZO_MODIFICACION_HORAS = 2;
 
 export interface Proyecto {
@@ -122,6 +122,7 @@ export interface DatosPedido {
   proyectos: Proyecto[];
   optimizaciones: Optimizacion[];
   tableros: TableroCompleto[];
+  opciones: OpcionesCatalogo;
 }
 
 export function completarPedido(pedido: Pedido, datos: DatosPedido): PedidoCompleto {
@@ -134,7 +135,7 @@ export function completarPedido(pedido: Pedido, datos: DatosPedido): PedidoCompl
     persona: buscar(datos.personas, pedido.personaId),
     proyecto,
     materiales: proyecto.tableros.map((material) => ({
-      ...completarMaterial(material, datos.tableros),
+      ...completarMaterial(material, datos.opciones),
       planos: compradas
         .filter((o) => o?.tableroProyectoId === material.id)
         .flatMap((o) => o?.detalles ?? [])
@@ -149,18 +150,28 @@ export function completarPedido(pedido: Pedido, datos: DatosPedido): PedidoCompl
   };
 }
 
-// Cualquier tablero del catálogo que sea de ese material sirve para conocer sus características.
-function completarMaterial(
+export function completarMaterial(
   material: TableroProyecto,
-  tableros: TableroCompleto[],
+  opciones: OpcionesCatalogo,
 ): MaterialCompleto {
-  const { tipoTablero, acabado, grosor } = tableros.find(
-    (t) =>
-      t.tipoTableroId === material.tipoTableroId &&
-      t.acabadoId === material.acabadoId &&
-      t.grosorId === material.grosorId,
-  )!;
-  return { ...material, tipoTablero, acabado, grosor };
+  return {
+    ...material,
+    tipoTablero: buscar(opciones.tipos, material.tipoTableroId),
+    acabado: buscar(opciones.acabados, material.acabadoId),
+    grosor: buscar(opciones.grosores, material.grosorId),
+  };
+}
+
+export function nombreMaterial(material: TableroProyecto, opciones: OpcionesCatalogo): string {
+  const completo = completarMaterial(material, opciones);
+  return (
+    completo.tipoTablero.nombre +
+    ' ' +
+    completo.acabado.nombre.toLowerCase() +
+    ' ' +
+    completo.grosor.espesorMm +
+    ' mm'
+  );
 }
 
 // Las claves ajenas de la base de datos garantizan que el id existe.

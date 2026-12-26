@@ -16,7 +16,9 @@
       <ul class="pie__lista">
         <li><a routerLink="/productos">Catálogo de maderas</a></li>
         <li><a routerLink="/planificador">Optimizador de despiece</a></li>
-        <li><a routerLink="/carrito">Carrito y solicitud</a></li>
+        @if (puedeComprar()) {
+          <li><a routerLink="/carrito">Carrito y solicitud</a></li>
+        }
       </ul>
     </section>
 
@@ -35,11 +37,13 @@
       @if (usuario(); as usuario) {
         <p class="pie__texto">Accede a tu zona de la plataforma según tu rol:</p>
         <ul class="pie__entornos">
-          <li>
-            <a class="pie__entorno" routerLink="/pedidos" routerLinkActive="pie__entorno--activo">
-              Modo cliente particular / pro <span aria-hidden="true">⚇</span>
-            </a>
-          </li>
+          @if (usuario.rol.nombre === 'USUARIO') {
+            <li>
+              <a class="pie__entorno" routerLink="/pedidos" routerLinkActive="pie__entorno--activo">
+                Modo cliente particular / pro <span aria-hidden="true">⚇</span>
+              </a>
+            </li>
+          }
           @if (usuario.rol.nombre === 'PRODUCCION') {
             <li>
               <a class="pie__entorno" routerLink="/admin" routerLinkActive="pie__entorno--activo">
@@ -59,7 +63,9 @@
         <p class="pie__texto">Inicia sesión para entrar en tu zona de la plataforma.</p>
         <ul class="pie__entornos">
           <li>
-            <a class="pie__entorno" routerLink="/login">Acceso / registro <span aria-hidden="true">→</span></a>
+            <a class="pie__entorno" routerLink="/login"
+              >Acceso / registro <span aria-hidden="true">→</span></a
+            >
           </li>
         </ul>
       }

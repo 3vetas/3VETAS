@@ -11,4 +11,9 @@ import { AuthService } from '../../services/auth';
 })
 export class Footer {
   protected readonly usuario = inject(AuthService).usuario;
+
+  protected puedeComprar(): boolean {
+    const usuario = this.usuario();
+    return !usuario || usuario.rol.nombre === 'USUARIO';
+  }
 }

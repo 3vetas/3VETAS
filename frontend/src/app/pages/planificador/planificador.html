@@ -30,9 +30,14 @@
       <a routerLink="/login">Inicia sesión</a> para elegir los tableros del catálogo.
     </p>
   }
+  @if (errorCarga()) {
+    <p class="aviso aviso--error">No se ha podido cargar el catálogo. Inténtalo más tarde.</p>
+  }
   @if (materiales().length > 0) {
     @if (!usuario()) {
-      <p class="aviso"><a routerLink="/login">Inicia sesión</a> para ver las propuestas de corte.</p>
+      <p class="aviso">
+        <a routerLink="/login">Inicia sesión</a> para ver las propuestas de corte.
+      </p>
     } @else if (!puedeCalcular()) {
       <p class="aviso">Ponle un nombre al proyecto para ver las propuestas de corte.</p>
     }
@@ -49,12 +54,16 @@
       <h2 class="plan-tableros__titulo" id="titulo-tableros">
         Tableros en este proyecto ({{ materiales().length }}
         {{ materiales().length === 1 ? 'material configurado' : 'materiales configurados' }})
-        <span class="etiqueta">{{ totalPiezas() }} piezas en total</span>
+        <span class="etiqueta">
+          {{ totalPiezas() }} {{ totalPiezas() === 1 ? 'pieza' : 'piezas' }} en total
+        </span>
       </h2>
       @if (totales(); as total) {
         <p class="plan-tableros__totales">
-          Tableros totales: <strong>{{ total.tableros }} {{ total.tableros === 1 ? 'unidad' : 'unidades' }}</strong> · Presupuesto global
-          proyecto: <strong class="plan-tableros__precio">{{ euros.format(total.precio) }} + IVA</strong>
+          Tableros totales:
+          <strong>{{ total.tableros }} {{ total.tableros === 1 ? 'unidad' : 'unidades' }}</strong> ·
+          Presupuesto global proyecto:
+          <strong class="plan-tableros__precio">{{ euros.format(total.precio) }} + IVA</strong>
         </p>
       }
     </div>
@@ -83,12 +92,18 @@
             {{ bloque.material.grosor.espesorMm }} mm
           </span>
           <span class="plan-tarjeta__datos">
-            {{ contarPiezas(bloque.material.piezas) }} piezas
+            {{ contarPiezas(bloque.material.piezas) }}
+            {{ contarPiezas(bloque.material.piezas) === 1 ? 'pieza' : 'piezas' }}
             @if (bloque.elegida) {
               · {{ contarTableros(bloque.elegida) }}
-              {{ contarTableros(bloque.elegida) === 1 ? 'tablero requerido' : 'tableros requeridos' }}
+              {{
+                contarTableros(bloque.elegida) === 1 ? 'tablero requerido' : 'tableros requeridos'
+              }}
             }
           </span>
+          @if (fueraDelCatalogo(bloque.material)) {
+            <span class="campo__error">Ya no está en el catálogo</span>
+          }
           <span class="plan-tarjeta__fila">
             <span class="plan-tarjeta__accion">
               {{ i === activo() ? 'En edición' : '⇄ Cambiar a este' }}
@@ -106,7 +121,7 @@
       <button
         class="plan-tarjeta plan-tarjeta--nueva"
         type="button"
-        [disabled]="ocupado()"
+        [disabled]="ocupado() || tipos().length === 0"
         (click)="abrirModalTablero()"
       >
         <span class="plan-tarjeta__mas" aria-hidden="true">+</span>
@@ -154,6 +169,12 @@
             </div>
           </div>
 
+          @if (fueraDelCatalogo(material)) {
+            <p class="aviso aviso--error">
+              Este tablero ya no está en el catálogo. Cámbialo por otro o quítalo del proyecto.
+            </p>
+          }
+
           <div class="plan-material">
             <div class="campo plan-material__dato--ancho">
               <label class="campo__etiqueta" for="material-tipo">Tipo de tablero</label>
@@ -162,8 +183,13 @@
                 id="material-tipo"
                 #materialTipo
                 [disabled]="ocupado()"
-                (change)="cambiarTablero('tipo', +materialTipo.value)"
+                (change)="cambiarTablero('tipo', materialTipo)"
               >
+                @if (!contieneId(tipos(), material.tipoTableroId)) {
+                  <option [value]="material.tipoTableroId" selected>
+                    {{ material.tipoTablero.nombre }}
+                  </option>
+                }
                 @for (tipo of tipos(); track tipo.id) {
                   <option [value]="tipo.id" [selected]="tipo.id === material.tipoTableroId">
                     {{ tipo.nombre }}
@@ -178,8 +204,13 @@
                 id="material-acabado"
                 #materialAcabado
                 [disabled]="ocupado()"
-                (change)="cambiarTablero('acabado', +materialAcabado.value)"
+                (change)="cambiarTablero('acabado', materialAcabado)"
               >
+                @if (!contieneId(acabadosDelTipo(material.tipoTableroId), material.acabadoId)) {
+                  <option [value]="material.acabadoId" selected>
+                    {{ material.acabado.nombre }}
+                  </option>
+                }
                 @for (acabado of acabadosDelTipo(material.tipoTableroId); track acabado.id) {
                   <option [value]="acabado.id" [selected]="acabado.id === material.acabadoId">
                     {{ acabado.nombre }}
@@ -194,9 +225,22 @@
                 id="material-grosor"
                 #materialGrosor
                 [disabled]="ocupado()"
-                (change)="cambiarTablero('grosor', +materialGrosor.value)"
+                (change)="cambiarTablero('grosor', materialGrosor)"
               >
-                @for (grosor of grosoresDe(material.tipoTableroId, material.acabadoId); track grosor.id) {
+                @if (
+                  !contieneId(
+                    grosoresDe(material.tipoTableroId, material.acabadoId),
+                    material.grosorId
+                  )
+                ) {
+                  <option [value]="material.grosorId" selected>
+                    {{ material.grosor.espesorMm }} mm
+                  </option>
+                }
+                @for (
+                  grosor of grosoresDe(material.tipoTableroId, material.acabadoId);
+                  track grosor.id
+                ) {
                   <option [value]="grosor.id" [selected]="grosor.id === material.grosorId">
                     {{ grosor.espesorMm }} mm
                   </option>
@@ -241,20 +285,32 @@
                 [formField]="piezaForm.descripcion"
               />
               @if (piezaForm.descripcion().touched() && piezaForm.descripcion().invalid()) {
-                <small class="campo__error">{{ piezaForm.descripcion().errors()[0].message }}</small>
+                <small class="campo__error">{{
+                  piezaForm.descripcion().errors()[0].message
+                }}</small>
               }
             </div>
             <div class="formulario__fila pieza__medidas">
               <div class="campo">
                 <label class="campo__etiqueta" for="ancho">Largo (mm)</label>
-                <input class="campo__control" id="ancho" type="number" [formField]="piezaForm.anchoMm" />
+                <input
+                  class="campo__control"
+                  id="ancho"
+                  type="number"
+                  [formField]="piezaForm.anchoMm"
+                />
                 @if (piezaForm.anchoMm().touched() && piezaForm.anchoMm().invalid()) {
                   <small class="campo__error">{{ piezaForm.anchoMm().errors()[0].message }}</small>
                 }
               </div>
               <div class="campo">
                 <label class="campo__etiqueta" for="alto">Ancho (mm)</label>
-                <input class="campo__control" id="alto" type="number" [formField]="piezaForm.altoMm" />
+                <input
+                  class="campo__control"
+                  id="alto"
+                  type="number"
+                  [formField]="piezaForm.altoMm"
+                />
                 @if (piezaForm.altoMm().touched() && piezaForm.altoMm().invalid()) {
                   <small class="campo__error">{{ piezaForm.altoMm().errors()[0].message }}</small>
                 }
@@ -288,8 +344,15 @@
                 <p class="aviso aviso--error">{{ error.message }}</p>
               }
             }
+            @if (errorPieza()) {
+              <p class="aviso aviso--error">{{ errorPieza() }}</p>
+            }
             <div class="acciones">
-              <button class="boton boton--primario boton--bloque" type="submit" [disabled]="ocupado()">
+              <button
+                class="boton boton--primario boton--bloque"
+                type="submit"
+                [disabled]="ocupado()"
+              >
                 {{ piezaEditada() === -1 ? '⊞ Añadir pieza al lote' : 'Guardar pieza' }}
               </button>
               @if (piezaEditada() !== -1) {
@@ -304,7 +367,8 @@
         <section class="plan-caja">
           <div class="plan-despiece__cabecera">
             <h2 class="plan-caja__titulo">
-              ☰ Despiece cargado ({{ contarPiezas(material.piezas) }} piezas)
+              ☰ Despiece cargado ({{ contarPiezas(material.piezas) }}
+              {{ contarPiezas(material.piezas) === 1 ? 'pieza' : 'piezas' }})
             </h2>
             <p class="plan-despiece__area">
               Área neta: <strong>{{ decimales.format(areaNeta(material.piezas)) }} m²</strong>
@@ -360,7 +424,12 @@
               </table>
             </div>
             <div class="acciones acciones--derecha">
-              <button class="plan-enlace" type="button" [disabled]="ocupado()" (click)="vaciarLista()">
+              <button
+                class="plan-enlace"
+                type="button"
+                [disabled]="ocupado()"
+                (click)="vaciarLista()"
+              >
                 ☰ Vaciar lista
               </button>
             </div>
@@ -405,7 +474,9 @@
                       <span class="propuesta__datos">
                         {{ decimales.format(opcion.porcentajeAprovechamiento) }} % Eficiencia
                       </span>
-                      <span class="propuesta__precio">{{ euros.format(opcion.costeEstimado) }}</span>
+                      <span class="propuesta__precio">{{
+                        euros.format(opcion.costeEstimado)
+                      }}</span>
                     </span>
                   </label>
                 </li>
@@ -480,8 +551,12 @@
       </div>
       <div class="plan-resumen__dato">
         <span class="plan-resumen__etiqueta">Tableros necesarios</span>
-        <strong>{{ total ? total.tableros + (total.tableros === 1 ? ' unidad' : ' unidades') : '—' }}</strong>
-        <span class="plan-resumen__detalle">{{ totalPiezas() }} piezas en total</span>
+        <strong>{{
+          total ? total.tableros + (total.tableros === 1 ? ' unidad' : ' unidades') : '—'
+        }}</strong>
+        <span class="plan-resumen__detalle">
+          {{ totalPiezas() }} {{ totalPiezas() === 1 ? 'pieza' : 'piezas' }} en total
+        </span>
       </div>
       <div class="plan-resumen__total">
         <span class="plan-resumen__etiqueta">
@@ -492,17 +567,24 @@
         <span class="plan-resumen__detalle">+ IVA · precio aproximado</span>
       </div>
       <div class="plan-resumen__acciones">
-        <button
-          class="boton boton--primario"
-          type="button"
-          [disabled]="!puedeIrAlCarrito() || ocupado()"
-          (click)="anadirAlCarrito()"
-        >
-          🛒 Confirmar y añadir proyecto completo
-          @if (total) {
-            ({{ euros.format(total.precio) }})
-          }
-        </button>
+        @if (avisoCarrito()) {
+          <p class="aviso">{{ avisoCarrito() }}</p>
+        }
+        @if (usuario() && !esCliente()) {
+          <p class="plan-resumen__detalle">Solo los clientes pueden enviar pedidos al taller.</p>
+        } @else {
+          <button
+            class="boton boton--primario"
+            type="button"
+            [disabled]="!puedeIrAlCarrito() || ocupado()"
+            (click)="anadirAlCarrito()"
+          >
+            🛒 Confirmar y añadir proyecto completo
+            @if (total) {
+              ({{ euros.format(total.precio) }})
+            }
+          </button>
+        }
         <button
           class="plan-enlace"
           type="button"
@@ -511,7 +593,11 @@
         >
           Empezar otro proyecto
         </button>
-        @if (proyectoId() !== null && !puedeIrAlCarrito()) {
+        @if (esCliente() && proyectoId() !== null && !proyectoForm.nombre().valid()) {
+          <p class="plan-resumen__detalle">
+            Para añadirlo al carrito, ponle un nombre al proyecto.
+          </p>
+        } @else if (esCliente() && proyectoId() !== null && !puedeIrAlCarrito()) {
           <p class="plan-resumen__detalle">
             Para añadirlo al carrito, todos los tableros necesitan piezas y una propuesta.
           </p>

@@ -20,11 +20,9 @@
         </p>
       }
     </div>
-    @if (esAdmin()) {
-      <button class="boton boton--primario" type="button" (click)="recargar()">
-        ⟳ Actualizar datos
-      </button>
-    }
+    <button class="boton boton--primario" type="button" (click)="recargar()">
+      ⟳ Actualizar datos
+    </button>
   </div>
 
   <div class="cifras" id="resumen">
@@ -41,7 +39,9 @@
       </div>
       <div class="cifra">
         <span class="cifra__titulo">Material en stock</span>
-        <strong class="cifra__valor">{{ stockTotal() }} uds</strong>
+        <strong class="cifra__valor"
+          >{{ stockTotal() }} {{ stockTotal() === 1 ? 'ud' : 'uds' }}</strong
+        >
         <span class="cifra__texto">{{ tableros().length }} tableros en el catálogo</span>
       </div>
       <div class="cifra">
@@ -58,7 +58,7 @@
       <div class="cifra">
         <span class="cifra__titulo">En curso</span>
         <strong class="cifra__valor">{{ contarEstado('en_produccion') }}</strong>
-        <span class="cifra__texto">Corte y canteado en marcha</span>
+        <span class="cifra__texto">Corte en marcha</span>
       </div>
       <div class="cifra cifra--aviso">
         <span class="cifra__titulo">⚠ Pendientes revisión</span>
@@ -119,7 +119,9 @@
               </a>
             </li>
             <li class="menu-lateral__item">
-              <a class="menu-lateral__enlace" routerLink="/admin" fragment="plano">Plano de corte 2D</a>
+              <a class="menu-lateral__enlace" routerLink="/admin" fragment="plano"
+                >Plano de corte 2D</a
+              >
             </li>
             <li class="menu-lateral__item">
               <a class="menu-lateral__enlace" routerLink="/admin" fragment="catalogo">
@@ -189,7 +191,11 @@
                     Rechazar y notificar
                   </button>
                 } @else {
-                  <button class="boton boton--secundario" type="button" (click)="seleccionar(pedido)">
+                  <button
+                    class="boton boton--secundario"
+                    type="button"
+                    (click)="seleccionar(pedido)"
+                  >
                     Revisar
                   </button>
                 }
@@ -216,7 +222,9 @@
             <p class="texto-secundario">
               Orden en proceso actual: <strong>{{ numeroPedido(pedido) }}</strong> ·
               {{ nombreCliente(pedido) }} ({{ nombreProyecto(pedido) }})
-              <span [class]="'estado estado--' + pedido.estado">{{ nombresEstado[pedido.estado] }}</span>
+              <span [class]="'estado estado--' + pedido.estado">{{
+                nombresEstado[pedido.estado]
+              }}</span>
             </p>
             <div class="acciones">
               <button class="boton boton--secundario" type="button" (click)="imprimir()">
@@ -333,7 +341,7 @@
                     </td>
                     <td>{{ nombreCliente(pedido) }} · {{ nombreProyecto(pedido) }}</td>
                     <td>{{ materiales(pedido) }}</td>
-                    <td>{{ piezas(pedido) }} uds</td>
+                    <td>{{ piezas(pedido) }} {{ piezas(pedido) === '1' ? 'ud' : 'uds' }}</td>
                     <td>
                       <span [class]="'estado estado--' + pedido.estado">
                         {{ nombresEstado[pedido.estado] }}
@@ -420,7 +428,8 @@
                   @for (usuario of usuariosFiltrados(); track usuario.id) {
                     <tr>
                       <td>
-                        <strong>{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</strong><br />
+                        <strong>{{ usuario.persona.nombre }} {{ usuario.persona.apellidos }}</strong
+                        ><br />
                         <span class="texto-secundario">{{ usuario.email }}</span>
                       </td>
                       <td>
@@ -428,6 +437,7 @@
                           class="campo__control"
                           #rolSelect
                           [attr.aria-label]="'Rol de ' + usuario.email"
+                          [disabled]="usuario.id === usuarioActual()?.id"
                           (change)="cambiarRol(usuario, rolSelect)"
                         >
                           @for (rol of roles; track rol.id) {
@@ -456,7 +466,7 @@
       }
 
       <section class="panel-caja" id="catalogo">
-        <app-gestion-tableros />
+        <app-gestion-tableros (guardado)="recargarTableros()" />
       </section>
 
       @if (esAdmin()) {
@@ -514,11 +524,15 @@
                     <td>{{ nombreCliente(pedido) }}</td>
                     <td>
                       {{ materiales(pedido) }}<br />
-                      <span class="texto-secundario">({{ piezas(pedido) }} piezas)</span>
+                      <span class="texto-secundario">
+                        ({{ piezas(pedido) }} {{ piezas(pedido) === '1' ? 'pieza' : 'piezas' }})
+                      </span>
                     </td>
                     <td>{{ euros.format(pedido.baseImponible) }}</td>
                     <td>{{ euros.format(pedido.importeIva) }}</td>
-                    <td><strong>{{ euros.format(pedido.importeFinal) }}</strong></td>
+                    <td>
+                      <strong>{{ euros.format(pedido.importeFinal) }}</strong>
+                    </td>
                     <td>
                       <span [class]="'estado estado--' + pedido.estado">
                         {{ nombresEstado[pedido.estado] }}

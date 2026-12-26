@@ -26,8 +26,13 @@ interface ListasCatalogo {
 export class Catalogo {
   private readonly http = inject(HttpClient);
 
-  // La API pide la sesión iniciada para ver el catálogo (pendiente de confirmar con Jabi).
+  // La API pide la sesión iniciada para ver el catálogo.
   readonly sinSesion = signal(false);
+  readonly errorCarga = signal(false);
+
+  readonly tiposElegidos = signal<number[]>([]);
+  readonly grosorElegido = signal(0);
+  readonly acabadoElegido = signal(0);
 
   // El backend devuelve cada tablero solo con los id de sus características, así que hay que
   // pedir también esas cuatro listas. Si algo falla, devuelve la lista vacía.
@@ -41,6 +46,7 @@ export class Catalogo {
     }).pipe(
       map((respuestas) => {
         this.sinSesion.set(false);
+        this.errorCarga.set(false);
         return completarTableros({
           tableros: respuestas.tableros.data,
           tipos: respuestas.tipos.data,
@@ -52,6 +58,8 @@ export class Catalogo {
       catchError((error) => {
         if (error instanceof HttpErrorResponse && error.status === 401) {
           this.sinSesion.set(true);
+        } else {
+          this.errorCarga.set(true);
         }
         return of([]);
       }),

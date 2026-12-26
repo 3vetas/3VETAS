@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { catchError, map, Observable, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 
 import { ApiResponse } from '../models/api';
 import { Direccion, DireccionRequest, Persona, Usuario } from '../models/usuario';
@@ -26,7 +26,7 @@ export class UsuariosService {
     return this.http.put<ApiResponse<Persona>>('/api/personas/' + id, datos);
   }
 
-  // Las direcciones de la persona del usuario con la sesión iniciada. Si falla, lista vacía.
+  // Las direcciones de la persona del usuario con la sesión iniciada.
   obtenerMisDirecciones(): Observable<Direccion[]> {
     const usuario = this.authService.usuario();
     if (!usuario) {
@@ -34,10 +34,7 @@ export class UsuariosService {
     }
     return this.http
       .get<ApiResponse<Direccion[]>>('/api/personas/' + usuario.persona.id + '/direcciones')
-      .pipe(
-        map((respuesta) => respuesta.data),
-        catchError(() => of([])),
-      );
+      .pipe(map((respuesta) => respuesta.data));
   }
 
   crearDireccion(datos: DireccionRequest): Observable<ApiResponse<Direccion>> {

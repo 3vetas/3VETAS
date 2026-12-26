@@ -19,6 +19,8 @@ export interface TableroCarrito {
   tableros: number;
   piezas: number;
   eficiencia: number;
+  superficieUtilizada: number;
+  superficieDesperdiciada: number;
   precio: number;
   listaPiezas: string[];
 }

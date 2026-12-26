@@ -59,6 +59,17 @@
   font-size: var(--texto-sm);
 }
 
+.gestion__tabla th,
+.gestion__tabla td {
+  padding: var(--espacio-xs);
+  font-size: var(--texto-sm);
+}
+
+.gestion__tabla .boton {
+  padding: var(--espacio-xs);
+  font-size: var(--texto-xs);
+}
+
 .gestion__tabla td:nth-child(2) {
   white-space: nowrap;
 }

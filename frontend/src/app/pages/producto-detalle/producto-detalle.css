@@ -217,8 +217,7 @@
   font-size: var(--texto-sm);
 }
 
-.ficha__formato--actual,
-.ficha__acabado--actual {
+.ficha__formato--actual {
   border: 2px solid var(--color-oliva);
 }
 
@@ -270,6 +269,10 @@
   border: 1px solid var(--gris-20);
   border-radius: var(--radio-sm);
   font-size: var(--texto-xs);
+}
+
+.ficha__acabado--actual {
+  border: 2px solid var(--color-oliva);
 }
 
 .ficha__muestra {
