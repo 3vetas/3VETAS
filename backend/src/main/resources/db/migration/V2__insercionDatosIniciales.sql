@@ -1,15 +1,19 @@
--- Datos iniciales de 3VETAS recuperados del historial SQL del 09/12/2026.
--- Incluye datos de demostración.
+-- 3VETAS · Inserción de datos iniciales · MySQL 8.0.16+
+-- Ejecutar después de las migraciones estructurales.
+-- Incluye los roles de usuario, el catálogo de productos y los datos de demostración.
+-- Las inserciones respetan el orden de dependencia entre las tablas.
 
 SET NAMES utf8mb4;
 
 START TRANSACTION;
 
+-- 1. Insertar los roles de usuario.
 INSERT INTO ROLES (ID, nombre) VALUES
   (1, 'USUARIO'),
   (2, 'PRODUCCION'),
   (3, 'ADMIN');
 
+-- 2. Insertar los usuarios de demostración y sus datos personales.
 INSERT INTO USUARIOS (ID, email, password_hash, ID_rol, activo) VALUES
   (1, 'ana.martinez@example.com', '$2a$10$A6vP47oqJaPOFPX7Qonr8ufZsAv7a7NWaSgSgyAGXWq5.m/b0RjCi', 1, TRUE),
   (2, 'mikel.etxeberria@example.com', '$2a$10$A6vP47oqJaPOFPX7Qonr8ufZsAv7a7NWaSgSgyAGXWq5.m/b0RjCi', 1, TRUE),
@@ -30,13 +34,12 @@ INSERT INTO DIRECCIONES (ID, ID_persona, tipo, direccion, cp, municipio, provinc
   (21, 2, 'envio', 'Avenida de la Libertad 5, 1.º A', '20004', 'Donostia', 'Gipuzkoa', 'España'),
   (22, 2, 'facturacion', 'Avenida de la Libertad 5, 1.º A', '20004', 'Donostia', 'Gipuzkoa', 'España');
 
+-- 3. Inicializar el catálogo de productos.
 INSERT INTO TIPOS_TABLERO (ID, nombre, descripcion, imagen) VALUES
-  -- TIPOS DE TABLERO EXISTENTES
+
   (1, 'Melamina', 'Tablero de partículas de madera recubierto de melamina, disponible en diferentes colores y diseños.', NULL),
   (2, 'MDF', 'Tablero de fibras de densidad media, de superficie lisa y homogénea, adecuado para mecanizado y pintura.', NULL),
   (3, 'Contrachapado', 'Tablero formado por chapas de madera encoladas en capas cruzadas, que proporcionan estabilidad y resistencia.', NULL),
-  
-  -- NUEVOS TIPOS DE TABLERO
   (4, 'Aglomerado', 'Tablero fabricado con partículas de madera prensadas y unidas mediante resinas.', NULL),
   (5, 'Madera maciza', 'Tablero de madera natural, formado por una pieza o por listones unidos.', NULL),
   (6, 'OSB', 'Tablero fabricado con virutas de madera orientadas y prensadas.', NULL),
@@ -44,13 +47,11 @@ INSERT INTO TIPOS_TABLERO (ID, nombre, descripcion, imagen) VALUES
   (8, 'HDF', 'Tablero de fibras de madera de alta densidad, utilizado en paneles finos, traseras de muebles y revestimientos.',  NULL);
 
 INSERT INTO ACABADOS (ID, familia, nombre, color_base, textura, fabricante, cod_fabricante) VALUES
-  -- ACABADOS EXISTENTES (IDs 1-4)
+
   (1, 'Unicolor', 'Blanco', '#f4f4f2', 'Lisa', 'Genérico', 'U-100'),
   (2, 'Madera', 'Roble natural', '#c8a27a', 'Poro', 'Genérico', 'M-210'),
   (3, 'Sin acabado', 'Crudo', '#b89b74', 'Lisa', 'Genérico', 'S-000'),
   (4, 'Madera', 'Abedul', '#e3cfa8', 'Natural', 'Genérico', 'M-305'),
-
-  -- NUEVOS ACABADOS UNICOLORES
   (5, 'Unicolor', 'Blanco mate', '#F5F5F0', 'Mate', 'Genérico', 'U-101'),
   (6, 'Unicolor', 'Blanco brillo', '#FFFFFF', 'Brillo', 'Genérico', 'U-102'),
   (7, 'Unicolor', 'Lacado blanco', '#FAFAFA', 'Lacado', 'Genérico', 'U-103'),
@@ -60,8 +61,6 @@ INSERT INTO ACABADOS (ID, familia, nombre, color_base, textura, fabricante, cod_
   (11, 'Unicolor', 'Gris claro', '#C5C5C3', 'Lisa', 'Genérico', 'U-107'),
   (12, 'Unicolor', 'Beige arena', '#D8C7AC', 'Mate', 'Genérico', 'U-108'),
   (13, 'Unicolor', 'Verde salvia', '#A3AD98', 'Mate', 'Genérico', 'U-109'),
-
-  -- NUEVOS ACABADOS MADERA
   (14, 'Madera', 'Roble oscuro', '#866044', 'Poro', 'Genérico', 'M-211'),
   (15, 'Madera', 'Roble gris', '#A69B8C', 'Poro', 'Genérico', 'M-212'),
   (16, 'Madera', 'Nogal', '#765039', 'Veta', 'Genérico', 'M-213'),
@@ -69,32 +68,28 @@ INSERT INTO ACABADOS (ID, familia, nombre, color_base, textura, fabricante, cod_
   (18, 'Madera', 'Pino', '#E2C99E', 'Natural', 'Genérico', 'M-215');
 
 INSERT INTO FORMATOS (ID, ancho_mm, alto_mm) VALUES
--- FORMATOS EXISTENTES
+
   (1, 2440, 1220),
   (2, 2750, 1830),
   (3, 2800, 2070),
   (4, 2500, 1250),
-
--- NUEVOS FORMATOS
   (5, 3050, 1220),
   (6, 2850, 2100),
   (7, 2500, 1220);
 
 INSERT INTO GROSORES (ID, valor_mm) VALUES
--- GROSORES EXISTENTES
+
   (1, 10),
   (2, 16),
   (3, 18),
   (4, 19),
-
--- NUEVOS GROSORES
   (5, 3),
   (6, 12),
   (7, 25),
   (8, 30);
 
 INSERT INTO TABLEROS (ID, ID_tipo, ID_acabado, ID_formato, ID_grosor, referencia, descripcion, precio_tablero, stock_actual, activo) VALUES
-  -- TABLEROS EXISTENTES
+
   (1, 1, 1, 1, 2, 'MEL-U-100-16-2440', 'Melamina blanco 16 mm', 35.00, 40, TRUE),
   (2, 1, 1, 2, 2, 'MEL-U-100-16-2750', 'Melamina blanco 16 mm', 55.00, 15, TRUE),
   (3, 1, 1, 3, 2, 'MEL-U-100-16-2800', 'Melamina blanco 16 mm', 62.00, 10, TRUE),
@@ -106,8 +101,6 @@ INSERT INTO TABLEROS (ID, ID_tipo, ID_acabado, ID_formato, ID_grosor, referencia
   (9, 2, 3, 1, 4, 'MDF-S-000-19-2440', 'MDF crudo 19 mm', 34.00, 18, TRUE),
   (10, 2, 3, 2, 4, 'MDF-S-000-19-2750', 'MDF crudo 19 mm', 58.00, 8, TRUE),
   (11, 3, 4, 4, 3, 'CON-M-305-18-2500', 'Contrachapado abedul 18 mm', 89.00, 12, TRUE),
-
--- NUEVOS TABLEROS
   (12, 1, 5, 1, 2, 'MEL-U-101-16-2440', 'Melamina blanco mate 16 mm', 39.00, 30, TRUE),
   (13, 1, 5, 3, 4, 'MEL-U-101-19-2800', 'Melamina blanco mate 19 mm', 78.00, 12, TRUE),
   (14, 1, 6, 1, 4, 'MEL-U-102-19-2440', 'Melamina blanco brillo 19 mm', 58.00, 14, TRUE),
@@ -141,8 +134,9 @@ INSERT INTO TABLEROS (ID, ID_tipo, ID_acabado, ID_formato, ID_grosor, referencia
   (42, 8, 3, 1, 5, 'HDF-S-000-03-2440', 'HDF crudo 3 mm', 17.00, 40, TRUE),
   (43, 8, 1, 1, 5, 'HDF-U-100-03-2440', 'HDF blanco 3 mm', 24.00, 35, TRUE),
   (44, 8, 2, 1, 5, 'HDF-M-210-03-2440', 'HDF roble natural 3 mm', 29.00, 18, TRUE),
-  (45, 8, 17, 1, 5, 'HDF-M-214-03-2440', 'HDF haya 3 mm', 29.00, 0, TRUE);  
+  (45, 8, 17, 1, 5, 'HDF-M-214-03-2440', 'HDF haya 3 mm', 29.00, 0, TRUE);
 
+-- 4. Insertar los proyectos y sus piezas.
 INSERT INTO PROYECTOS (ID, ID_usuario, nombre, descripcion, estado, fecha_creacion, fecha_modificacion) VALUES
   (102, 1, 'Armario de la entrada', 'Módulo de armario con dos puertas.', 'pedido', '2026-09-15 12:00:00', '2026-09-15 12:00:00'),
   (104, 1, 'Estantería del salón', 'Estantería blanca con tapa y zócalo de roble.', 'pedido', '2026-10-20 10:15:00', '2026-10-20 10:15:00'),
@@ -174,6 +168,7 @@ INSERT INTO PIEZAS (ID, ID_tableros_proyecto, descripcion, ancho_mm, alto_mm, ca
   (27, 29, 'Asiento', 1500, 400, 1, FALSE),
   (28, 29, 'Respaldo', 1500, 300, 1, FALSE);
 
+-- 5. Insertar las optimizaciones y las distribuciones de piezas.
 INSERT INTO OPTIMIZACIONES (ID, ID_tableros_proyecto, nombre_opcion, superficie_utilizada, superficie_desperdiciada, porcentaje_aprovechamiento, coste_estimado, seleccionada) VALUES
   (4, 3, '2440 × 1220', 2232000, 744800, 74.98, 35.00, TRUE),
   (5, 3, '2750 × 1830', 2232000, 2800500, 44.35, 55.00, FALSE),
@@ -291,6 +286,7 @@ INSERT INTO DISTRIBUCION_PIEZAS (ID, ID_unidad_tablero, ID_pieza, numero_unidad,
   (75, 13, 27, 1, 1, 0, 0, 1500, 400, FALSE),
   (76, 13, 28, 1, 2, 0, 404, 1500, 300, FALSE);
 
+-- 6. Insertar los pedidos y su historial de estados.
 INSERT INTO PEDIDOS (ID, ID_persona, ID_proyecto, ID_direccion_envio, ID_direccion_facturacion, estado, coste_corte, base_imponible, descuento, importe_iva, importe_final, fecha_pedido, fecha_actualizacion) VALUES
   (2, 1, 102, 11, 12, 'enviado', 10.00, 127.00, 0.00, 26.67, 153.67, '2026-09-15 12:00:00', '2026-09-20 11:00:00'),
   (4, 1, 104, 11, 12, 'en_produccion', 10.00, 87.00, 0.00, 18.27, 105.27, '2026-10-20 10:15:00', '2026-10-27 08:30:00'),
