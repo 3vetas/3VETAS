@@ -148,6 +148,17 @@
   margin: 0;
 }
 
+.panel-caja .tabla th,
+.panel-caja .tabla td {
+  padding: var(--espacio-xs);
+  font-size: var(--texto-sm);
+}
+
+.panel-caja .tabla .boton {
+  padding: var(--espacio-xs);
+  font-size: var(--texto-xs);
+}
+
 .panel-caja__titulo {
   display: flex;
   flex-wrap: wrap;

@@ -1,14 +1,23 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, linkedSignal, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { GestionTableros } from '../../components/gestion-tableros/gestion-tableros';
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
-import { TableroCompleto } from '../../models/catalogo';
+import { OpcionesCatalogo, TableroCompleto } from '../../models/catalogo';
 import {
   completarPedido,
   EstadoPedido,
+  fechaDeLaApi,
+  nombreMaterial,
   NOMBRES_ESTADO,
   numeroPedido,
   Pedido,
@@ -20,6 +29,7 @@ import { NOMBRES_ROL, Persona, ROLES, Usuario } from '../../models/usuario';
 import { AuthService } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
@@ -40,6 +50,7 @@ export class Admin implements OnInit {
   private readonly catalogo = inject(Catalogo);
   private readonly carritoService = inject(CarritoService);
   private readonly router = inject(Router);
+  private readonly gestionTableros = viewChild(GestionTableros);
 
   protected readonly pedidos = signal<Pedido[]>([]);
   protected readonly cargandoPedidos = signal(true);
@@ -54,6 +65,7 @@ export class Admin implements OnInit {
   protected readonly roles = ROLES;
   protected readonly nombresRol = NOMBRES_ROL;
   protected readonly tableros = signal<TableroCompleto[]>([]);
+  private readonly opciones = signal<OpcionesCatalogo | null>(null);
 
   protected readonly estados = Object.keys(NOMBRES_ESTADO) as EstadoPedido[];
   protected readonly nombresEstado = NOMBRES_ESTADO;
@@ -182,7 +194,7 @@ export class Admin implements OnInit {
     const hoy = new Date();
     let total = 0;
     for (const pedido of this.pedidos()) {
-      const fecha = new Date(pedido.fechaPedido);
+      const fecha = fechaDeLaApi(pedido.fechaPedido);
       if (
         fecha.getMonth() === hoy.getMonth() &&
         fecha.getFullYear() === hoy.getFullYear() &&
@@ -250,6 +262,8 @@ export class Admin implements OnInit {
     try {
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
       this.tableros.set(tableros);
+      const opciones = await firstValueFrom(this.catalogo.obtenerOpciones());
+      this.opciones.set(opciones);
 
       if (this.esAdmin()) {
         const respuestaProyectos = await firstValueFrom(this.proyectosService.obtenerProyectos());
@@ -280,12 +294,18 @@ export class Admin implements OnInit {
     }
     this.cargandoPedidos.set(false);
 
-    // Selecciona el primer pedido pendiente.
-    for (const pedido of this.pedidos()) {
-      if (pedido.estado === 'pendiente') {
-        this.seleccionar(pedido);
-        break;
+    // Si no hay ninguno elegido, selecciona el primer pedido pendiente.
+    let elegido = this.seleccionado();
+    if (!elegido) {
+      for (const pedido of this.pedidos()) {
+        if (pedido.estado === 'pendiente') {
+          elegido = pedido;
+          break;
+        }
       }
+    }
+    if (elegido) {
+      this.seleccionar(elegido);
     }
   }
 
@@ -296,7 +316,8 @@ export class Admin implements OnInit {
     this.errorEstado.set('');
 
     const proyecto = this.buscarProyecto(pedido.proyectoId);
-    if (!proyecto) {
+    const opciones = this.opciones();
+    if (!proyecto || !opciones) {
       return;
     }
 
@@ -315,6 +336,7 @@ export class Admin implements OnInit {
         proyectos: [proyecto],
         optimizaciones: optimizaciones,
         tableros: this.tableros(),
+        opciones: opciones,
       });
       if (this.seleccionadoId() === pedido.id) {
         this.revision.set(completo);
@@ -367,28 +389,13 @@ export class Admin implements OnInit {
 
   protected materiales(pedido: Pedido): string {
     const proyecto = this.buscarProyecto(pedido.proyectoId);
-    if (!proyecto) {
+    const opciones = this.opciones();
+    if (!proyecto || !opciones) {
       return '—';
     }
     const nombres: string[] = [];
     for (const material of proyecto.tableros) {
-      for (const t of this.tableros()) {
-        if (
-          t.tipoTableroId === material.tipoTableroId &&
-          t.acabadoId === material.acabadoId &&
-          t.grosorId === material.grosorId
-        ) {
-          nombres.push(
-            t.tipoTablero.nombre +
-              ' ' +
-              t.acabado.nombre.toLowerCase() +
-              ' ' +
-              t.grosor.espesorMm +
-              ' mm',
-          );
-          break;
-        }
-      }
+      nombres.push(nombreMaterial(material, opciones));
     }
     return nombres.join(', ');
   }
@@ -457,7 +464,18 @@ export class Admin implements OnInit {
 
   protected cambiarRol(usuario: Usuario, rolSelect: HTMLSelectElement): void {
     this.errorRol.set('');
-    this.usuariosService.cambiarRol(usuario.id, Number(rolSelect.value)).subscribe({
+    const rolId = Number(rolSelect.value);
+    let nombreRol = '';
+    for (const rol of this.roles) {
+      if (rol.id === rolId) {
+        nombreRol = this.nombresRol[rol.nombre];
+      }
+    }
+    if (!confirm('¿Cambiar el rol de ' + usuario.email + ' a ' + nombreRol + '?')) {
+      rolSelect.value = String(usuario.rol.id);
+      return;
+    }
+    this.usuariosService.cambiarRol(usuario.id, rolId).subscribe({
       next: (respuesta) => {
         const cambiado = respuesta.data;
         const usuarios: Usuario[] = [];
@@ -506,6 +524,13 @@ export class Admin implements OnInit {
     this.cargandoPedidos.set(true);
     this.errorPedidos.set('');
     this.ngOnInit();
+    this.gestionTableros()?.cargar();
+  }
+
+  protected recargarTableros(): void {
+    this.catalogo.obtenerTableros().subscribe((tableros) => {
+      this.tableros.set(tableros);
+    });
   }
 
   protected cerrarSesion(): void {
@@ -523,13 +548,7 @@ export class Admin implements OnInit {
     this.authService.usuario.set(null);
     this.carritoService.vaciar();
     sessionStorage.removeItem('planificador');
+    sessionStorage.removeItem('usuario');
     this.router.navigateByUrl('/');
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

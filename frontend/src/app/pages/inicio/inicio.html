@@ -33,8 +33,8 @@
       </div>
       <h3 class="tarjeta__titulo">Elige tu material</h3>
       <p class="tarjeta__texto">
-        Selecciona entre melamina, MDF o contrachapado, con los grosores, formatos y acabados que hay
-        en el catálogo.
+        Selecciona entre melamina, MDF o contrachapado, con los grosores, formatos y acabados que
+        hay en el catálogo.
       </p>
       <p class="pasos__dato">Fichas técnicas en el catálogo</p>
     </li>
@@ -57,8 +57,8 @@
       </div>
       <h3 class="tarjeta__titulo">Simulación y optimización</h3>
       <p class="tarjeta__texto">
-        Visualiza la distribución en el tablero con el corte de sierra (kerf) contemplado para obtener
-        el máximo aprovechamiento.
+        Visualiza la distribución en el tablero con el corte de sierra (kerf) contemplado para
+        obtener el máximo aprovechamiento.
       </p>
       <p class="pasos__dato">Hasta 3 propuestas por tablero</p>
     </li>
@@ -104,9 +104,13 @@
         </div>
         <div class="materiales__cuerpo">
           <p class="materiales__linea">
-            <span>{{ familia.acabados.length > 0 ? familia.acabados.join(' / ') : 'Tablero técnico' }}</span>
+            <span>{{
+              familia.acabados.length > 0 ? familia.acabados.join(' / ') : 'Tablero técnico'
+            }}</span>
             @if (familia.precioDesde !== null) {
-              <span class="materiales__precio">Desde {{ euros.format(familia.precioDesde) }}/tablero</span>
+              <span class="materiales__precio"
+                >Desde {{ euros.format(familia.precioDesde) }}/tablero</span
+              >
             }
           </p>
           <h3 class="materiales__nombre">{{ familia.nombre }}</h3>
@@ -127,7 +131,10 @@
               Pedir cortes con este material ✉
             </a>
           } @else {
-            <a class="boton boton--secundario boton--bloque materiales__boton" routerLink="/planificador">
+            <a
+              class="boton boton--secundario boton--bloque materiales__boton"
+              routerLink="/planificador"
+            >
               Pedir cortes con este material ✉
             </a>
           }

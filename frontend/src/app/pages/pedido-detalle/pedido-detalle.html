@@ -109,29 +109,31 @@
         {{ material.tipoTablero.nombre }} · {{ material.acabado.nombre }} ·
         {{ material.grosor.espesorMm }} mm
       </h2>
-      <table class="tabla despiece__tabla">
-        <caption class="despiece__titulo">
-          Despiece
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Pieza</th>
-            <th scope="col">Medidas (mm)</th>
-            <th scope="col">Cantidad</th>
-            <th scope="col">Girar</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (pieza of material.piezas; track $index) {
+      <div class="tabla__contenedor">
+        <table class="tabla despiece__tabla">
+          <caption class="despiece__titulo">
+            Despiece
+          </caption>
+          <thead>
             <tr>
-              <td>{{ pieza.descripcion }}</td>
-              <td>{{ pieza.anchoMm }} × {{ pieza.altoMm }}</td>
-              <td>{{ pieza.cantidad }}</td>
-              <td>{{ pieza.rotacionPermitida ? 'Sí' : 'No' }}</td>
+              <th scope="col">Pieza</th>
+              <th scope="col">Medidas (mm)</th>
+              <th scope="col">Cantidad</th>
+              <th scope="col">Girar</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (pieza of material.piezas; track $index) {
+              <tr>
+                <td>{{ pieza.descripcion }}</td>
+                <td>{{ pieza.anchoMm }} × {{ pieza.altoMm }}</td>
+                <td>{{ pieza.cantidad }}</td>
+                <td>{{ pieza.rotacionPermitida ? 'Sí' : 'No' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
 
       <h3 class="despiece__titulo">Plano de corte</h3>
       @if (material.planos.length > 0) {
@@ -172,9 +174,15 @@
       >
         Descargar factura
       </button>
-      <a class="boton boton--secundario" routerLink="/pedidos">Volver a mis pedidos</a>
+      @if (esCliente()) {
+        <a class="boton boton--secundario" routerLink="/pedidos">Volver a mis pedidos</a>
+      } @else {
+        <a class="boton boton--secundario" routerLink="/admin">Volver al panel</a>
+      }
     </div>
   </section>
+} @else if (errorCarga()) {
+  <p class="aviso aviso--error">{{ errorCarga() }}</p>
 } @else {
   <app-no-encontrada />
 }

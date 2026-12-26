@@ -15,6 +15,7 @@ import {
 import { Optimizacion } from '../../models/planificador';
 import { AuthService } from '../../services/auth';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { PedidosService } from '../../services/pedidos';
 import { ProyectosService } from '../../services/proyectos';
@@ -41,7 +42,11 @@ export class PedidoDetalle implements OnInit {
   // Se queda vacío si no existe ningún pedido con ese id.
   protected readonly pedido = signal<PedidoCompleto | undefined>(undefined);
   protected readonly cargando = signal(true);
+  protected readonly errorCarga = signal('');
   protected readonly cancelando = signal(false);
+  protected readonly esCliente = computed(
+    () => this.authService.usuario()?.rol.nombre === 'USUARIO',
+  );
   protected readonly errorCancelar = signal('');
 
   // El pedido solo trae ids, así que también hay que pedir su proyecto, las optimizaciones que
@@ -72,6 +77,7 @@ export class PedidoDetalle implements OnInit {
       }
 
       const tableros = await firstValueFrom(this.catalogo.obtenerTableros());
+      const opciones = await firstValueFrom(this.catalogo.obtenerOpciones());
 
       let persona = usuario.persona;
       if (pedido.personaId !== usuario.persona.id) {
@@ -86,10 +92,17 @@ export class PedidoDetalle implements OnInit {
         proyectos: [respuestaProyecto.data],
         optimizaciones: optimizaciones,
         tableros: tableros,
+        opciones: opciones,
       });
       this.pedido.set(completo);
-    } catch {
-      this.pedido.set(undefined);
+    } catch (error) {
+      let noExiste = false;
+      if (error instanceof HttpErrorResponse) {
+        noExiste = error.status === 400 || error.status === 403 || error.status === 404;
+      }
+      if (!noExiste) {
+        this.errorCarga.set('No se ha podido cargar el pedido. Inténtalo más tarde.');
+      }
     }
     this.cargando.set(false);
   }
@@ -134,6 +147,9 @@ export class PedidoDetalle implements OnInit {
   }
 
   protected sePuedeCancelar(pedido: PedidoCompleto): boolean {
+    if (pedido.personaId !== this.authService.usuario()?.persona.id) {
+      return false;
+    }
     if (pedido.estado !== 'pendiente' && pedido.estado !== 'aceptado') {
       return false;
     }
@@ -143,6 +159,9 @@ export class PedidoDetalle implements OnInit {
   protected cancelar(): void {
     const pedido = this.pedido();
     if (!pedido) {
+      return;
+    }
+    if (!confirm('¿Seguro que quieres cancelar el pedido ' + numeroPedido(pedido) + '?')) {
       return;
     }
     this.cancelando.set(true);
@@ -168,11 +187,4 @@ export class PedidoDetalle implements OnInit {
   protected imprimir(): void {
     window.print();
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

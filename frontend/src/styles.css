@@ -36,28 +36,25 @@
       COLORES CORPORATIVOS
       ========================================================== */
 
-  --color-oliva: #8A964B;
+  --color-oliva: #8a964b;
   --color-mostaza: #b57919;
-  --color-teja: #7A2E18;
+  --color-teja: #7a2e18;
 
   /*  ==========================================================
         COLORES NEUTROS
       ========================================================== */
 
-  --color-texto: #29251F;
-  --color-texto-secundario: #6E6E67;
-  --color-texto-contraste:var(--color-blanco);
+  --color-texto: #29251f;
+  --color-texto-secundario: #6e6e67;
+  --color-texto-contraste: var(--color-blanco);
 
-
-  --color-fondo: #FFFFFF;
-  --color-fondo-secundario: #6E6E67;
-  --color-superficie: #F5F5F2;
-  --color-superficie-clara: #FAFAF8;
-  --color-mostaza-boton: #925D10;
+  --color-fondo: #ffffff;
+  --color-fondo-secundario: #6e6e67;
+  --color-superficie: #f5f5f2;
+  --color-superficie-clara: #fafaf8;
+  --color-mostaza-boton: #925d10;
   --color-mostaza-hover: rgb(146 93 16 / 80%);
-  --color-blanco: #FFFFFF;
-
-
+  --color-blanco: #ffffff;
 
   /*  ==========================================================
       TRANSPARENCIAS REUTILIZABLES
@@ -67,11 +64,10 @@
   --oliva-20: rgb(138 150 75 / 20%);
   --oliva-50: rgb(138 150 75 / 50%);
 
-  --mostaza-10: rgb(181 121 25/ 10%);
-  --mostaza-20:  rgb(181 121 25/ 20%);
+  --mostaza-10: rgb(181 121 25/10%);
+  --mostaza-20: rgb(181 121 25/20%);
   --mostaza-50: rgb(181 121 25 / 50%);
   --color-mostaza-boton-80: rgb(146 94 16 /80%);
-
 
   --teja-10: rgb(122 46 24 / 10%);
   --teja-20: rgb(122 46 24 / 20%);
@@ -87,17 +83,17 @@
       ESTADOS
       ======================================================== */
 
-  --color-exito: #2D692D;
-  --color-exito-fondo: #DFF5DF;
+  --color-exito: #2d692d;
+  --color-exito-fondo: #dff5df;
 
-  --color-info: #2053A3;
-  --color-info-fondo: #DCE9FF;
+  --color-info: #2053a3;
+  --color-info-fondo: #dce9ff;
 
-  --color-alerta: #8A6500;
-  --color-alerta-fondo: #FFF4D8;
+  --color-alerta: #8a6500;
+  --color-alerta-fondo: #fff4d8;
 
-  --color-error: #7A2E18;
-  --color-error-fondo: #FFD9D3;
+  --color-error: #7a2e18;
+  --color-error-fondo: #ffd9d3;
 
   /*  ========================================================
       TIPOGRAFÍA
@@ -148,14 +144,11 @@
       SOMBRAS
       ======================================================== */
 
-  --sombra-suave:
-    0 2px 8px rgb(0 0 0 / 5%);
+  --sombra-suave: 0 2px 8px rgb(0 0 0 / 5%);
 
-  --sombra-media:
-    0 4px 12px rgb(0 0 0 / 8%);
+  --sombra-media: 0 4px 12px rgb(0 0 0 / 8%);
 
-  --sombra-elevada:
-    0 8px 24px rgb(0 0 0 / 12%);
+  --sombra-elevada: 0 8px 24px rgb(0 0 0 / 12%);
 
   /*  ========================================================
       LAYOUT
@@ -180,7 +173,6 @@
   --z-dropdown: 10;
   --z-sticky: 20;
   --z-modal: 100;
-
 }
 
 /* ==========================================================
@@ -383,12 +375,7 @@ dialog {
 }
 
 .rejilla--auto {
-
-  grid-template-columns:
-    repeat(
-      auto-fit,
-      minmax(250px, 1fr)
-    );
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
 }
 
 /* ==========================================================
@@ -400,8 +387,7 @@ dialog {
   align-items: center;
   justify-content: center;
 
-  padding:
-      var(--espacio-xs) var(--espacio-sm);
+  padding: var(--espacio-xs) var(--espacio-sm);
   font-family: var(--fuente-principal);
   font-size: 0.95rem;
   font-weight: 600;
@@ -410,9 +396,9 @@ dialog {
   border-radius: var(--radio-sm);
   cursor: pointer;
   transition:
-      background-color var(--transicion-rapida),
-      border-color var(--transicion-rapida),
-      color var(--transicion-rapida);
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida),
+    color var(--transicion-rapida);
 
   appearance: none;
   -webkit-appearance: none;
@@ -430,7 +416,7 @@ dialog {
   border-color: var(--color-mostaza-boton);
   outline: 1px solid var(--color-mostaza-boton);
   outline-offset: 2px;
-  }
+}
 
 .boton--secundario {
   background-color: var(--gris-20);
@@ -439,7 +425,7 @@ dialog {
 }
 
 .boton--secundario:not(:disabled):hover {
-background-color: var(--color-blanco);
+  background-color: var(--color-blanco);
   border-color: var(--gris-50);
   outline: 1px solid var(--gris-50);
   outline-offset: 2px;
@@ -452,10 +438,10 @@ background-color: var(--color-blanco);
 
 .boton--contorno:hover {
   background-color: rgb(255 255 255 / 15%);
-    border-color: var(--color-blanco);
+  border-color: var(--color-blanco);
 
-    outline: 1px solid var(--color-blanco);
-    outline-offset: 2px;
+  outline: 1px solid var(--color-blanco);
+  outline-offset: 2px;
 }
 
 .boton--invertido {
@@ -487,10 +473,9 @@ background-color: var(--color-blanco);
 }
 
 .boton:disabled {
-  opacity: .5;
+  opacity: 0.5;
   cursor: not-allowed;
 }
-
 
 /* ==========================================================
     08. ACCIONES
@@ -622,12 +607,11 @@ background-color: var(--color-blanco);
 .tabla td {
   padding: var(--espacio-sm);
   border-bottom: 1px solid var(--gris-20);
-  vertical-align:middle;
+  vertical-align: middle;
 }
 
 .tabla tbody tr {
-  transition:
-    background-color var(--transicion-rapida);
+  transition: background-color var(--transicion-rapida);
 }
 
 .tabla tbody tr:not(.tabla__fila--seleccionada):not(.tabla__fila--aviso):hover {
@@ -639,12 +623,11 @@ background-color: var(--color-blanco);
 }
 
 .tabla__accion {
-  width:1%;
-  white-space:nowrap;
-
+  width: 1%;
+  white-space: nowrap;
 }
 
-.tabla__accion .boton+.boton {
+.tabla__accion .boton + .boton {
   margin-left: var(--espacio-xs);
 }
 
@@ -710,7 +693,7 @@ background-color: var(--color-blanco);
   display: flex;
   flex-direction: column;
   gap: var(--espacio-xs);
-  }
+}
 
 .formulario__leyenda {
   margin-bottom: var(--espacio-md);
@@ -720,8 +703,7 @@ background-color: var(--color-blanco);
 
 .formulario__fila {
   display: grid;
-  grid-template-columns:
-  repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--espacio-sm);
 }
 
@@ -737,12 +719,11 @@ background-color: var(--color-blanco);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color:var(--color-texto);
+  color: var(--color-texto);
 }
 
 .campo__control {
-  padding:
-  var(--espacio-sm) var(--espacio-md);
+  padding: var(--espacio-sm) var(--espacio-md);
   border: 1px solid var(--oliva-20);
   border-radius: var(--radio-sm);
   background: var(--color-blanco);
@@ -752,8 +733,7 @@ background-color: var(--color-blanco);
 .campo__control:focus {
   outline: none;
   border-color: var(--color-oliva);
-  box-shadow:
-    0 0 0 3px var(--oliva-10);
+  box-shadow: 0 0 0 3px var(--oliva-10);
 }
 
 .campo--casilla {
@@ -776,65 +756,65 @@ background-color: var(--color-blanco);
     14. MODALES
    ========================================================== */
 
-  .modal {
-    width: min(760px, 90vw);
-    margin: auto;
-    padding: var(--espacio-lg);
-    background: var(--color-blanco);
-    border: none;
-    border-radius: var(--radio-md);
-    box-shadow: var(--sombra-elevada);
-  }
+.modal {
+  width: min(760px, 90vw);
+  margin: auto;
+  padding: var(--espacio-lg);
+  background: var(--color-blanco);
+  border: none;
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-elevada);
+}
 
-  .modal::backdrop {
-    background: rgb(0 0 0 / 50%);
-  }
+.modal::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
 
-  .modal__titulo {
-    margin-top: 0;
-    font-size: var(--titulo-subseccion);
-    font-weight: 700;
-    line-height: var(--linea-titulo);
-  }
+.modal__titulo {
+  margin-top: 0;
+  font-size: var(--titulo-subseccion);
+  font-weight: 700;
+  line-height: var(--linea-titulo);
+}
 
-  .modal__material {
-    padding: var(--espacio-sm);
-    border: 1px solid var(--oliva-20);
-    border-radius: var(--radio-sm);
-    background: var(--color-oliva);
-    color: var(--color-texto-contraste);
-    font-family: var(--fuente-tecnica);
-    text-transform: uppercase;
-    letter-spacing: .08em;
-  }
+.modal__material {
+  padding: var(--espacio-sm);
+  border: 1px solid var(--oliva-20);
+  border-radius: var(--radio-sm);
+  background: var(--color-oliva);
+  color: var(--color-texto-contraste);
+  font-family: var(--fuente-tecnica);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
 
-  .modal__acciones {
-    margin-top: var(--espacio-lg);
-  }
+.modal__acciones {
+  margin-top: var(--espacio-lg);
+}
 
 /* ==========================================================
     15. AVISOS
    ========================================================== */
 
-  .aviso {
-    padding: var(--espacio-sm) var(--espacio-md);
-    border-radius: var(--radio-sm);
-    background: var(--gris-10);
-    color: var(--color-texto);
-    line-height: var(--linea-texto);
-  }
+.aviso {
+  padding: var(--espacio-sm) var(--espacio-md);
+  border-radius: var(--radio-sm);
+  background: var(--gris-10);
+  color: var(--color-texto);
+  line-height: var(--linea-texto);
+}
 
-  .aviso--error {
-    background: var(--color-error-fondo);
-    color: var(--color-error);
-    border-left: 4px solid var(--color-error);
-  }
+.aviso--error {
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+  border-left: 4px solid var(--color-error);
+}
 
-  .aviso--exito {
-    background: var(--color-exito-fondo);
-    color: var(--color-exito);
-    border-left: 4px solid var(--color-exito);
-  }
+.aviso--exito {
+  background: var(--color-exito-fondo);
+  color: var(--color-exito);
+  border-left: 4px solid var(--color-exito);
+}
 
 /* ==========================================================
     16. ESTADOS
@@ -844,8 +824,7 @@ background-color: var(--color-blanco);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding:
-    var(--espacio-2xs) var(--espacio-sm);
+  padding: var(--espacio-2xs) var(--espacio-sm);
   border-radius: var(--radio-pill);
   font-size: var(--texto-sm);
   font-weight: 600;
@@ -868,8 +847,8 @@ background-color: var(--color-blanco);
 }
 
 .estado--finalizado {
-    background: var(--gris-10);
-    color: var(--color-texto);
+  background: var(--gris-10);
+  color: var(--color-texto);
 }
 
 .estado--entregado {
@@ -941,7 +920,6 @@ background-color: var(--color-blanco);
    ========================================================== */
 
 @media (max-width: 992px) {
-
   .panel {
     grid-template-columns: 1fr;
   }
@@ -975,13 +953,12 @@ background-color: var(--color-blanco);
 }
 
 @media (max-width: 576px) {
-
   .seccion__titulo {
-      font-size: 2rem;
+    font-size: 2rem;
   }
 
   .seccion__subtitulo {
-      font-size: 1.25rem;
+    font-size: 1.25rem;
   }
 
   .datos__fila {
@@ -998,17 +975,17 @@ background-color: var(--color-blanco);
     BANNER DESTACADO
    ========================================================== */
 
-  .destacado {
-    position: relative;
-    overflow: hidden;
-    width: 100vw;
-    min-height: 450px;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
-    background: var(--color-oliva);
-    color: var(--color-texto-contraste);
-    align-content: center;
-  }
+.destacado {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  min-height: 450px;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  background: var(--color-oliva);
+  color: var(--color-texto-contraste);
+  align-content: center;
+}
 
 .pagina {
   display: flex;

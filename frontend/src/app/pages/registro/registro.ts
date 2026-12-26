@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   email,
@@ -7,6 +6,7 @@ import {
   FormRoot,
   maxLength,
   minLength,
+  pattern,
   required,
   validate,
 } from '@angular/forms/signals';
@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { RegistroRequest } from '../../models/usuario';
 import { AuthService } from '../../services/auth';
+import { mensajeDeError } from '../../services/errores';
 
 const LONGITUD_MINIMA_CONTRASENA = 8;
 
@@ -43,8 +44,10 @@ export class Registro implements OnInit {
     this.cuenta,
     (c) => {
       required(c.nombre, { message: 'Escribe tu nombre.' });
+      pattern(c.nombre, /\S/, { message: 'Escribe tu nombre.' });
       maxLength(c.nombre, 100, { message: 'El nombre no puede tener más de 100 caracteres.' });
       required(c.apellidos, { message: 'Escribe tus apellidos.' });
+      pattern(c.apellidos, /\S/, { message: 'Escribe tus apellidos.' });
       maxLength(c.apellidos, 150, {
         message: 'Los apellidos no pueden tener más de 150 caracteres.',
       });
@@ -107,11 +110,4 @@ export class Registro implements OnInit {
       },
     });
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }
