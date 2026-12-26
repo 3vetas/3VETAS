@@ -103,6 +103,9 @@ export class MisDirecciones implements OnInit {
     this.errorApi.set('');
     try {
       await firstValueFrom(this.usuariosService.borrarDireccion(direccion.id));
+      if (this.editandoId() === direccion.id) {
+        this.cancelar();
+      }
       this.cargar();
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 409) {
