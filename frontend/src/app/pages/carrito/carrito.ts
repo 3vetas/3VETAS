@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { COSTE_CORTE, IVA, numeroPedido } from '../../models/pedido';
+import { COSTE_CORTE, numeroPedido, PORCENTAJE_IVA } from '../../models/pedido';
 import { Direccion } from '../../models/usuario';
 import { CarritoService } from '../../services/carrito';
 import { mensajeDeError } from '../../services/errores';
@@ -87,9 +87,14 @@ export class Carrito implements OnInit {
 
   protected readonly baseImponible = computed(() => this.totalMaterial() + this.costeCorte());
 
-  protected readonly importeIva = computed(
-    () => Math.round(this.baseImponible() * IVA * 100) / 100,
-  );
+  protected readonly importeIva = computed(() => {
+    let centimos = 0;
+    for (const linea of this.lineas()) {
+      const base = Math.round((linea.precioEstimado + COSTE_CORTE) * 100);
+      centimos = centimos + Math.round((base * PORCENTAJE_IVA) / 100);
+    }
+    return centimos / 100;
+  });
 
   protected readonly total = computed(() => this.baseImponible() + this.importeIva());
 

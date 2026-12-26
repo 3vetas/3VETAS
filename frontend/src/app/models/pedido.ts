@@ -29,7 +29,7 @@ export const NOMBRES_ESTADO: Record<EstadoPedido, string> = {
 };
 
 export const COSTE_CORTE = 10;
-export const IVA = 0.21;
+export const PORCENTAJE_IVA = 21;
 export const PLAZO_MODIFICACION_HORAS = 2;
 
 export interface Proyecto {
