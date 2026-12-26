@@ -403,6 +403,14 @@ export class Planificador implements OnInit {
   ngOnInit(): void {
     const proyectoGuardado = Number(this.abrir());
     if (proyectoGuardado) {
+      if (
+        this.proyectoId() === null &&
+        this.materiales().length > 0 &&
+        !confirm('Tienes un proyecto sin guardar y se va a perder. ¿Quieres abrir el otro?')
+      ) {
+        this.router.navigateByUrl('/planificador');
+        return;
+      }
       this.cargarProyecto(proyectoGuardado);
       return;
     }
