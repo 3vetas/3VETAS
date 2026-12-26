@@ -1126,14 +1126,18 @@ function sumar<T>(lista: T[], valor: (item: T) => number): number {
 }
 
 function enteroPositivo(campo: SchemaPath<number>, nombre: string): void {
-  validate(campo, ({ value }) =>
-    Number.isInteger(value()) && value() > 0
-      ? undefined
-      : {
-          kind: 'enteroPositivo',
-          message: `${nombre} tiene que ser un número entero mayor que 0.`,
-        },
-  );
+  validate(campo, ({ value }) => {
+    if (!Number.isInteger(value()) || value() <= 0) {
+      return {
+        kind: 'enteroPositivo',
+        message: nombre + ' tiene que ser un número entero mayor que 0.',
+      };
+    }
+    if (value() >= 100000000) {
+      return { kind: 'enteroPositivo', message: nombre + ' es un número demasiado grande.' };
+    }
+    return undefined;
+  });
 }
 
 // NaN deja vacíos los campos numéricos del formulario.

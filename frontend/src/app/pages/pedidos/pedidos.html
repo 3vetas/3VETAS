@@ -264,6 +264,7 @@
                       <input
                         class="campo__control"
                         id="datos-nombre"
+                        maxlength="100"
                         [value]="nombre()"
                         (input)="nombre.set($any($event.target).value)"
                       />
@@ -273,6 +274,7 @@
                       <input
                         class="campo__control"
                         id="datos-apellidos"
+                        maxlength="150"
                         [value]="apellidos()"
                         (input)="apellidos.set($any($event.target).value)"
                       />
@@ -284,6 +286,7 @@
                       <input
                         class="campo__control"
                         id="datos-dni"
+                        maxlength="20"
                         [value]="dni()"
                         (input)="dni.set($any($event.target).value)"
                       />
@@ -293,6 +296,7 @@
                       <input
                         class="campo__control"
                         id="datos-telefono"
+                        maxlength="25"
                         [value]="telefono()"
                         (input)="telefono.set($any($event.target).value)"
                       />
