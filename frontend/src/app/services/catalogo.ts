@@ -30,6 +30,10 @@ export class Catalogo {
   readonly sinSesion = signal(false);
   readonly errorCarga = signal(false);
 
+  readonly tiposElegidos = signal<number[]>([]);
+  readonly grosorElegido = signal(0);
+  readonly acabadoElegido = signal(0);
+
   // El backend devuelve cada tablero solo con los id de sus características, así que hay que
   // pedir también esas cuatro listas. Si algo falla, devuelve la lista vacía.
   obtenerTableros(): Observable<TableroCompleto[]> {

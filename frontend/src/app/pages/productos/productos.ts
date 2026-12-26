@@ -45,9 +45,9 @@ export class Productos {
   );
   protected readonly acabados = computed(() => sinRepetir(this.activos().map((t) => t.acabado)));
 
-  protected readonly tiposElegidos = signal<number[]>([]);
-  protected readonly grosorId = signal(0);
-  protected readonly acabadoId = signal(0);
+  protected readonly tiposElegidos = this.catalogo.tiposElegidos;
+  protected readonly grosorId = this.catalogo.grosorElegido;
+  protected readonly acabadoId = this.catalogo.acabadoElegido;
 
   private readonly filtrados = computed(() => {
     const filtrados: TableroCompleto[] = [];
