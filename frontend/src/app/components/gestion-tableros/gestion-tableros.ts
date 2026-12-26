@@ -153,7 +153,10 @@ export class GestionTableros implements OnInit {
       });
       validate(t.precioTablero, ({ value }) => {
         const precio = value();
-        if (Number.isNaN(precio) || precio < 0) {
+        if (Number.isNaN(precio)) {
+          return { kind: 'precio', message: 'Escribe el precio.' };
+        }
+        if (precio < 0) {
           return { kind: 'precio', message: 'El precio tiene que ser 0 o más.' };
         }
         if (precio >= 100000000) {
@@ -271,7 +274,7 @@ function tableroVacio(): DatosTablero {
     grosorId: '',
     referencia: '',
     descripcion: '',
-    precioTablero: 0,
+    precioTablero: NaN,
     activo: true,
   };
 }
