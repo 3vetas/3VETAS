@@ -193,7 +193,9 @@
                 }
               </span>
             </td>
-            <td [class.gestion__sin-stock]="grupo.stock === 0">{{ grupo.stock }} uds</td>
+            <td [class.gestion__sin-stock]="grupo.stock === 0">
+              {{ grupo.stock }} {{ grupo.stock === 1 ? 'ud' : 'uds' }}
+            </td>
             <td class="tabla__accion">
               <button
                 class="boton boton--secundario"
@@ -224,7 +226,7 @@
                     <span class="texto-secundario">(inactivo)</span>
                   }
                 </td>
-                <td>{{ tablero.stockActual }} uds</td>
+                <td>{{ tablero.stockActual }} {{ tablero.stockActual === 1 ? 'ud' : 'uds' }}</td>
                 <td class="tabla__accion">
                   @if (esAdmin()) {
                     <button class="boton boton--secundario" type="button" (click)="editar(tablero)">

@@ -144,7 +144,10 @@
                 <strong class="area-pedido__importe">
                   {{ euros.format(pedido.importeFinal) }}
                   @if (tablerosDePedido(pedido) > 0) {
-                    <span class="area-pedido__uds">({{ tablerosDePedido(pedido) }} uds)</span>
+                    <span class="area-pedido__uds"
+                      >({{ tablerosDePedido(pedido) }}
+                      {{ tablerosDePedido(pedido) === 1 ? 'ud' : 'uds' }})</span
+                    >
                   }
                 </strong>
                 <a class="boton boton--primario" [routerLink]="['/pedido', pedido.id]">

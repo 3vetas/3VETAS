@@ -92,7 +92,9 @@
                 </div>
                 <div>
                   <dt>Piezas cortadas</dt>
-                  <dd class="carrito-proyecto__destacado">{{ linea.piezas }} uds.</dd>
+                  <dd class="carrito-proyecto__destacado">
+                    {{ linea.piezas }} {{ linea.piezas === 1 ? 'ud.' : 'uds.' }}
+                  </dd>
                 </div>
                 <div>
                   <dt>Plano de corte</dt>
@@ -160,7 +162,8 @@
                   Quitar del carrito
                 </button>
                 <span class="carrito-proyecto__listas">
-                  {{ linea.piezas }} de {{ linea.piezas }} piezas listas para fabricación
+                  {{ linea.piezas }} de {{ linea.piezas }}
+                  {{ linea.piezas === 1 ? 'pieza lista' : 'piezas listas' }} para fabricación
                 </span>
               </div>
             </article>

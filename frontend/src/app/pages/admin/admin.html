@@ -39,7 +39,9 @@
       </div>
       <div class="cifra">
         <span class="cifra__titulo">Material en stock</span>
-        <strong class="cifra__valor">{{ stockTotal() }} uds</strong>
+        <strong class="cifra__valor"
+          >{{ stockTotal() }} {{ stockTotal() === 1 ? 'ud' : 'uds' }}</strong
+        >
         <span class="cifra__texto">{{ tableros().length }} tableros en el catálogo</span>
       </div>
       <div class="cifra">
@@ -339,7 +341,7 @@
                     </td>
                     <td>{{ nombreCliente(pedido) }} · {{ nombreProyecto(pedido) }}</td>
                     <td>{{ materiales(pedido) }}</td>
-                    <td>{{ piezas(pedido) }} uds</td>
+                    <td>{{ piezas(pedido) }} {{ piezas(pedido) === '1' ? 'ud' : 'uds' }}</td>
                     <td>
                       <span [class]="'estado estado--' + pedido.estado">
                         {{ nombresEstado[pedido.estado] }}
