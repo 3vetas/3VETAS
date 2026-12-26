@@ -2,3 +2,6 @@
 target/
 .idea/
 .vscode/
+
+# Excluir la configuración local, que puede contener credenciales.
+src/main/resources/application.properties
