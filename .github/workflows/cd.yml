@@ -1,0 +1,22 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-produccion
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Desplegar 3VETAS
+    runs-on: self-hosted
+
+    steps:
+      - name: Ejecutar el script de despliegue
+        run: sudo -n /usr/local/sbin/desplegar-3vetas
