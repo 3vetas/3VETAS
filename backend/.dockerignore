@@ -5,3 +5,4 @@ target/
 
 # Excluir la configuración local, que puede contener credenciales.
 src/main/resources/application.properties
+src/main/resources/db/datos-prueba.sql
