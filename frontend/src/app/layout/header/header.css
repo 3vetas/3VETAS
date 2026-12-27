@@ -1,3 +1,11 @@
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+/* ==========================================================
+   01. CABECERA GENERAL
+   ========================================================== */
+
 .cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -7,6 +15,10 @@
   background-color: var(--color-fondo-secundario);
   color: var(--color-texto-contraste);
 }
+
+/* ==========================================================
+   02. LOGOTIPO
+   ========================================================== */
 
 .cabecera__logo {
   display: flex;
@@ -19,6 +31,10 @@
   width: auto;
   height: 40px;
 }
+
+/* ==========================================================
+   03. MENÚ DE NAVEGACIÓN
+   ========================================================== */
 
 .menu {
   display: flex;
@@ -48,6 +64,10 @@
   background-color: var(--blanco-50);
 }
 
+/* ==========================================================
+   04. CARRITO Y CONTADOR
+   ========================================================== */
+
 .cabecera__carrito {
   position: relative;
   display: block;
@@ -73,6 +93,10 @@
   font-size: var(--texto-xs);
   font-weight: 700;
 }
+
+/* ==========================================================
+   05. ÁREA DE CLIENTE
+   ========================================================== */
 
 .cabecera__area {
   display: flex;
@@ -104,21 +128,22 @@
   font-weight: 400;
 }
 
-@media (max-width: 800px) {
-  .cabecera__separador {
-    display: none;
-  }
-}
+/* ==========================================================
+   06. RESPONSIVE
+   ========================================================== */
+
 @media (max-width: 800px) {
   .cabecera {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto auto;
+    justify-content: center;
     gap: var(--espacio-md);
     padding: var(--espacio-sm);
   }
 
   .cabecera__logo {
     grid-column: 1 / -1;
+    justify-self: center;
     margin-right: 0;
   }
 
@@ -128,24 +153,24 @@
   }
 
   .menu {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--espacio-sm);
-}
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-sm);
+  }
 
-.menu__item {
-  width: 100%;
-  min-width: 0;
-  text-align: center;
-}
+  .menu__item {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
 
-.menu__enlace {
-  display: block;
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
+  .menu__enlace {
+    display: block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
   .cabecera__carrito {
     grid-column: 1;

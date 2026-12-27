@@ -1,3 +1,11 @@
+/* ==========================================================
+    ADMINISTRACIÓN
+   ========================================================== */
+
+/* ==========================================================
+    01. CABECERA DEL PANEL
+   ========================================================== */
+
 .panel-cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -14,6 +22,10 @@
 .panel-cabecera p {
   margin: 0;
 }
+
+/* ==========================================================
+    02. INDICADORES Y ESTADÍSTICAS
+   ========================================================== */
 
 .cifras {
   scroll-margin-top: var(--espacio-md);
@@ -53,20 +65,22 @@
   font-size: var(--texto-xl);
 }
 
+/* ==========================================================
+    03. LAYOUT GENERAL
+   ========================================================== */
+
 .panel {
   grid-template-columns: 16rem minmax(0, 1fr);
   gap: var(--espacio-md);
 }
 
-@media (max-width: 900px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel__menu {
-    position: static;
-  }
+.panel__contenido {
+  gap: var(--espacio-md);
 }
+
+/* ==========================================================
+    04. MENÚ LATERAL
+   ========================================================== */
 
 .panel__menu {
   display: flex;
@@ -77,9 +91,29 @@
   border-radius: var(--radio-md);
 }
 
-.panel__contenido {
-  gap: var(--espacio-md);
+.menu-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2xs);
+  list-style: none;
 }
+
+.menu-lateral__enlace {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--espacio-xs);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+}
+
+.menu-lateral__enlace:hover {
+  background-color: var(--oliva-10);
+}
+
+/* ==========================================================
+    05. INFORMACIÓN DEL USUARIO
+   ========================================================== */
 
 .ficha-usuario {
   display: flex;
@@ -114,25 +148,9 @@
   font-size: var(--texto-xs);
 }
 
-.menu-lateral {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2xs);
-  list-style: none;
-}
-
-.menu-lateral__enlace {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--espacio-xs);
-  border-radius: var(--radio-sm);
-  font-size: var(--texto-sm);
-}
-
-.menu-lateral__enlace:hover {
-  background-color: var(--oliva-10);
-}
+/* ==========================================================
+    06. CAJAS DE ADMINISTRACIÓN
+   ========================================================== */
 
 .panel-caja {
   display: flex;
@@ -174,6 +192,10 @@
   text-transform: uppercase;
 }
 
+/* ==========================================================
+    07. PEDIDOS PENDIENTES
+   ========================================================== */
+
 .pendiente {
   display: flex;
   flex-wrap: wrap;
@@ -212,6 +234,10 @@
   gap: var(--espacio-xs);
 }
 
+/* ==========================================================
+    08. PLANOS DE CORTE
+   ========================================================== */
+
 .plano {
   margin: 0;
 }
@@ -222,6 +248,10 @@
   font-size: var(--texto-xs);
   text-transform: uppercase;
 }
+
+/* ==========================================================
+    09. TRANSICIONES DE ESTADO
+   ========================================================== */
 
 .transicion {
   display: flex;
@@ -246,6 +276,10 @@
   font-weight: 700;
 }
 
+/* ==========================================================
+    10. FILTROS Y ENLACES
+   ========================================================== */
+
 .panel-filtros {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -262,7 +296,25 @@
   text-decoration: underline;
 }
 
+/* ==========================================================
+    11. ETIQUETAS ESPECÍFICAS
+   ========================================================== */
+
 .etiqueta--apagada {
   background-color: var(--gris-20);
   color: var(--color-texto-secundario);
+}
+
+/* ==========================================================
+    12. RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 900px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__menu {
+    position: static;
+  }
 }

@@ -1,23 +1,54 @@
 /*
- * Estilos globales.
+ * ==========================================================
+ * 3VETAS - ESTILOS GLOBALES
+ * ==========================================================
  *
- * Las clases siguen BEM en castellano: bloque__elemento--modificador.
- * Cada página tiene sus propios bloques en su .css. Estos son los comunes,
- * que se usan en varias páginas y conviene definir aquí:
+ * Este archivo contiene los estilos comunes y reutilizables
+ * de la aplicación.
  *
- * - seccion, seccion__titulo, seccion__vacio: caja con título de cada parte de una página.
- * - boton, boton--primario, boton--secundario, boton--bloque (ocupa todo el ancho).
- * - acciones, acciones--derecha, acciones--centro: fila de botones.
- * - formulario, formulario__grupo, formulario__leyenda.
- * - campo, campo__etiqueta, campo__control, campo__error, campo--casilla (checkbox).
- * - tabla, tabla__accion (columna de botones).
- * - datos, datos__fila, datos__nombre, datos__valor: lista de nombre y valor (dl).
- * - aviso, aviso--error.
- * - tarjeta, tarjeta__titulo, tarjeta__texto.
- * - estado, estado--pendiente, estado--aceptado, estado--en_produccion, estado--finalizado,
- *   estado--entregado, estado--cancelado, estado--rechazado: etiqueta del estado de un pedido.
- * - oculto: texto que solo leen los lectores de pantalla.
+ * Los estilos específicos de cada página o componente
+ * se definen en sus respectivos archivos CSS.
+ *
+ * NOMENCLATURA
+ * Las clases siguen BEM en castellano:
+ * bloque__elemento--modificador.
+ *
+ * ÍNDICE DE CONTENIDOS
+ *
+ * 01. Importación de fuentes
+ * 02. Variables
+ * 03. Reset y estilos base
+ * 04. Tipografía
+ * 05. Layout
+ * 06. Migas de pan
+ * 07. Rejillas
+ * 08. Botones
+ * 09. Acciones
+ * 10. Tarjetas
+ * 11. Paneles
+ * 12. Tablas
+ * 13. Datos
+ * 14. Formularios
+ * 15. Modales
+ * 16. Avisos
+ * 17. Etiquetas
+ * 18. Barras de progreso
+ * 19. Estados
+ * 20. Acceso
+ * 21. Utilidades
+ * 22. Responsive global
+ *
+ * CRITERIOS DE ORGANIZACIÓN
+ *
+ * - Utilizar las variables CSS para mantener la coherencia visual.
+ * - Evitar duplicar estilos que ya están definidos globalmente.
+ * - Mantener los estilos específicos en el CSS de cada componente.
+ * - Agrupar los elementos y modificadores de un mismo bloque.
+ * - Situar las reglas responsive al final del archivo.
+ *
+ * ==========================================================
  */
+
 /* ==========================================================
     02. VARIABLES
   ========================================================== */
@@ -898,7 +929,7 @@ background-color: var(--color-blanco);
   }
 
   /* ==========================================================
-    18. ETIQUETAS
+    17. ETIQUETAS
    ========================================================== */
 
 .etiqueta {
@@ -920,7 +951,7 @@ background-color: var(--color-blanco);
 }
 
 /* ==========================================================
-    19. BARRAS DE PROGRESO
+    18. BARRAS DE PROGRESO
    ========================================================== */
 
 .barra-progreso {
@@ -936,7 +967,7 @@ background-color: var(--color-blanco);
 }
 
 /* ==========================================================
-    20. ESTADOS
+    19. ESTADOS
    ========================================================== */
 
 .estado {
@@ -987,7 +1018,7 @@ background-color: var(--color-blanco);
 }
 
 /* ==========================================================
-    21. ACCESO
+    20. ACCESO
    ========================================================== */
 
 /* Contenedor general */
@@ -1088,7 +1119,7 @@ background-color: var(--color-blanco);
 }
 
 /* ==========================================================
-    22. UTILIDADES
+    21. UTILIDADES
    ========================================================== */
 
 .oculto {
@@ -1108,24 +1139,9 @@ background-color: var(--color-blanco);
   margin-top: auto;
 }
 
-/* ==========================================================
-    23. BANNER DESTACADO
-   ========================================================== */
-
-  .destacado {
-    position: relative;
-    overflow: hidden;
-    width: 100vw;
-    min-height: 450px;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
-    background: var(--color-oliva);
-    color: var(--color-texto-contraste);
-    align-content: center;
-  }
 
 /* ==========================================================
-    21. RESPONSIVE GLOBAL
+    22. RESPONSIVE GLOBAL
    ========================================================== */
 
 @media (max-width: 992px) {
