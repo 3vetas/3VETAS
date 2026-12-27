@@ -1,0 +1,116 @@
+.pie {
+  padding: var(--espacio-xl) var(--espacio-lg) var(--espacio-md);
+  background-color: var(--color-fondo-secundario);
+  color: var(--color-texto-contraste);
+  font-size: var(--texto-sm);
+}
+
+.pie__contenido {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  gap: var(--espacio-lg);
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+}
+
+.pie p {
+  margin: 0 0 var(--espacio-sm);
+}
+
+.pie__logotipo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+  font-size: var(--texto-lg);
+}
+
+.pie__logo {
+  width: auto;
+  height: 36px;
+}
+
+.pie__titulo {
+  margin: 0 0 var(--espacio-sm);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pie__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+  font-style: normal;
+  list-style: none;
+}
+
+.pie__lista a:hover {
+  text-decoration: underline;
+}
+
+.pie__texto {
+  color: var(--blanco-50);
+  font-size: var(--texto-xs);
+}
+
+.pie__entornos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+  list-style: none;
+}
+
+.pie__entorno {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--espacio-xs) var(--espacio-sm);
+  border: 1px solid var(--blanco-50);
+  border-radius: var(--radio-sm);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+}
+
+.pie__entorno:hover {
+  background-color: rgb(255 255 255 / 10%);
+}
+
+.pie__entorno--activo {
+  border-color: var(--color-oliva);
+  background-color: var(--color-oliva);
+}
+
+.pie__inferior {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-sm);
+  max-width: var(--ancho-maximo);
+  margin: var(--espacio-lg) auto 0;
+  padding-top: var(--espacio-sm);
+  border-top: 1px solid rgb(255 255 255 / 15%);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
+}
+
+.pie__inferior p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .pie__contenido {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .pie {
+    padding: var(--espacio-lg) var(--espacio-sm) var(--espacio-sm);
+  }
+
+  .pie__contenido {
+    grid-template-columns: 1fr;
+  }
+}

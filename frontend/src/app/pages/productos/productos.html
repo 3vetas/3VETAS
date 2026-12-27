@@ -1,0 +1,274 @@
+<section class="productos__cabecera">
+  <nav class="productos__migas texto-tecnico" aria-label="Ruta de navegación">
+    <a routerLink="/">Inicio</a>
+    <span>›</span>
+    <span class="productos__migas-actual">Catálogo de tableros</span>
+  </nav>
+  <h1 class="productos__titulo">
+    <span class="productos__titulo-destacado">Catálogo de Tableros</span> Técnicos y Maderas Nobles
+  </h1>
+  <p class="productos__introduccion">
+    Tableros calibrados para corte a medida. Selecciona un material para ver sus especificaciones
+    técnicas o iniciar tu despiece directamente en el planificador.
+  </p>
+</section>
+
+<div class="productos__contenido">
+  <aside class="filtros" aria-label="Filtros">
+    <div class="filtros__cabecera">
+      <h2 class="filtros__titulo">Filtros</h2>
+      <button class="filtros__limpiar" type="button" (click)="limpiar()">Limpiar</button>
+    </div>
+
+    <fieldset class="filtros__grupo">
+      <legend class="filtros__etiqueta">Tipo de tablero</legend>
+      @for (tipo of tipos(); track tipo.id) {
+        <label
+          class="filtros__opcion"
+          [class.filtros__opcion--activa]="tiposElegidos().includes(tipo.id)"
+        >
+          <input
+            type="checkbox"
+            [checked]="tiposElegidos().includes(tipo.id)"
+            (change)="cambiarTipo(tipo.id)"
+          />
+          <span class="filtros__nombre">{{ tipo.nombre }}</span>
+          <span class="filtros__contador">{{ contarProductos(tipo.id) }}</span>
+        </label>
+      }
+    </fieldset>
+
+    <fieldset class="filtros__grupo">
+      <legend class="filtros__etiqueta">Grosor (mm)</legend>
+      <div class="filtros__chips">
+        @for (grosor of grosores(); track grosor.id) {
+          <button
+            class="filtros__chip"
+            type="button"
+            [class.filtros__chip--activo]="grosor.id === grosorId()"
+            [attr.aria-pressed]="grosor.id === grosorId()"
+            (click)="cambiarGrosor(grosor.id)"
+          >
+            {{ grosor.espesorMm }} mm
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="filtros__grupo">
+      <legend class="filtros__etiqueta">Acabado</legend>
+      <label class="filtros__radio">
+        <input
+          type="radio"
+          name="filtro-acabado"
+          [checked]="acabadoId() === 0"
+          (change)="acabadoId.set(0)"
+        />
+        Todos los acabados
+      </label>
+      @for (acabado of acabados(); track acabado.id) {
+        <label class="filtros__radio">
+          <input
+            type="radio"
+            name="filtro-acabado"
+            [checked]="acabado.id === acabadoId()"
+            (change)="acabadoId.set(acabado.id)"
+          />
+          {{ acabado.nombre }}
+        </label>
+      }
+    </fieldset>
+  </aside>
+
+  <section class="catalogo" aria-label="Tableros">
+    <ul class="catalogo__lista">
+      @for (producto of visibles(); track producto.clave) {
+        @let tablero = tableroElegido(producto);
+        @let formatos = formatosDe(producto);
+        <li class="catalogo__item">
+          <article class="tarjeta-tablero">
+            @if (imagen(tablero); as ruta) {
+              <img class="tarjeta-tablero__imagen tarjeta-tablero__foto" [src]="ruta" alt="" />
+            } @else {
+              <div
+                class="tarjeta-tablero__imagen"
+                [style.background-color]="tablero.acabado.colorBase"
+              ></div>
+            }
+
+            <div class="tarjeta-tablero__cuerpo">
+              <p class="tarjeta-tablero__categoria texto-tecnico">
+                {{ tablero.tipoTablero.nombre }}
+              </p>
+              <h3 class="tarjeta-tablero__nombre">{{ producto.nombre }}</h3>
+
+              <dl class="tarjeta-tablero__datos">
+                <dt>Grosores:</dt>
+                <dd class="texto-tecnico">{{ producto.grosores.join(', ') }} mm</dd>
+                <dt>Acabados:</dt>
+                <dd class="texto-tecnico">{{ tablero.acabado.nombre }}</dd>
+              </dl>
+
+              @if (formatos.length > 1) {
+                <div class="tarjeta-tablero__formatos-cabecera">
+                  <span class="tarjeta-tablero__etiqueta texto-tecnico">
+                    Formatos disponibles ({{ formatos.length }}):
+                  </span>
+                  @if (tablero.stockActual > 0) {
+                    <span class="tarjeta-tablero__estado">En stock</span>
+                  } @else {
+                    <span class="tarjeta-tablero__estado tarjeta-tablero__estado--sin-stock">
+                      Sin stock
+                    </span>
+                  }
+                </div>
+                <div class="tarjeta-tablero__formatos">
+                  @for (formato of formatos; track formato.id) {
+                    <button
+                      class="tarjeta-tablero__formato texto-tecnico"
+                      type="button"
+                      [class.tarjeta-tablero__formato--activo]="formato.id === tablero.id"
+                      [attr.aria-pressed]="formato.id === tablero.id"
+                      (click)="elegirFormato(producto, formato)"
+                    >
+                      {{ formato.formato.anchoMm }}×{{ formato.formato.altoMm }}
+                    </button>
+                  }
+                </div>
+              } @else {
+                <div class="tarjeta-tablero__formato-unico">
+                  <span>Formato único estándar:</span>
+                  <span class="texto-tecnico">
+                    {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm
+                  </span>
+                </div>
+                @if (tablero.stockActual > 0) {
+                  <p class="tarjeta-tablero__estado">En stock</p>
+                } @else {
+                  <p class="tarjeta-tablero__estado tarjeta-tablero__estado--sin-stock">
+                    Sin stock
+                  </p>
+                }
+              }
+
+              <div class="tarjeta-tablero__caja-precio">
+                <div>
+                  <p class="tarjeta-tablero__etiqueta texto-tecnico">Precio por tablero</p>
+                  <p class="tarjeta-tablero__detalle texto-tecnico">
+                    Tablero entero {{ tablero.formato.anchoMm }} × {{ tablero.formato.altoMm }} mm
+                  </p>
+                </div>
+                <p class="tarjeta-tablero__precio">
+                  {{ euros.format(tablero.precioTablero) }}
+                  <span class="tarjeta-tablero__unidad">/ tablero (ud. completa)</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="acciones tarjeta-tablero__acciones">
+              <a
+                class="boton boton--primario boton--bloque"
+                routerLink="/planificador"
+                [queryParams]="{ tablero: tablero.id }"
+              >
+                Configurar cortes
+              </a>
+              <a
+                class="boton boton--icono"
+                [routerLink]="['/productos', tablero.id]"
+                [attr.aria-label]="'Ver ficha de ' + producto.nombre"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </a>
+            </div>
+          </article>
+        </li>
+      } @empty {
+        @if (cargando()) {
+          <li class="seccion__vacio">Cargando el catálogo…</li>
+        } @else if (sinSesion()) {
+          <li class="aviso">
+            <a routerLink="/login">Inicia sesión</a> para ver los tableros del catálogo.
+          </li>
+        } @else if (errorCarga()) {
+          <li class="aviso aviso--error">
+            No se ha podido cargar el catálogo. Inténtalo más tarde.
+          </li>
+        } @else {
+          <li class="seccion__vacio">No hay tableros con estos filtros.</li>
+        }
+      }
+    </ul>
+
+    @if (productos().length > 0) {
+      <nav class="paginacion texto-tecnico" aria-label="Páginas del catálogo">
+        <label class="paginacion__por-pagina">
+          Mostrar por página:
+          <select
+            class="paginacion__select"
+            #porPaginaSelect
+            (change)="cambiarPorPagina(porPaginaSelect.value)"
+          >
+            <option value="12" [selected]="porPagina() === 12">12 tableros</option>
+            <option value="24" [selected]="porPagina() === 24">24 tableros</option>
+            <option value="48" [selected]="porPagina() === 48">48 tableros</option>
+          </select>
+        </label>
+
+        <div class="paginacion__botones">
+          <button
+            class="paginacion__boton"
+            type="button"
+            aria-label="Página anterior"
+            [disabled]="pagina() === 1"
+            (click)="pagina.set(pagina() - 1)"
+          >
+            ‹
+          </button>
+          @for (numero of paginas(); track numero) {
+            <button
+              class="paginacion__boton"
+              type="button"
+              [class.paginacion__boton--actual]="numero === pagina()"
+              [attr.aria-current]="numero === pagina() ? 'page' : null"
+              (click)="pagina.set(numero)"
+            >
+              {{ numero }}
+            </button>
+          }
+          <button
+            class="paginacion__boton"
+            type="button"
+            aria-label="Página siguiente"
+            [disabled]="pagina() === paginas().length"
+            (click)="pagina.set(pagina() + 1)"
+          >
+            ›
+          </button>
+        </div>
+
+        <p class="paginacion__resumen">
+          Página {{ pagina() }} de {{ paginas().length }} ({{ productos().length }}
+          @if (productos().length === 1) {
+            resultado)
+          } @else {
+            resultados)
+          }
+        </p>
+      </nav>
+    }
+  </section>
+</div>

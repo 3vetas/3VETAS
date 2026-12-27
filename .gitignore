@@ -1,28 +1,125 @@
-# Angular specific
+# ============================================================
+# 3VETAS - EXCLUSIONES GENERALES
+# ============================================================
+
+# Variables de entorno
+.env
+
+# Credenciales locales
+*.pem
+*.key
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# BACKEND - JAVA, SPRING BOOT Y MAVEN
+# ============================================================
+
+# Archivos de compilación
+/backend/**/HELP.md
+/backend/**/target/
+/backend/**/build/
+/backend/.mvn/wrapper/maven-wrapper.jar
+
+!/backend/**/src/main/**/target/
+!/backend/**/src/test/**/target/
+!/backend/**/src/main/**/build/
+!/backend/**/src/test/**/build/
+
+# Configuración local de Spring Boot
+/backend/**/application.properties
+
+# Script de creación de la base de datos
+/backend/**/creacion_base_datos.sql
+
+# ============================================================
+# FRONTEND - ANGULAR Y NODE.JS
+# ============================================================
+
+# Archivos de compilación
 /dist/
 /out-tsc/
 /tmp/
 /coverage/
 /e2e/test-output/
-/.angular/
-.angular/
+/frontend/dist/
+/frontend/out-tsc/
+/frontend/tmp/
+/frontend/bazel-out/
+/frontend/coverage/
+/frontend/e2e/test-output/
 
-# Node modules and dependency files
+# Dependencias
 /node_modules/
-/package-lock.json
-/yarn.lock
+/frontend/node_modules/
 
-# Environment files
-/.env
-
-# Angular CLI and build artefacts
+# Angular
+.angular/
 /.angular-cli.json
 /.ng/
+/frontend/.angular-cli.json
+/frontend/.ng/
 
-# TypeScript cache
+# Cachés
 *.tsbuildinfo
+.sass-cache/
 
-# Logs
+# Archivos auxiliares
+/frontend/connect.lock
+/frontend/typings/
+/frontend/libpeerconnection.log
+testem.log
+__screenshots__/
+
+# Registros de ejecución
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# ============================================================
+# ENTORNOS DE DESARROLLO Y EDITORES
+# ============================================================
+
+# Eclipse y Spring Tool Suite
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# IntelliJ IDEA
+.idea
+*.iws
+*.iml
+*.ipr
+
+# NetBeans
+/backend/nbproject/private/
+/backend/nb-configuration.xml
+/backend/nbactions.xml
+/backend/nbbuild/
+/backend/dist/
+/backend/nbdist/
+/backend/.nb-gradle/
+
+# Visual Studio Code
+/.vscode/
+/backend/**/.vscode/
+/frontend/.vscode/*
+
+!/frontend/.vscode/settings.json
+!/frontend/.vscode/tasks.json
+!/frontend/.vscode/launch.json
+!/frontend/.vscode/extensions.json
+!/frontend/.vscode/mcp.json
+
+.history/
+
+# Otros editores
+.c9/
+*.launch
+*.sublime-workspace

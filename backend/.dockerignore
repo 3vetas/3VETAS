@@ -1,0 +1,8 @@
+# No copiar a la imagen lo que se genera al compilar en local
+target/
+.idea/
+.vscode/
+
+# Excluir la configuración local, que puede contener credenciales.
+src/main/resources/application.properties
+src/main/resources/db/datos-prueba.sql
