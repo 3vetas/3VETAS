@@ -1,8 +1,21 @@
+/* ==========================================================
+    PÁGINA NO ENCONTRADA
+   ========================================================== */
+
+/* ==========================================================
+    01. CONTENEDOR
+   ========================================================== */
+
 .no-encontrada {
+  position: relative;
   text-align: center;
   justify-content: space-between;
   min-height: 500px;
 }
+
+/* ==========================================================
+    02. IMAGEN DE FONDO
+   ========================================================== */
 
 .no-encontrada__imagen {
   position: absolute;
@@ -10,7 +23,7 @@
   height: 80%;
   background-image: url('/logos/logo-3vetas-isotopo-fondo.svg');
   background-repeat: no-repeat;
-  background-position: center;
+  background-position: center 80%;
   pointer-events: none;
   opacity: 0.5;
 }

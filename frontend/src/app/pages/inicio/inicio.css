@@ -1,15 +1,11 @@
 /* ==========================================================
-    PORTADA
+   INICIO
    ========================================================== */
 
-.portada__contenido {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-lg);
-  max-width: 40rem;
-  position: relative;
-  z-index: 1;
-}
+/* ==========================================================
+   01. PORTADA PRINCIPAL
+   ========================================================== */
+
 .portada {
   position: relative;
   overflow: hidden;
@@ -27,10 +23,23 @@
     linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
 }
 
+.portada__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-lg);
+  max-width: 40rem;
+  position: relative;
+  z-index: 1;
+}
+
 .portada__titulo {
   font-size: 3rem;
   line-height: var(--linea-titulo);
   font-weight: 700;
+}
+
+.portada__titulo span {
+  color: var(--color-mostaza);
 }
 
 .portada__texto {
@@ -49,10 +58,6 @@
   opacity: 0.95;
 }
 
-.portada__titulo span {
-  color: var(--color-mostaza);
-}
-
 .portada__titulo,
 .portada__texto,
 .portada__acciones {
@@ -60,22 +65,8 @@
   z-index: 1;
 }
 
-@media (max-width: 768px) {
-  .portada {
-    padding: 3rem 2rem;
-  }
-
-  .portada__imagen {
-    position: static;
-    height: 14rem;
-    margin-top: var(--espacio-lg);
-    background-position: center;
-    background-size: contain;
-  }
-}
-
 /* ==========================================================
-    PASOS
+    02. PASOS DEL PROCESO
    ========================================================== */
 
 .pasos {
@@ -121,10 +112,6 @@
   background-color: var(--gris-10);
 }
 
-/* ==========================================================
-    MATERIALES
-   ========================================================== */
-
 .pasos__cabecera {
   display: flex;
   justify-content: space-between;
@@ -146,6 +133,10 @@
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-xs);
 }
+
+/* ==========================================================
+    03. MATERIALES
+   ========================================================== */
 
 .materiales__cabecera {
   display: flex;
@@ -266,6 +257,22 @@
   margin-top: auto;
 }
 
+/* ==========================================================
+    04. BANNER DESTACADO
+   ========================================================== */
+
+.destacado {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  min-height: 450px;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  background: var(--color-oliva);
+  color: var(--color-texto-contraste);
+  align-content: center;
+}
+
 .destacado__etiqueta {
   display: inline-block;
   margin: 0 0 var(--espacio-sm);
@@ -275,4 +282,22 @@
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-xs);
   text-transform: uppercase;
+}
+
+/* ==========================================================
+    05. RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 768px) {
+  .portada {
+    padding: 3rem 2rem;
+  }
+
+  .portada__imagen {
+    position: static;
+    height: 14rem;
+    margin-top: var(--espacio-lg);
+    background-position: center;
+    background-size: contain;
+  }
 }

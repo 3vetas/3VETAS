@@ -1,3 +1,11 @@
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+/* ==========================================================
+   01. CABECERA GENERAL
+   ========================================================== */
+
 .cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -8,10 +16,13 @@
   color: var(--color-texto-contraste);
 }
 
+/* ==========================================================
+   02. LOGOTIPO
+   ========================================================== */
+
 .cabecera__logo {
   display: flex;
   align-items: center;
-  gap: var(--espacio-xs);
   margin-right: auto;
 }
 
@@ -21,10 +32,9 @@
   height: 40px;
 }
 
-.cabecera__marca {
-  font-size: var(--texto-lg);
-  font-weight: 700;
-}
+/* ==========================================================
+   03. MENÚ DE NAVEGACIÓN
+   ========================================================== */
 
 .menu {
   display: flex;
@@ -54,6 +64,10 @@
   background-color: var(--blanco-50);
 }
 
+/* ==========================================================
+   04. CARRITO Y CONTADOR
+   ========================================================== */
+
 .cabecera__carrito {
   position: relative;
   display: block;
@@ -79,6 +93,10 @@
   font-size: var(--texto-xs);
   font-weight: 700;
 }
+
+/* ==========================================================
+   05. ÁREA DE CLIENTE
+   ========================================================== */
 
 .cabecera__area {
   display: flex;
@@ -110,7 +128,61 @@
   font-weight: 400;
 }
 
+/* ==========================================================
+   06. RESPONSIVE
+   ========================================================== */
+
 @media (max-width: 800px) {
+  .cabecera {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: var(--espacio-md);
+    padding: var(--espacio-sm);
+  }
+
+  .cabecera__logo {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-right: 0;
+  }
+
+  .cabecera__nav {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-sm);
+  }
+
+  .menu__item {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .menu__enlace {
+    display: block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cabecera__carrito {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .cabecera__area {
+    grid-column: 2;
+    min-width: 0;
+    justify-self: end;
+  }
+
   .cabecera__separador {
     display: none;
   }

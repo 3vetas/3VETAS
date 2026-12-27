@@ -1,8 +1,20 @@
+/* ==========================================================
+    LOGIN Y REGISTRO
+   ========================================================== */
+
+/* ==========================================================
+    01. BARRA SUPERIOR
+   ========================================================== */
+
 .acceso-barra {
   padding: var(--espacio-xs) var(--espacio-lg);
   border-bottom: 1px solid var(--gris-20);
   background-color: var(--color-superficie-clara);
 }
+
+/* ==========================================================
+    02. CABECERA DE ACCESO
+   ========================================================== */
 
 .acceso-cabecera {
   display: flex;
@@ -21,17 +33,15 @@
   font-size: var(--titulo-subseccion);
 }
 
+/* ==========================================================
+    03. DISTRIBUCION DE COLUMNAS
+   ========================================================== */
+
 .acceso-columnas {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--espacio-md);
   align-items: start;
-}
-
-@media (max-width: 900px) {
-  .acceso-columnas {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .acceso-columna {
@@ -40,11 +50,19 @@
   gap: var(--espacio-md);
 }
 
+/* ==========================================================
+    04. CAMPOS Y ETIQUETAS
+   ========================================================== */
+
 .acceso-etiqueta {
   display: flex;
   justify-content: space-between;
   gap: var(--espacio-xs);
 }
+
+/* ==========================================================
+    05. CONTRASENA E ICONOS
+   ========================================================== */
 
 .acceso-clave {
   position: relative;
@@ -64,6 +82,24 @@
   background: none;
   transform: translateY(-50%);
 }
+
+.acceso-clave--icono .campo__control {
+  width: 100%;
+  padding-left: 2.75rem;
+}
+
+.acceso-clave__icono {
+  position: absolute;
+  top: 50%;
+  left: var(--espacio-sm);
+  color: var(--color-texto-secundario);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ==========================================================
+    06. VERIFICACION POR CODIGO
+   ========================================================== */
 
 .acceso-codigo {
   display: flex;
@@ -116,16 +152,12 @@
   font-size: var(--texto-xs);
 }
 
-.acceso-clave--icono .campo__control {
-  width: 100%;
-  padding-left: 2.75rem;
-}
+/* ==========================================================
+    07. RESPONSIVE
+   ========================================================== */
 
-.acceso-clave__icono {
-  position: absolute;
-  top: 50%;
-  left: var(--espacio-sm);
-  color: var(--color-texto-secundario);
-  transform: translateY(-50%);
-  pointer-events: none;
+@media (max-width: 900px) {
+  .acceso-columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -1,3 +1,11 @@
+/* ==========================================================
+    PEDIDOS - ÁREA DE CLIENTE
+   ========================================================== */
+
+/* ==========================================================
+    01. CABECERA DEL ÁREA DE CLIENTE
+   ========================================================== */
+
 .area-cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -15,24 +23,22 @@
   margin: 0;
 }
 
+/* ==========================================================
+    02. LAYOUT Y PANEL LATERAL
+   ========================================================== */
+
 .panel {
   grid-template-columns: 16rem minmax(0, 1fr);
   gap: var(--espacio-md);
 }
 
-@media (max-width: 900px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel__menu {
-    position: static;
-  }
-}
-
 .panel__contenido {
   gap: var(--espacio-md);
 }
+
+/* ==========================================================
+    03. MENÚ DE NAVEGACIÓN
+   ========================================================== */
 
 .area-menu {
   display: flex;
@@ -42,6 +48,47 @@
   border: 1px solid var(--gris-20);
   border-radius: var(--radio-md);
 }
+
+.area-menu__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2xs);
+  list-style: none;
+}
+
+.area-menu__enlace {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--espacio-xs);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+}
+
+.area-menu__enlace:hover {
+  background-color: var(--oliva-10);
+}
+
+.area-menu__salir,
+.area-enlace,
+.area-borrador__descartar {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-teja);
+  font-family: var(--fuente-tecnica);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+}
+
+.area-enlace {
+  color: var(--color-mostaza);
+}
+
+/* ==========================================================
+    04. INFORMACIÓN DEL USUARIO Y SOPORTE
+   ========================================================== */
 
 .area-usuario {
   display: flex;
@@ -77,26 +124,6 @@
   word-break: break-all;
 }
 
-.area-menu__lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2xs);
-  list-style: none;
-}
-
-.area-menu__enlace {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--espacio-xs);
-  border-radius: var(--radio-sm);
-  font-size: var(--texto-sm);
-}
-
-.area-menu__enlace:hover {
-  background-color: var(--oliva-10);
-}
-
 .area-soporte {
   padding: var(--espacio-sm);
   border-radius: var(--radio-md);
@@ -108,22 +135,9 @@
   margin: 0;
 }
 
-.area-menu__salir,
-.area-enlace,
-.area-borrador__descartar {
-  align-self: flex-start;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--color-teja);
-  font-family: var(--fuente-tecnica);
-  font-size: var(--texto-xs);
-  text-transform: uppercase;
-}
-
-.area-enlace {
-  color: var(--color-mostaza);
-}
+/* ==========================================================
+    05. INDICADORES Y ESTADÍSTICAS
+   ========================================================== */
 
 .area-cifras {
   display: grid;
@@ -169,6 +183,10 @@
   color: var(--color-oliva);
 }
 
+/* ==========================================================
+    06. SECCIONES DEL ÁREA DE CLIENTE
+   ========================================================== */
+
 .area-seccion {
   display: flex;
   flex-direction: column;
@@ -199,6 +217,10 @@
 .area-seccion__filtro {
   max-width: 18rem;
 }
+
+/* ==========================================================
+    07. PEDIDOS
+   ========================================================== */
 
 .area-pedido {
   display: flex;
@@ -260,6 +282,15 @@
   font-size: var(--texto-lg);
 }
 
+.area-pedido__uds {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* ==========================================================
+    08. BORRADORES
+   ========================================================== */
+
 .area-borradores {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
@@ -305,11 +336,6 @@
   align-self: center;
 }
 
-.area-pedido__uds {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
-}
-
 .area-borrador__plano {
   overflow: hidden;
   max-height: 9rem;
@@ -318,9 +344,27 @@
   background-color: var(--color-superficie);
 }
 
+/* ==========================================================
+    09. DATOS DEL CLIENTE
+   ========================================================== */
+
 .area-datos-columnas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
   gap: var(--espacio-sm);
   align-items: start;
+}
+
+/* ==========================================================
+    10. RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 900px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__menu {
+    position: static;
+  }
 }

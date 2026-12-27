@@ -1,10 +1,16 @@
+/* ==========================================================
+    PLANIFICADOR
+   ========================================================== */
+
+/* ==========================================================
+    01. LAYOUT GENERAL
+   ========================================================== */
 .planificador {
   display: grid;
   grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
   gap: var(--espacio-md);
   align-items: start;
 }
-
 .planificador__lateral,
 .planificador__principal {
   display: flex;
@@ -13,33 +19,26 @@
   min-width: 0;
 }
 
-@media (max-width: 1000px) {
-  .planificador {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
+/* ==========================================================
+    02. BARRA DEL PROYECTO
+   ========================================================== */
 .plan-barra__proyecto {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-xs);
 }
-
 .plan-barra__nombre {
   display: flex;
   align-items: center;
   gap: var(--espacio-xs);
   max-width: 28rem;
 }
+.plan-barra__campo { font-weight: 600; }
+.plan-barra__lapiz { color: var(--color-texto-secundario); }
 
-.plan-barra__campo {
-  font-weight: 600;
-}
-
-.plan-barra__lapiz {
-  color: var(--color-texto-secundario);
-}
-
+/* ==========================================================
+    03. TABLEROS DEL PROYECTO
+   ========================================================== */
 .plan-tableros__cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -48,7 +47,6 @@
   gap: var(--espacio-sm);
   margin-bottom: var(--espacio-sm);
 }
-
 .plan-tableros__titulo {
   display: flex;
   flex-wrap: wrap;
@@ -59,22 +57,17 @@
   font-size: var(--texto-sm);
   text-transform: uppercase;
 }
-
-.plan-tableros__totales {
-  margin: 0;
-  font-size: var(--texto-sm);
-}
-
-.plan-tableros__precio {
-  color: var(--color-teja);
-}
-
+.plan-tableros__totales { margin: 0; font-size: var(--texto-sm); }
+.plan-tableros__precio { color: var(--color-teja); }
 .plan-tableros__lista {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: var(--espacio-sm);
 }
 
+/* ==========================================================
+    04. TARJETAS DE TABLEROS
+   ========================================================== */
 .plan-tarjeta {
   display: flex;
   flex-direction: column;
@@ -86,56 +79,37 @@
   color: var(--color-texto);
   text-align: left;
 }
-
-.plan-tarjeta:hover {
-  border-color: var(--oliva-50);
-}
-
+.plan-tarjeta:hover { border-color: var(--oliva-50); }
 .plan-tarjeta--activa {
   border: 2px solid var(--color-oliva);
   box-shadow: var(--sombra-suave);
 }
-
 .plan-tarjeta--nueva {
   align-items: center;
   justify-content: center;
   border: 2px dashed var(--oliva-50);
   text-align: center;
 }
-
 .plan-tarjeta__fila {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--espacio-xs);
 }
-
 .plan-tarjeta__eficiencia,
 .plan-tarjeta__datos,
 .plan-tarjeta__accion {
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);
 }
+.plan-tarjeta--activa .plan-tarjeta__accion { color: var(--color-oliva); }
+.plan-tarjeta__nombre { font-size: var(--texto-sm); font-weight: 700; }
+.plan-tarjeta__precio { font-family: var(--fuente-tecnica); font-weight: 600; }
+.plan-tarjeta__mas { color: var(--color-oliva); font-size: var(--texto-xl); }
 
-.plan-tarjeta--activa .plan-tarjeta__accion {
-  color: var(--color-oliva);
-}
-
-.plan-tarjeta__nombre {
-  font-size: var(--texto-sm);
-  font-weight: 700;
-}
-
-.plan-tarjeta__precio {
-  font-family: var(--fuente-tecnica);
-  font-weight: 600;
-}
-
-.plan-tarjeta__mas {
-  color: var(--color-oliva);
-  font-size: var(--texto-xl);
-}
-
+/* ==========================================================
+    05. CAJAS Y CONFIGURACIÓN
+   ========================================================== */
 .plan-caja {
   display: flex;
   flex-direction: column;
@@ -145,7 +119,6 @@
   border-radius: var(--radio-md);
   background-color: var(--color-fondo);
 }
-
 .plan-caja__titulo {
   display: flex;
   flex-wrap: wrap;
@@ -154,7 +127,6 @@
   margin: 0;
   font-size: var(--texto-lg);
 }
-
 .plan-caja__nota {
   margin: 0;
   color: var(--color-texto-secundario);
@@ -162,7 +134,6 @@
   font-size: var(--texto-xs);
   font-weight: 400;
 }
-
 .plan-configurando {
   display: flex;
   justify-content: space-between;
@@ -173,21 +144,18 @@
   border-radius: var(--radio-md);
   background-color: var(--oliva-10);
 }
-
 .plan-configurando__texto {
   display: flex;
   flex-direction: column;
   margin: 0;
   font-size: var(--texto-sm);
 }
-
 .plan-configurando__paso {
   color: var(--color-oliva);
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-xs);
   text-transform: uppercase;
 }
-
 .plan-configurando__flechas {
   display: flex;
   align-items: center;
@@ -195,28 +163,18 @@
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-xs);
 }
-
 .plan-material {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--espacio-sm);
   margin: 0;
 }
-
-.plan-material__dato--ancho {
-  grid-column: 1 / -1;
-}
-
-.plan-material__dato {
-  display: flex;
-  flex-direction: column;
-}
-
+.plan-material__dato--ancho { grid-column: 1 / -1; }
+.plan-material__dato { display: flex; flex-direction: column; }
 .plan-material__etiqueta {
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
 }
-
 .plan-enlace {
   align-self: flex-start;
   padding: 0;
@@ -226,54 +184,59 @@
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-sm);
 }
+.plan-enlace:hover { text-decoration: underline; }
 
-.plan-enlace:hover {
-  text-decoration: underline;
-}
-
+/* ==========================================================
+    06. FORMULARIO DE PIEZAS
+   ========================================================== */
 .pieza__medidas {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: var(--espacio-sm);
 }
+.pieza__medidas .campo { min-width: 0; }
 
-.pieza__medidas .campo {
-  min-width: 0;
-}
-
+/* ==========================================================
+    07. DESPIECE Y TABLA DE PIEZAS
+   ========================================================== */
 .plan-despiece__cabecera {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: var(--espacio-sm);
 }
-
-.plan-despiece__area {
-  margin: 0;
+.plan-despiece__area { margin: 0; font-size: var(--texto-sm); }
+.plan-despiece__girar { color: var(--color-oliva); }
+.piezas__tabla th,
+.piezas__tabla td {
+  padding: var(--espacio-xs);
   font-size: var(--texto-sm);
 }
-
-.plan-despiece__girar {
-  color: var(--color-oliva);
+.piezas__tabla td:nth-child(4) { white-space: nowrap; }
+.piezas__tabla .boton {
+  width: auto;
+  min-width: 0;
+  padding: var(--espacio-2xs) var(--espacio-xs);
 }
+.piezas__tabla .tabla__accion { white-space: nowrap; }
 
+/* ==========================================================
+    08. PROPUESTAS DE OPTIMIZACIÓN
+   ========================================================== */
 .propuestas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: var(--espacio-sm);
   list-style: none;
 }
-
 .propuesta {
   border: 1px solid var(--gris-20);
   border-radius: var(--radio-md);
 }
-
 .propuesta--elegida {
   border: 2px solid var(--color-oliva);
   background-color: var(--oliva-10);
 }
-
 .propuesta__contenido {
   display: flex;
   flex-direction: column;
@@ -282,7 +245,6 @@
   padding: var(--espacio-sm);
   cursor: pointer;
 }
-
 .propuesta__cabecera,
 .propuesta__pie {
   display: flex;
@@ -290,37 +252,24 @@
   align-items: center;
   gap: var(--espacio-xs);
 }
-
-.propuesta__pie {
-  margin-top: auto;
-}
-
-.propuesta__radio {
-  accent-color: var(--color-oliva);
-}
-
+.propuesta__pie { margin-top: auto; }
+.propuesta__radio { accent-color: var(--color-oliva); }
 .propuesta__etiquetas {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espacio-2xs);
 }
-
-.propuesta__etiqueta {
-  font-size: var(--texto-sm);
-  font-weight: 700;
-}
-
+.propuesta__etiqueta { font-size: var(--texto-sm); font-weight: 700; }
 .propuesta__formato,
 .propuesta__datos {
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);
 }
+.propuesta__precio { font-family: var(--fuente-tecnica); font-weight: 600; }
 
-.propuesta__precio {
-  font-family: var(--fuente-tecnica);
-  font-weight: 600;
-}
-
+/* ==========================================================
+    09. DISTRIBUCIÓN DE CORTES
+   ========================================================== */
 .plan-hojas {
   display: flex;
   flex-wrap: wrap;
@@ -329,11 +278,7 @@
   padding-top: var(--espacio-sm);
   font-family: var(--fuente-tecnica);
 }
-
-.plan-hojas__titulo {
-  text-transform: uppercase;
-}
-
+.plan-hojas__titulo { text-transform: uppercase; }
 .plan-hojas__hoja {
   padding: 0;
   border: none;
@@ -342,30 +287,27 @@
   color: var(--color-texto-secundario);
   font-family: var(--fuente-tecnica);
 }
-
 .plan-hojas__hoja--activa {
   border-bottom-color: var(--color-oliva);
   color: var(--color-oliva);
   font-weight: 700;
 }
-
 .plan-hojas__medida {
   margin: 0 0 var(--espacio-xs);
   color: var(--color-texto-secundario);
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-xs);
 }
-
-.distribucion__plano {
-  margin: 0;
-}
-
+.distribucion__plano { margin: 0; }
 .distribucion__leyenda {
   margin-top: var(--espacio-xs);
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);
 }
 
+/* ==========================================================
+    10. RESUMEN DEL PROYECTO
+   ========================================================== */
 .plan-resumen {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1.5fr;
@@ -375,13 +317,6 @@
   border: 1px solid var(--gris-20);
   border-radius: var(--radio-md);
 }
-
-@media (max-width: 1000px) {
-  .plan-resumen {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .plan-resumen__eficiencia,
 .plan-resumen__dato,
 .plan-resumen__total,
@@ -390,14 +325,12 @@
   flex-direction: column;
   gap: var(--espacio-xs);
 }
-
 .plan-resumen__fila {
   display: flex;
   justify-content: space-between;
   margin: 0;
   font-weight: 600;
 }
-
 .plan-resumen__etiqueta,
 .plan-resumen__detalle {
   margin: 0;
@@ -405,38 +338,27 @@
   font-family: var(--fuente-tecnica);
   font-size: var(--texto-xs);
 }
-
 .plan-resumen__precio {
   color: var(--color-mostaza);
   font-size: var(--texto-xl);
 }
 
-.piezas__tabla th,
-.piezas__tabla td {
-  padding: var(--espacio-xs);
-  font-size: var(--texto-sm);
+/* ==========================================================
+    11. RESPONSIVE
+   ========================================================== */
+@media (max-width: 1000px) {
+  .planificador {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-resumen {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
-
-.piezas__tabla td:nth-child(4) {
-  white-space: nowrap;
-}
-
-.piezas__tabla .boton {
-  width: auto;
-  min-width: 0;
-  padding: var(--espacio-2xs) var(--espacio-xs);
-}
-
-.piezas__tabla .tabla__accion {
-  white-space: nowrap;
-}
-
 @media (max-width: 600px) {
   .piezas__tabla th,
   .piezas__tabla td {
     padding: var(--espacio-xs) var(--espacio-2xs);
   }
-
   .piezas__tabla th:first-child,
   .piezas__tabla td:first-child {
     display: none;
