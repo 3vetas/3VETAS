@@ -1,0 +1,76 @@
+# Despliegue de producción: frontend, API y base de datos.
+# Desde la raíz, tras preparar .env y los certificados:
+# docker compose -f docker-compose.prod.yml up --build -d
+
+services:
+  nginx:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Define DOMAIN en .env}
+    volumes:
+      - ${TLS_CERT_FILE:?Define TLS_CERT_FILE en .env}:/etc/nginx/certs/certificate.crt:ro
+      - ${TLS_KEY_FILE:?Define TLS_KEY_FILE en .env}:/etc/nginx/certs/private.key:ro
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - aplicacion
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: "8080"
+      DB_URL: "jdbc:mysql://mysql:3306/${MYSQL_DATABASE:?Define MYSQL_DATABASE en .env}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+      DB_USERNAME: ${MYSQL_USER:?Define MYSQL_USER en .env}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      COOKIE_SAME_SITE: ${COOKIE_SAME_SITE:-Lax}
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN:?Define DOMAIN en .env}
+      GMAIL_SENDER: ${GMAIL_SENDER:?Define GMAIL_SENDER en .env}
+      GMAIL_CLIENT_ID: ${GMAIL_CLIENT_ID:?Define GMAIL_CLIENT_ID en .env}
+      GMAIL_CLIENT_SECRET: ${GMAIL_CLIENT_SECRET:?Define GMAIL_CLIENT_SECRET en .env}
+      GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:?Define GMAIL_REFRESH_TOKEN en .env}
+      OPENAPI_ENABLED: "true"
+      SWAGGER_ENABLED: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - aplicacion
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: --lower-case-table-names=1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Define MYSQL_DATABASE en .env}
+      MYSQL_USER: ${MYSQL_USER:?Define MYSQL_USER en .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+    volumes:
+      - datos_mysql_produccion:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - aplicacion
+
+networks:
+  aplicacion:
+    driver: bridge
+
+volumes:
+  datos_mysql_produccion:
