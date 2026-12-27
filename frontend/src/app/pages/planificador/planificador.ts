@@ -16,18 +16,18 @@ import {
   FormField,
   FormRoot,
   maxLength,
+  pattern,
   required,
   SchemaPath,
   validate,
 } from '@angular/forms/signals';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { PlanoCorte } from '../../components/plano-corte/plano-corte';
 import { TableroCarrito } from '../../models/carrito';
 import { Acabado, Formato, Grosor, TableroCompleto } from '../../models/catalogo';
-import { Proyecto, ProyectoRequest } from '../../models/pedido';
+import { completarMaterial, Proyecto, ProyectoRequest } from '../../models/pedido';
 import {
   MaterialCompleto,
   Optimizacion,
@@ -39,6 +39,7 @@ import {
 import { AuthService } from '../../services/auth';
 import { CarritoService } from '../../services/carrito';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 import { OptimizacionesService } from '../../services/optimizaciones';
 import { ProyectosService } from '../../services/proyectos';
 
@@ -79,6 +80,7 @@ export class Planificador implements OnInit {
   });
 
   protected readonly sinSesion = this.catalogoService.sinSesion;
+  protected readonly errorCarga = this.catalogoService.errorCarga;
 
   private readonly proyectosService = inject(ProyectosService);
   private readonly optimizacionesService = inject(OptimizacionesService);
@@ -91,6 +93,7 @@ export class Planificador implements OnInit {
   // Mientras hay una petición en marcha, los botones se desactivan para no mezclar cambios.
   protected readonly ocupado = signal(false);
   protected readonly errorApi = signal('');
+  protected readonly avisoCarrito = signal('');
 
   readonly tablero = input<string>();
   readonly abrir = input<string>();
@@ -99,6 +102,7 @@ export class Planificador implements OnInit {
   private readonly proyecto = signal({ nombre: '', descripcion: '' });
   protected readonly proyectoForm = form(this.proyecto, (p) => {
     required(p.nombre, { message: 'Ponle un nombre al proyecto.' });
+    pattern(p.nombre, /\S/, { message: 'Ponle un nombre al proyecto.' });
     maxLength(p.nombre, 150, { message: 'El nombre no puede tener más de 150 caracteres.' });
   });
 
@@ -159,7 +163,10 @@ export class Planificador implements OnInit {
 
   // Formatean en español sin cambiar el locale de toda la aplicación.
   protected readonly euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
-  protected readonly porcentaje = new Intl.NumberFormat('es-ES', { style: 'percent' });
+  protected readonly porcentaje = new Intl.NumberFormat('es-ES', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
   protected readonly decimales = new Intl.NumberFormat('es-ES', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -232,9 +239,40 @@ export class Planificador implements OnInit {
     return lista;
   }
 
-  protected async cambiarTablero(campo: 'tipo' | 'acabado' | 'grosor', valor: number): Promise<void> {
+  protected contieneId(lista: { id: number }[], id: number): boolean {
+    for (const item of lista) {
+      if (item.id === id) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  protected fueraDelCatalogo(material: Material): boolean {
+    if (this.tableros().length === 0) {
+      return false;
+    }
+    for (const tablero of this.tableros()) {
+      if (esDelMaterial(tablero, material)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  protected async cambiarTablero(
+    campo: 'tipo' | 'acabado' | 'grosor',
+    select: HTMLSelectElement,
+  ): Promise<void> {
+    const valor = Number(select.value);
     const indice = this.activo();
     const material = this.materiales()[indice];
+    let anterior = material.grosorId;
+    if (campo === 'tipo') {
+      anterior = material.tipoTableroId;
+    } else if (campo === 'acabado') {
+      anterior = material.acabadoId;
+    }
     let tipoId = material.tipoTableroId;
     let acabadoId = material.acabadoId;
     let grosorId = material.grosorId;
@@ -259,6 +297,7 @@ export class Planificador implements OnInit {
         otro.grosorId === grosorId
       ) {
         this.errorApi.set('Ese tablero ya está en el proyecto. Cambia a su tarjeta para editarlo.');
+        select.value = String(anterior);
         return;
       }
     }
@@ -304,6 +343,7 @@ export class Planificador implements OnInit {
       await this.calcular(indice);
     } catch (error) {
       this.errorApi.set(mensajeDeError(error));
+      select.value = String(anterior);
     }
     this.ocupado.set(false);
   }
@@ -312,6 +352,7 @@ export class Planificador implements OnInit {
   private idProvisional = -1;
 
   protected readonly piezaEditada = signal(-1);
+  protected readonly errorPieza = signal('');
 
   private readonly modalTablero = viewChild.required<ElementRef<HTMLDialogElement>>('modalTablero');
   private readonly piezaNueva = signal(piezaVacia());
@@ -319,6 +360,10 @@ export class Planificador implements OnInit {
     this.piezaNueva,
     (p) => {
       required(p.descripcion, { message: 'Escribe una descripción.' });
+      pattern(p.descripcion, /\S/, { message: 'Escribe una descripción.' });
+      maxLength(p.descripcion, 255, {
+        message: 'La descripción no puede tener más de 255 caracteres.',
+      });
       enteroPositivo(p.anchoMm, 'El largo');
       enteroPositivo(p.altoMm, 'El ancho');
       enteroPositivo(p.cantidad, 'La cantidad');
@@ -326,13 +371,15 @@ export class Planificador implements OnInit {
     {
       submission: {
         action: async () => {
+          let guardada = false;
           if (this.piezaEditada() === -1) {
-            await this.anadirPieza();
+            guardada = await this.anadirPieza();
           } else {
-            await this.guardarPiezaEditada();
+            guardada = await this.guardarPiezaEditada();
           }
-          this.piezaEditada.set(-1);
-          this.piezaForm().reset(piezaVacia());
+          if (guardada) {
+            this.cancelarEdicion();
+          }
         },
       },
     },
@@ -356,6 +403,14 @@ export class Planificador implements OnInit {
   ngOnInit(): void {
     const proyectoGuardado = Number(this.abrir());
     if (proyectoGuardado) {
+      if (
+        this.proyectoId() === null &&
+        this.materiales().length > 0 &&
+        !confirm('Tienes un proyecto sin guardar y se va a perder. ¿Quieres abrir el otro?')
+      ) {
+        this.router.navigateByUrl('/planificador');
+        return;
+      }
       this.cargarProyecto(proyectoGuardado);
       return;
     }
@@ -384,9 +439,16 @@ export class Planificador implements OnInit {
     return this.proyectoForm.nombre().valid();
   }
 
+  protected esCliente(): boolean {
+    return this.usuario()?.rol.nombre === 'USUARIO';
+  }
+
   // La API solo acepta el pedido con una propuesta elegida por cada tablero del proyecto.
   protected puedeIrAlCarrito(): boolean {
     if (this.proyectoId() === null || this.materiales().length === 0) {
+      return false;
+    }
+    if (!this.proyectoForm.nombre().valid()) {
       return false;
     }
     for (const bloque of this.bloques()) {
@@ -429,7 +491,7 @@ export class Planificador implements OnInit {
         for (const pieza of material.piezas) {
           piezas.push(
             pieza.cantidad +
-              ' uds: ' +
+              (pieza.cantidad === 1 ? ' ud: ' : ' uds: ') +
               pieza.descripcion +
               ' ' +
               pieza.anchoMm +
@@ -444,6 +506,8 @@ export class Planificador implements OnInit {
           tableros: this.contarTableros(bloque.elegida),
           piezas: this.contarPiezas(material.piezas),
           eficiencia: bloque.elegida.porcentajeAprovechamiento,
+          superficieUtilizada: bloque.elegida.superficieUtilizada,
+          superficieDesperdiciada: bloque.elegida.superficieDesperdiciada,
           precio: bloque.elegida.costeEstimado,
           listaPiezas: piezas,
         });
@@ -471,6 +535,9 @@ export class Planificador implements OnInit {
   }
 
   protected verPestana(indice: number): void {
+    if (indice !== this.activo()) {
+      this.dejarDeEditar();
+    }
     this.activo.set(indice);
   }
 
@@ -488,10 +555,17 @@ export class Planificador implements OnInit {
 
   protected async quitarTablero(indice: number): Promise<void> {
     const material = this.materiales()[indice];
+    if (
+      material.piezas.length > 0 &&
+      !confirm('¿Seguro que quieres quitar este tablero con todas sus piezas?')
+    ) {
+      return;
+    }
     this.empezar();
     try {
       if (material.id) {
         await firstValueFrom(this.proyectosService.borrarTablero(material.id));
+        this.quitarDelCarrito();
       }
 
       const materiales: Material[] = [];
@@ -501,6 +575,7 @@ export class Planificador implements OnInit {
         }
       }
       this.materiales.set(materiales);
+      this.dejarDeEditar();
 
       if (indice > 0) {
         this.activo.set(indice - 1);
@@ -513,22 +588,22 @@ export class Planificador implements OnInit {
     this.ocupado.set(false);
   }
 
-  // Borra el borrador de la API y empieza un proyecto nuevo.
-  protected async limpiar(): Promise<void> {
-    const proyectoId = this.proyectoId();
-    this.empezar();
-    try {
-      if (proyectoId !== null) {
-        await firstValueFrom(this.proyectosService.borrar(proyectoId));
-      }
-    } catch {
-      // Si no se puede borrar (por ejemplo, porque ya no existe), se empieza igual.
+  // Empieza un proyecto nuevo. El anterior se queda en los borradores del área de cliente.
+  protected limpiar(): void {
+    if (
+      this.proyectoId() === null &&
+      !confirm('Este proyecto no está guardado y se va a perder. ¿Quieres empezar otro?')
+    ) {
+      return;
     }
+    this.errorApi.set('');
+    this.avisoCarrito.set('');
+    this.dejarDeEditar();
     this.proyectoForm().reset({ nombre: '', descripcion: '' });
     this.materiales.set([]);
     this.activo.set(0);
     this.proyectoId.set(null);
-    this.ocupado.set(false);
+    this.router.navigateByUrl('/planificador');
   }
 
   // Se llama al salir del campo del nombre o de la descripción.
@@ -536,34 +611,52 @@ export class Planificador implements OnInit {
     if (!this.puedeCalcular()) {
       return;
     }
+    const proyectoId = this.proyectoId();
+    if (proyectoId !== null) {
+      await this.actualizarNombre(proyectoId);
+      return;
+    }
     this.empezar();
     try {
-      const proyectoId = this.proyectoId();
-      if (proyectoId === null) {
-        await this.crearProyectoEnLaApi();
-      } else if (this.proyectoForm.nombre().valid()) {
-        await firstValueFrom(
-          this.proyectosService.actualizar(
-            proyectoId,
-            this.proyecto().nombre,
-            this.proyecto().descripcion,
-          ),
-        );
-      }
+      await this.crearProyectoEnLaApi();
     } catch (error) {
       this.errorApi.set(mensajeDeError(error));
     }
     this.ocupado.set(false);
   }
 
+  private async actualizarNombre(proyectoId: number): Promise<void> {
+    if (!this.proyectoForm.nombre().valid()) {
+      return;
+    }
+    const nombre = this.proyecto().nombre;
+    this.errorApi.set('');
+    try {
+      await firstValueFrom(
+        this.proyectosService.actualizar(proyectoId, nombre, this.proyecto().descripcion),
+      );
+      this.carritoService.cambiarNombre(proyectoId, nombre);
+    } catch (error) {
+      this.errorApi.set(mensajeDeError(error));
+    }
+  }
+
   protected cancelarEdicion(): void {
+    this.errorPieza.set('');
     this.piezaEditada.set(-1);
     this.piezaForm().reset(piezaVacia());
+  }
+
+  private dejarDeEditar(): void {
+    if (this.piezaEditada() !== -1) {
+      this.cancelarEdicion();
+    }
   }
 
   protected editarPieza(indicePieza: number): void {
     const pieza = this.materiales()[this.activo()].piezas[indicePieza];
 
+    this.errorPieza.set('');
     this.piezaEditada.set(indicePieza);
     this.piezaForm().reset({
       descripcion: pieza.descripcion,
@@ -575,6 +668,9 @@ export class Planificador implements OnInit {
   }
 
   protected async vaciarLista(): Promise<void> {
+    if (!confirm('¿Seguro que quieres borrar todas las piezas de este tablero?')) {
+      return;
+    }
     const indice = this.activo();
     const material = this.materiales()[indice];
     this.empezar();
@@ -582,6 +678,7 @@ export class Planificador implements OnInit {
       for (const pieza of material.piezas) {
         if (material.id && pieza.id > 0) {
           await firstValueFrom(this.proyectosService.borrarPieza(pieza.id));
+          this.quitarDelCarrito();
         }
       }
       this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [] }));
@@ -618,6 +715,11 @@ export class Planificador implements OnInit {
         ...m,
         piezas: m.piezas.filter((_, i) => i !== indicePieza),
       }));
+      if (indicePieza === this.piezaEditada()) {
+        this.cancelarEdicion();
+      } else if (indicePieza < this.piezaEditada()) {
+        this.piezaEditada.set(this.piezaEditada() - 1);
+      }
       await this.despuesDeCambiarPiezas(indice);
     } catch (error) {
       this.errorApi.set(mensajeDeError(error));
@@ -629,6 +731,7 @@ export class Planificador implements OnInit {
     this.empezar();
     try {
       await firstValueFrom(this.optimizacionesService.elegir(opcion.id!));
+      this.quitarDelCarrito();
       this.cambiarMaterial(indiceMaterial, (m) => {
         const optimizaciones: Optimizacion[] = [];
         for (const otra of m.optimizaciones) {
@@ -684,14 +787,26 @@ export class Planificador implements OnInit {
     return total;
   }
 
+  private quitarDelCarrito(): void {
+    const proyectoId = this.proyectoId();
+    if (proyectoId !== null && this.carritoService.contiene(proyectoId)) {
+      this.carritoService.quitar(proyectoId);
+      this.avisoCarrito.set(
+        'Has cambiado el proyecto y ha salido del carrito. Confírmalo otra vez para añadirlo.',
+      );
+    }
+  }
+
   private empezar(): void {
     this.ocupado.set(true);
     this.errorApi.set('');
+    this.errorPieza.set('');
   }
 
-  private async anadirPieza(): Promise<void> {
+  private async anadirPieza(): Promise<boolean> {
     const indice = this.activo();
     const material = this.materiales()[indice];
+    let guardada = true;
     this.empezar();
     try {
       let pieza: Pieza = { ...this.piezaNueva(), id: this.idProvisional-- };
@@ -704,16 +819,20 @@ export class Planificador implements OnInit {
       this.cambiarMaterial(indice, (m) => ({ ...m, piezas: [...m.piezas, pieza] }));
       await this.despuesDeCambiarPiezas(indice);
     } catch (error) {
-      this.errorApi.set(mensajeDeError(error));
+      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: material.piezas }));
+      this.errorPieza.set(mensajeDeError(error));
+      guardada = false;
     }
     this.ocupado.set(false);
+    return guardada;
   }
 
-  private async guardarPiezaEditada(): Promise<void> {
+  private async guardarPiezaEditada(): Promise<boolean> {
     const indice = this.activo();
     const indicePieza = this.piezaEditada();
     const material = this.materiales()[indice];
     const pieza: Pieza = { ...this.piezaNueva(), id: material.piezas[indicePieza].id };
+    let guardada = true;
     this.empezar();
     try {
       if (material.id && pieza.id > 0) {
@@ -726,9 +845,12 @@ export class Planificador implements OnInit {
       });
       await this.despuesDeCambiarPiezas(indice);
     } catch (error) {
-      this.errorApi.set(mensajeDeError(error));
+      this.cambiarMaterial(indice, (m) => ({ ...m, piezas: material.piezas }));
+      this.errorPieza.set(mensajeDeError(error));
+      guardada = false;
     }
     this.ocupado.set(false);
+    return guardada;
   }
 
   // Guarda en la API lo que falte del proyecto o del tablero y vuelve a pedir sus propuestas.
@@ -784,6 +906,7 @@ export class Planificador implements OnInit {
     if (!material.id) {
       return;
     }
+    this.quitarDelCarrito();
     if (material.piezas.length === 0) {
       this.cambiarMaterial(indice, (m) => ({ ...m, optimizaciones: [], errorCalculo: '' }));
       return;
@@ -865,27 +988,12 @@ export class Planificador implements OnInit {
   private async cargarProyecto(id: number): Promise<void> {
     this.empezar();
     try {
-      const tableros = await firstValueFrom(this.catalogoService.obtenerTableros());
+      const opcionesCatalogo = await firstValueFrom(this.catalogoService.obtenerOpciones());
       const respuesta = await firstValueFrom(this.proyectosService.obtenerProyecto(id));
       const proyecto = respuesta.data;
 
       const materiales: Material[] = [];
       for (const tableroProyecto of proyecto.tableros) {
-        let delCatalogo: TableroCompleto | undefined = undefined;
-        for (const tablero of tableros) {
-          if (
-            tablero.tipoTableroId === tableroProyecto.tipoTableroId &&
-            tablero.acabadoId === tableroProyecto.acabadoId &&
-            tablero.grosorId === tableroProyecto.grosorId
-          ) {
-            delCatalogo = tablero;
-            break;
-          }
-        }
-        if (!delCatalogo) {
-          continue;
-        }
-
         const opciones = await firstValueFrom(
           this.optimizacionesService.obtenerDeTablero(tableroProyecto.id!),
         );
@@ -904,14 +1012,7 @@ export class Planificador implements OnInit {
           }
         }
         materiales.push({
-          id: tableroProyecto.id,
-          tipoTableroId: tableroProyecto.tipoTableroId,
-          acabadoId: tableroProyecto.acabadoId,
-          grosorId: tableroProyecto.grosorId,
-          tipoTablero: delCatalogo.tipoTablero,
-          acabado: delCatalogo.acabado,
-          grosor: delCatalogo.grosor,
-          piezas: tableroProyecto.piezas,
+          ...completarMaterial(tableroProyecto, opcionesCatalogo),
           optimizaciones: opciones.data,
           errorCalculo: '',
           tableroVisible: 0,
@@ -935,6 +1036,7 @@ export class Planificador implements OnInit {
   }
 
   private anadirMaterial(tablero: TableroCompleto): void {
+    this.dejarDeEditar();
     for (let i = 0; i < this.materiales().length; i++) {
       if (esDelMaterial(tablero, this.materiales()[i])) {
         this.activo.set(i);
@@ -1023,13 +1125,6 @@ function peticionPieza(pieza: Pieza): PiezaRequest {
   };
 }
 
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
-}
-
 function esDelMaterial(tablero: TableroCompleto, material: Material): boolean {
   return (
     tablero.tipoTableroId === material.tipoTableroId &&
@@ -1048,14 +1143,18 @@ function sumar<T>(lista: T[], valor: (item: T) => number): number {
 }
 
 function enteroPositivo(campo: SchemaPath<number>, nombre: string): void {
-  validate(campo, ({ value }) =>
-    Number.isInteger(value()) && value() > 0
-      ? undefined
-      : {
-          kind: 'enteroPositivo',
-          message: `${nombre} tiene que ser un número entero mayor que 0.`,
-        },
-  );
+  validate(campo, ({ value }) => {
+    if (!Number.isInteger(value()) || value() <= 0) {
+      return {
+        kind: 'enteroPositivo',
+        message: nombre + ' tiene que ser un número entero mayor que 0.',
+      };
+    }
+    if (value() >= 100000000) {
+      return { kind: 'enteroPositivo', message: nombre + ' es un número demasiado grande.' };
+    }
+    return undefined;
+  });
 }
 
 // NaN deja vacíos los campos numéricos del formulario.

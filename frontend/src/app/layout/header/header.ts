@@ -23,6 +23,11 @@ export class Header {
     { ruta: '/planificador', texto: 'Planificador de cortes' },
   ];
 
+  protected puedeComprar(): boolean {
+    const usuario = this.usuario();
+    return !usuario || usuario.rol.nombre === 'USUARIO';
+  }
+
   protected rutaArea(): string {
     const usuario = this.usuario();
     if (usuario && usuario.rol.nombre !== 'USUARIO') {

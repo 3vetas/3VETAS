@@ -1,11 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { form, FormField, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
+import { Component, computed, inject, OnInit, output, signal } from '@angular/core';
+import {
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  pattern,
+  required,
+  validate,
+} from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
 import { OpcionesCatalogo, TableroCompleto, TableroRequest } from '../../models/catalogo';
 import { AuthService } from '../../services/auth';
 import { Catalogo } from '../../services/catalogo';
+import { mensajeDeError } from '../../services/errores';
 
 // Los desplegables guardan el id como texto; se pasa a número al enviar.
 interface DatosTablero {
@@ -41,6 +50,8 @@ export class GestionTableros implements OnInit {
   private readonly catalogo = inject(Catalogo);
   private readonly authService = inject(AuthService);
 
+  readonly guardado = output<void>();
+
   protected readonly tableros = signal<TableroCompleto[]>([]);
   protected readonly opciones = signal<OpcionesCatalogo>({
     tipos: [],
@@ -49,6 +60,7 @@ export class GestionTableros implements OnInit {
     grosores: [],
   });
   protected readonly cargando = signal(true);
+  protected readonly errorCarga = this.catalogo.errorCarga;
   protected readonly errorApi = signal('');
   protected readonly aviso = signal('');
 
@@ -135,15 +147,22 @@ export class GestionTableros implements OnInit {
       required(t.formatoId, { message: 'Elige el formato.' });
       required(t.grosorId, { message: 'Elige el grosor.' });
       required(t.referencia, { message: 'Escribe la referencia.' });
+      pattern(t.referencia, /\S/, { message: 'Escribe la referencia.' });
       maxLength(t.referencia, 100, {
         message: 'La referencia no puede tener más de 100 caracteres.',
       });
       validate(t.precioTablero, ({ value }) => {
         const precio = value();
-        if (Number.isNaN(precio) || precio < 0) {
+        if (Number.isNaN(precio)) {
+          return { kind: 'precio', message: 'Escribe el precio.' };
+        }
+        if (precio < 0) {
           return { kind: 'precio', message: 'El precio tiene que ser 0 o más.' };
         }
-        if (Math.round(precio * 100) !== precio * 100) {
+        if (precio >= 100000000) {
+          return { kind: 'precio', message: 'El precio es demasiado alto.' };
+        }
+        if (Math.abs(precio * 100 - Math.round(precio * 100)) > 0.001) {
           return { kind: 'precio', message: 'El precio solo puede tener 2 decimales.' };
         }
         return undefined;
@@ -198,6 +217,7 @@ export class GestionTableros implements OnInit {
   }
 
   protected cancelar(): void {
+    this.errorApi.set('');
     this.formularioAbierto.set(false);
     this.editandoId.set(null);
   }
@@ -229,12 +249,17 @@ export class GestionTableros implements OnInit {
       this.formularioAbierto.set(false);
       this.editandoId.set(null);
       this.cargar();
+      this.guardado.emit();
     } catch (error) {
-      this.errorApi.set(mensajeDeError(error));
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        this.errorApi.set('Ya hay un tablero con la referencia ' + peticion.referencia + '.');
+      } else {
+        this.errorApi.set(mensajeDeError(error));
+      }
     }
   }
 
-  private cargar(): void {
+  cargar(): void {
     this.catalogo.obtenerTableros().subscribe((tableros) => {
       this.tableros.set(tableros);
       this.cargando.set(false);
@@ -250,14 +275,7 @@ function tableroVacio(): DatosTablero {
     grosorId: '',
     referencia: '',
     descripcion: '',
-    precioTablero: 0,
+    precioTablero: NaN,
     activo: true,
   };
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

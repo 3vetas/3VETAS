@@ -1,10 +1,18 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
+import {
+  disabled,
+  email,
+  form,
+  FormField,
+  FormRoot,
+  pattern,
+  required,
+} from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../services/auth';
+import { mensajeDeError } from '../../services/errores';
 import { Registro } from '../registro/registro';
 
 @Component({
@@ -33,6 +41,8 @@ export class Login implements OnInit, OnDestroy {
       required(c.correo, { message: 'Escribe tu correo electrónico.' });
       email(c.correo, { message: 'El correo electrónico no es válido.' });
       required(c.contrasena, { message: 'Escribe tu contraseña.' });
+      disabled(c.correo, () => this.paso() === 'codigo');
+      disabled(c.contrasena, () => this.paso() === 'codigo');
     },
     {
       submission: {
@@ -71,7 +81,7 @@ export class Login implements OnInit, OnDestroy {
               this.authService.verificar(this.credenciales().correo, this.codigo().codigo),
             );
             const usuario = respuesta.data;
-            this.authService.usuario.set(usuario);
+            this.authService.guardarUsuario(usuario);
             this.authService.aviso.set('');
 
             if (usuario.rol.nombre === 'USUARIO') {
@@ -163,11 +173,4 @@ export class Login implements OnInit, OnDestroy {
       }
     }, 1000);
   }
-}
-
-function mensajeDeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse && error.error && error.error.message) {
-    return error.error.message;
-  }
-  return 'No se ha podido conectar con el servidor. Inténtalo más tarde.';
 }

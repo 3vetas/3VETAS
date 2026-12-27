@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Compilar y probar el backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      mysql:
+        image: mysql:8.4
+        command: --lower-case-table-names=1
+
+        env:
+          MYSQL_DATABASE: 3vetas
+          MYSQL_USER: 3vetas-user
+          MYSQL_PASSWORD: test1234
+          MYSQL_ROOT_PASSWORD: test1234root
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      # MySQL
+      DB_USERNAME: 3vetas-user
+      DB_PASSWORD: test1234
+
+      # JWT
+      JWT_SECRET: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+
+      # Gmail OAuth 2.0
+      GMAIL_SENDER: notificaciones@example.invalid
+      GMAIL_CLIENT_ID: test-client-id
+      GMAIL_CLIENT_SECRET: test-client-secret
+      GMAIL_REFRESH_TOKEN: test-refresh-token
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Preparar la configuración de la aplicación
+        run: cp src/main/resources/application.properties.example src/main/resources/application.properties
+
+      - name: Compilar y ejecutar las pruebas
+        run: bash ./mvnw --batch-mode clean verify
+
+  frontend:
+    name: Compilar y probar el frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.3'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Configurar npm
+        run: npm install --global npm@11.19.1
+
+      - name: Instalar las dependencias
+        run: npm ci
+
+      - name: Compilar la aplicación
+        run: npm run build -- --configuration production
+
+      - name: Ejecutar las pruebas
+        run: npm test -- --watch=false

@@ -417,16 +417,28 @@
   font-size: var(--texto-sm);
 }
 
-.piezas__tabla td:nth-child(3),
 .piezas__tabla td:nth-child(4) {
   white-space: nowrap;
 }
 
 .piezas__tabla .boton {
+  width: auto;
   min-width: 0;
   padding: var(--espacio-2xs) var(--espacio-xs);
 }
 
 .piezas__tabla .tabla__accion {
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .piezas__tabla th,
+  .piezas__tabla td {
+    padding: var(--espacio-xs) var(--espacio-2xs);
+  }
+
+  .piezas__tabla th:first-child,
+  .piezas__tabla td:first-child {
+    display: none;
+  }
 }
